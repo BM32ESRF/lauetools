@@ -31,6 +31,9 @@ scan:
   # ... or, without hdf5 file, evenly spaced (mm) as in the command  ascan zf <wire_start> <wire_stop> <nb steps> t
   wire_start: null
   wire_stop: null
+  # one sample point of a map of wire scans (fscan2d <sample motor> ... zf ...: one wire scan per point in one BLISS
+  # scan): index of its first frame in the scan (point * nb wire positions); null for a wire scan (ascan, fscan of zf)
+  frame_offset: null
 
 detector:
   detfile: null             # detector calibration .det file
@@ -59,6 +62,9 @@ quickdaxm:
   peaklist: auto
   spots_threshold: 300.     # [auto] min intensity of a spot above the local background
   spots_max_number: 2000    # [auto] strongest spots kept
+  background_size: 15       # [auto] median filter (pixels) of the local background: larger than the spots (31 for
+                            # broad spots, e.g. NiTi)
+  gap_margin: 2             # spots closer (pixels) to the gaps of the detector or to dead pixels are left out
   # intensity profile of a spot = mean of a probe box on the spot - median of the border of a box around it.
   # Fluorescence is the same in the probe box and on the border: its smooth dips are removed.
   boxsize: 5                # half size (pixel) of the box (11 x 11 pixels)

@@ -74,7 +74,11 @@ def new_scan_dict(scan_dict:Dict=None):
                 'imageOffset': 1000,
                 'monitor': 'spec',
                 'monitorROI': (1024, 1024, -1, -1),
-                'monitorOffset': 25} # since April 2024 it 25 approx, before this date 10000
+                'monitorOffset': 25,  # since April 2024 it 25 approx, before this date 10000
+                # wire scan of one point of a map (fscan2d <sample motor> ... zf ...): its frames frameOffset ...
+                # frameOffset + frameNumber - 1 of the BLISS scan (wire positions and monitor of these frames)
+                'frameOffset': None,
+                'frameNumber': None}
 
                 # we may add scantype and fullcommand
 
@@ -431,6 +435,13 @@ class StaticPointScan(object):
                     data = scannode['measurement']
                     self.spec_monitor = scannode['measurement/mon'][()]
                     self.wire_position = scannode[f'instrument/positioners/{self.spec_motor}'][()]
+                    offset = self.input.get('frameOffset')
+                    if offset is not None:   # one point of a map: its frames only
+                        nframes = int(self.input.get('frameNumber') or 0) or None
+                        frames = slice(int(offset), None if nframes is None else int(offset) + nframes)
+                        self.spec_monitor = self.spec_monitor[frames]
+                        if self.spec_motor in data:   # wire positions of these frames (fscan2d: measurement)
+                            self.wire_position = data[self.spec_motor][frames]
 
             else:
             

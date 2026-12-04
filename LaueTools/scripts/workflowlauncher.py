@@ -53,7 +53,7 @@ import subprocess
 import sys
 import threading
 import time
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -84,6 +84,15 @@ COMPUTING_RESOURCES = {
                     'description': 'SLURM partition nice, hpc8 nodes'},
     'nice-hpc6': {'type': 'slurm', 'partition': 'nice', 'constraint': 'hpc6', 'nbcpus': 40,
                     'description': 'SLURM partition nice, hpc6 nodes'},
+    # GPU nodes of the partition magnifix, shared between jobs: 'gres' = GPUs asked by each job (--gres)
+    'magnifix-h200': {'type': 'slurm', 'partition': 'magnifix', 'gres': 'gpu:nvidia_h200:1', 'nbcpus': 32,
+                      'nodecpus': 64, 'mem_per_cpu': '4G',
+                      'description': 'SLURM partition magnifix, GPU node frcrg-gpu5h200-01: 1 of its 2 H200 '
+                                     '(141 GB), 32 of its 64 cpus'},
+    'magnifix-l40s': {'type': 'slurm', 'partition': 'magnifix', 'gres': 'gpu:nvidia_l40s:1', 'nbcpus': 16,
+                      'nodecpus': 64, 'mem_per_cpu': '4G',
+                      'description': 'SLURM partition magnifix, GPU node frcrg-gpu5l40s-01: 1 of its 4 L40S '
+                                     '(48 GB), 16 of its 64 cpus'},
 }
 # cpus of this machine available for LaueTools (cpu quota of a VISA instance or container, SLURM allocation)
 COMPUTING_RESOURCES['local']['description'] = f'this machine ({wf.available_cpus()} cpus)'
@@ -226,7 +235,7 @@ def write_config(config: Dict[str, Any], path: Optional[str] = None) -> str:
 
 # workflows of run_config(): 'roi_counters' (workflows.ROICountersWorkflow),
 # 'quickdaxm' (daxm_workflow.compute_quickdaxm, params: daxm configuration)
-WORKFLOWS = ('roi_counters', 'quickdaxm', 'quickdaxm_grid', 'wirescalib')
+WORKFLOWS = ('roi_counters', 'quickdaxm', 'quickdaxm_grid', 'wirescalib', 'daxmrec', 'daxm_points')
 
 
 def _run_quickdaxm(params, output, nb_cpus, progress, statuspath, jobinfo) -> Dict[str, Any]:
@@ -273,6 +282,29 @@ def _run_wirescalib(params, output, nb_cpus, progress, statuspath, jobinfo) -> l
     return stages
 
 
+def _run_daxmrec(params, output, nb_cpus, progress, statuspath, jobinfo) -> list:
+    # DAXM reconstructions and depth slices of several scans (daxm_workflow.compute_reconstructions); summary in output
+    import LaueTools.daxm_workflow as DW
+    summaries = DW.compute_reconstructions(dict(params), nb_cpus, progress)
+    with open(output, 'w') as f:
+        json.dump(summaries, f, indent=1, default=str)
+    write_status(statuspath, state='COMPLETED', done=len(summaries), total=len(summaries), output=output, **jobinfo)
+    print(f'summaries saved in {output}', flush=True)
+    return summaries
+
+
+def _run_daxm_points(params, output, nb_cpus, progress, statuspath, jobinfo) -> list:
+    # sample points of maps of wire scans (fscan2d ... zf ...): quick daxm, reconstruction, depth slices, indexation
+    # (daxm_workflow.compute_points_job); summary in output (json) and in a summary_rec_part*.csv
+    import LaueTools.daxm_workflow as DW
+    summaries = DW.compute_points_job(dict(params), nb_cpus, progress)
+    with open(output, 'w') as f:
+        json.dump(summaries, f, indent=1, default=str)
+    write_status(statuspath, state='COMPLETED', done=len(summaries), total=len(summaries), output=output, **jobinfo)
+    print(f'summaries saved in {output}', flush=True)
+    return summaries
+
+
 def run_config(config, nb_cpus: Optional[int] = None, part: Optional[int] = None,
                 nbparts: int = 1) -> Dict[str, Any]:
     """compute workflow described by config (dict or path to json file) in this process,
@@ -306,6 +338,10 @@ def run_config(config, nb_cpus: Optional[int] = None, part: Optional[int] = None
             return _run_quickdaxm_grid(params, output, nb_cpus, progress, statuspath, jobinfo)
         if workflow == 'wirescalib':
             return _run_wirescalib(params, output, nb_cpus, progress, statuspath, jobinfo)
+        if workflow == 'daxmrec':
+            return _run_daxmrec(params, output, nb_cpus, progress, statuspath, jobinfo)
+        if workflow == 'daxm_points':
+            return _run_daxm_points(params, output, nb_cpus, progress, statuspath, jobinfo)
         # progress bar in a terminal, progress lines in log file of job
         results = wf.ROICountersWorkflow(params).run_roi_counters_workflow(nb_cpus,
                                                     progressbar=sys.stderr.isatty(),
@@ -404,6 +440,9 @@ def slurm_script(configpath: str, resource: Dict[str, Any], nbcpus: Optional[int
              f"#SBATCH --partition={resource['partition']}"]
     if resource.get('constraint'):
         lines.append(f"#SBATCH --constraint={resource['constraint']}")
+    if resource.get('gres'):
+        lines.append(f"#SBATCH --gres={resource['gres']}")
+        mem_per_cpu = resource.get('mem_per_cpu', mem_per_cpu)
     lines += [f'#SBATCH --nodes={nbnodes}',
               f'#SBATCH --ntasks={nbnodes}',
               '#SBATCH --ntasks-per-node=1']
@@ -543,7 +582,7 @@ class WorkflowJob:
         if workflow == 'quickdaxm':
             from LaueTools.Daxm import quickdaxm as QD
             return QD.load_results(self.output)
-        if workflow in ('quickdaxm_grid', 'wirescalib'):
+        if workflow in ('quickdaxm_grid', 'wirescalib', 'daxmrec', 'daxm_points'):
             with open(self.output, 'r') as f:
                 return json.load(f)
         return wf.load_results(self.output)
@@ -645,8 +684,9 @@ class JobProgressBar:
     """tqdm progress bar (in terminal or jupyter notebook) of a WorkflowJob, updated with its status
     (see WorkflowJob.wait() and mosaic.WorkflowJobMonitor)"""
 
-    def __init__(self, job: WorkflowJob):
+    def __init__(self, job: WorkflowJob, unit: str = 'image'):
         self.job = job
+        self.unit = unit
         self.bar = None
         self.laststate = None
 
@@ -654,7 +694,7 @@ class JobProgressBar:
         state = status['state']
         if self.bar is None and status.get('total'):
             # initial: images processed before first update (correct processing rate)
-            self.bar = wf.tqdm(total=status['total'], initial=status.get('done') or 0, unit='image',
+            self.bar = wf.tqdm(total=status['total'], initial=status.get('done') or 0, unit=self.unit,
                                 desc=self.job.resource
                                 + (f' job {self.job.jobid}' if self.job.jobid else ''))
         if self.bar is not None:
@@ -672,6 +712,32 @@ class JobProgressBar:
         if self.bar is not None:
             self.bar.close()
             self.bar = None
+
+
+def wait_jobs(jobs: Sequence[WorkflowJob], poll: float = 5., unit: str = 'image',
+              verbose: bool = True) -> List[Dict[str, Any]]:
+    """wait for the end of several jobs running at the same time (e.g. one per node), with one progress bar per job
+    updated together (WorkflowJob.wait() of each job in turn shows only the job waited for). Returns their final
+    status, in the order of jobs"""
+    bars = [JobProgressBar(job, unit) if verbose else None for job in jobs]
+    final = [None] * len(jobs)
+    try:
+        while any(status is None for status in final):
+            for k, job in enumerate(jobs):
+                if final[k] is not None:
+                    continue
+                status = job.status()
+                if bars[k] is not None:
+                    bars[k].update(status)
+                if status['state'] in FINAL_STATES:
+                    final[k] = status
+            if any(status is None for status in final):
+                time.sleep(poll)
+    finally:
+        for bar in bars:
+            if bar is not None:
+                bar.close()
+    return final
 
 
 def launch(config: Dict[str, Any], resource: str = 'local', nbcpus: Optional[int] = None,
