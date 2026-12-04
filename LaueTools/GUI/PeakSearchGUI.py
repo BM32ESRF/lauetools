@@ -1724,7 +1724,7 @@ class ROISelection(ScrolledPagePanel):
             'Select with mouse a rectangle: Accept with "q", delete with "d"')
     
     def onstartcollectrois(self,_):
-        folder, filename = '/home/micha/LaueProjects/MapSn', 'SnsurfscanBig_1382.mccd'
+        folder, filename = '/home/{user}/LaueProjects/MapSn', 'SnsurfscanBig_1382.mccd'
         listimages= np.arange(0,1383)   # 41 images/line and aborted
         nbimagesperline = 41
         import pickle
@@ -6506,7 +6506,8 @@ class MainPeakSearchFrame(wx.Frame):
                                                      fit_option, 
                                                      self.CCDLabel,
                                                      use_multiprocessing=internal_multiprocessing,
-                                                     npixels=npixels_bandgap)
+                                                     npixels=npixels_bandgap,
+                                                     stackimageindex=self.stackimageindex)
             
             self.dict_param_LocalMaxima["fit_peaks_gaussian"] = fit_peaks_gaussian
             self.dict_param_LocalMaxima["local_maxima_search_method"] = 3

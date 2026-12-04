@@ -944,7 +944,7 @@ def fitting_gauss(initial_guess_sum):
 
     return popt
 
-def peaksearch_skimage(filename, min_dist:int, pkid_threshold:int, bs:int, fit_peaks_gaussian, ccd_label, use_multiprocessing=False, npixels=0, verbose=0):
+def peaksearch_skimage(filename, min_dist:int, pkid_threshold:int, bs:int, fit_peaks_gaussian, ccd_label, use_multiprocessing=False, npixels=0, verbose=0, stackimageindex=-1):
     """
     Peak search using skimage.feature.peak_local_max and fitting with twoD_GaussianCF
 
@@ -956,13 +956,16 @@ def peaksearch_skimage(filename, min_dist:int, pkid_threshold:int, bs:int, fit_p
     fit_peaks_gaussian (int): 0 (no fit), 1,2,3 to set type of fitting the peak with twoD_GaussianCF
     ccd_label (str): CCD label
     use_multiprocessing (bool): flag to use multiprocessing for peak fitting
+    stackimageindex (int): index of frame in stacked image file (e.g. hdf5), -1 for single image
 
     Returns:
     tabIsorted (numpy array): sorted table of peaks
     peak_coords (numpy array): unsorted table of peaks
     """
     start_time = time.time()
-    data_raw = plt.imread(filename)
+    # use LaueTools reader (handles tif, hdf5, edf, mccd, ... according to ccd_label)
+    data_raw, _, _ = IOimage.readCCDimage(filename, CCDLabel=ccd_label,
+                                          stackimageindex=stackimageindex, verbose=0)
     ##BackGround correction with LaueTools
     backgroundimage = ImProc.compute_autobackground_image(data_raw, boxsizefilter=10)
     if ccd_label == "sCMOS":
@@ -2051,7 +2054,7 @@ def peaksearch_fileseries(fileindexrange,
                             filenameprefix="",
                             suffix="",
                             nbdigits=4,
-                            dirname_in="/home/micha/LaueProjects/AxelUO2",
+                            dirname_in="/home/{user}/LaueProjects/AxelUO2",
                             outputname=None,
                             dirname_out=None,
                             CCDLABEL="MARCCD165",
@@ -2276,7 +2279,7 @@ def peaksearch_fileseries(fileindexrange,
 
 
 def peaksearch_multiprocessing(fileindexrange, filenameprefix, suffix="", nbdigits=4,
-                                                    dirname_in="/home/micha/LaueProjects/AxelUO2",
+                                                    dirname_in="/home/{user}/LaueProjects/AxelUO2",
                                                     outputname=None,
                                                     dirname_out=None,
                                                     CCDLABEL="MARCCD165",

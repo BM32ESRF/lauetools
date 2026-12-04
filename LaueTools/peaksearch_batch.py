@@ -9,14 +9,14 @@ of LaueTools/notebooks/indexation/ (indexing_batch.py), see indexing_config().
 Typical use::
 
     import LaueTools.peaksearch_batch as PB
-    cfg = PB.load_config('configs/ma6034_Zn.yaml')
+    cfg = PB.load_config('configs/my_experiment.yaml')
     PB.check_config(cfg)
     params = PB.params_from_config(cfg)
     imageindex, nbpeaks, peaklist = PB.peaksearch_image(PB.image_path(cfg, 600), params)    # test on 1 image
     allresults = PB.run_multiprocessing(PB.select_images(cfg), params, nb_cpus=cfg['run']['nb_cpus'])
     summary = PB.summarize_results(allresults, cfg['scan']['mapdims'])
     PB.save_results(cfg, params, allresults, summary)
-    PB.indexing_config(cfg, '../indexation/configs/ma6034_Zn.yaml', key_material='Zn')   # next step: indexing
+    PB.indexing_config(cfg, '../indexation/configs/my_experiment.yaml', key_material='Zn')   # next step: indexing
 
 Map conventions are those of indexing_batch.py: mapdims = (fast, slow), invmapdims = (slow, fast),
 image index = row * mapdims[0] + col
@@ -67,6 +67,9 @@ DEFAULT_CONFIG = {
         'suffix': None,           # e.g. img_0023.tif -> '.tif'. None: extension of the detector (dict_CCD)
         'nbdigits': 4,            # zero padding of image index: img_0023.tif -> 4
         'CCDLabel': 'sCMOS',
+        # stacked images (CCDLabel EIGER_4MCdTestack: BLISS saving several frames per .h5 file, e.g. one file for the
+        # whole scan): nb of frames per file; image index = file number x nbframes_per_file + frame. None: 1 image per file
+        'nbframes_per_file': None,
         'detfile': None,          # calibration .det file: .cor files are written if given
         'hdf5_logfile': None,     # BLISS hdf5 file of the experiment (optional)
         'mapdims': None,          # [fast, slow] nb of points
@@ -197,6 +200,7 @@ def load_config(configfile: Union[str, Path], overrides: Optional[dict] = None) 
 
     for section, key in _PATH_KEYS:
         cfg[section][key] = IB._resolve_path(cfg[section][key], configfile.parent)
+    GT.relocate_config_paths(cfg, _PATH_KEYS, configfile)   # file written on another computer (data copied)
     if cfg['output']['results_folder'] is None:
         cfg['output']['results_folder'] = cfg['output']['dat_folder']
     if cfg['peaksearch']['pspfile'] is not None and Path(cfg['peaksearch']['pspfile']).exists():
@@ -224,7 +228,7 @@ def check_config(cfg: dict, verbose: bool = True) -> bool:
     if scan['image_folder'] is None or not Path(scan['image_folder']).is_dir():
         errors.append(f"scan: image_folder does not exist: {scan['image_folder']}")
     else:
-        nbimages = len(_image_files(cfg))
+        nbimages = len(_stacked_images(cfg) if is_stacked(cfg) else _image_files(cfg))
         if nbimages == 0:
             errors.append(f"no {scan['prefix']}{'#' * scan['nbdigits']}{scan['suffix']} image in {scan['image_folder']}")
         elif verbose:
@@ -414,6 +418,7 @@ class PeakSearchParams:
     added_string: str = ''
     nbfiles_per_folder: Optional[int] = None   # files in subfolders of dat_folder (see datfile_path())
     subfolder_prefix: str = 'images_'
+    nbframes_per_file: Optional[int] = None    # stacked images (see image_path())
     calibration: Optional[dict] = None    # calibration parameters (.det file). None: no .cor file
     detfile: Optional[str] = None
     overwrite: bool = True
@@ -455,6 +460,7 @@ def params_from_config(cfg: dict, **kwargs) -> PeakSearchParams:
                               exclusion_boxes=copy.deepcopy(cfg['exclusion_boxes']),
                               added_string=out['added_string'], nbfiles_per_folder=out['nbfiles_per_folder'],
                               subfolder_prefix=out['subfolder_prefix'], calibration=calibration, detfile=detfile,
+                              nbframes_per_file=scan.get('nbframes_per_file') if is_stacked(cfg) else None,
                               overwrite=cfg['run']['overwrite'], verboselevel=cfg['run']['verboselevel'],
                               write_dat=bool(out.get('write_dat', False)) or calibration is None)
     return dataclasses.replace(params, **kwargs)
@@ -494,13 +500,16 @@ def peaksearch_image(imagefile: Union[str, Path], params: PeakSearchParams) -> t
     maxima)
     With calibration, only the .cor file is written (it contains all the peak properties), unless params.write_dat
     """
-    imagefile = Path(imagefile)
-    imageindex = GT.getfileindex(str(imagefile))
+    path, frame, imageindex = split_image_task(imagefile, params.nbframes_per_file)
+    imagefile = Path(path)
     datfile = datfile_path(params, imageindex)
     if not params.overwrite and (datfile.exists() or datfile.with_suffix('.cor').exists()):
         return imageindex, -2, None
+    if frame >= 0 and not _frame_recorded(path, frame):   # stacked: frame never recorded (aborted scan)
+        return imageindex, -1, None
     try:
-        res = RMCCD.PeakSearch(str(imagefile), raise_too_many=True, **params.peaksearch_kwargs())
+        res = RMCCD.PeakSearch(str(imagefile), stackimageindex=frame, raise_too_many=True,
+                               **params.peaksearch_kwargs())
     except RMCCD.TooManyLocalMaximaError as err:   # not 'no peak': NumberMaxofFits too small
         if params.verboselevel > 0:
             GT.printyellow(f'{imagefile.name}: {err}')
@@ -547,10 +556,72 @@ def print_result(res: tuple, NumberMaxofFits: Optional[int] = None):
 # --------------------------------------------------------------------------------------
 #  SET OF IMAGES & MULTIPROCESSING
 # --------------------------------------------------------------------------------------
+STACK_SEP = '::'   # image task of stacked images: '<path of the .h5 file>::<image index>'
+
+
+def is_stacked(cfg: dict) -> bool:
+    """True if the images of the configuration are stacked in .h5 files (CCDLabel EIGER_4MCdTestack)"""
+    from LaueTools import IOimagefile as IOimage
+    return cfg['scan']['CCDLabel'] in IOimage.STACK_CCDLABELS
+
+
+def detect_stack(image_folder: Union[str, Path], prefix: str, suffix: str, nbdigits: int, CCDLabel: str):
+    """(CCDLabel, nbframes_per_file) of the images of a folder: EIGER_4MCdTestack and the nb of frames of the first
+    file if it holds several frames (BLISS stacked saving), else (CCDLabel, None)"""
+    from LaueTools import IOimagefile as IOimage
+    if CCDLabel not in IOimage.EIGER_SINGLE_STACK_LABELS:
+        return CCDLabel, None
+    first = Path(image_folder) / f"{prefix}{0:0{nbdigits}d}{suffix}"
+    if not first.exists():
+        return CCDLabel, None
+    label, nbframes = IOimage.autodetect_eiger_stack_label(CCDLabel, str(first))
+    if label in IOimage.STACK_CCDLABELS:
+        return label, int(IOimage.get_stack_nbframes_per_file(str(first)) or nbframes)
+    return label, None
+
+
+def split_image_task(imagefile: Union[str, Path], nbframes_per_file: Optional[int] = None) -> tuple:
+    """(path of the image file, frame in the file (-1: single image file), image index) of an image of
+    select_images() / image_path(): a file, or '<stacked .h5 file>::<image index>'"""
+    text = str(imagefile)
+    if STACK_SEP in text:
+        from LaueTools import IOimagefile as IOimage
+        path, index = text.rsplit(STACK_SEP, 1)
+        nb = nbframes_per_file or IOimage.get_stack_nbframes_per_file(path)
+        path, frame = IOimage.stack_file_and_frame(path, int(index), nb)
+        return path, int(frame), int(index)
+    return text, -1, GT.getfileindex(text)
+
+
+def _frame_recorded(path: str, frame: int) -> bool:
+    from LaueTools import IOimagefile as IOimage
+    return os.path.exists(path) and IOimage.is_stack_frame_recorded(path, frame)
+
+
 def image_path(cfg: dict, imageindex: int) -> Path:
-    """full path of the image of a given index"""
+    """full path of the image of a given index; stacked images: '<.h5 file holding it>::<image index>' (read by
+    peaksearch_image(), read_image(), split_image_task())"""
     scan = cfg['scan']
+    if is_stacked(cfg):
+        from LaueTools import IOimagefile as IOimage
+        first = Path(scan['image_folder']) / f"{scan['prefix']}{0:0{scan['nbdigits']}d}{scan['suffix']}"
+        path, _ = IOimage.stack_file_and_frame(str(first), int(imageindex), scan['nbframes_per_file'])
+        return Path(f'{path}{STACK_SEP}{int(imageindex)}')
     return Path(scan['image_folder']) / f"{scan['prefix']}{imageindex:0{scan['nbdigits']}d}{scan['suffix']}"
+
+
+def _stacked_images(cfg: dict) -> List[Path]:
+    """images (tasks '<file>::<index>') of the frames recorded in the stacked .h5 files of the map (not more than
+    the map points)"""
+    from LaueTools import IOimagefile as IOimage
+    scan = cfg['scan']
+    first = Path(scan['image_folder']) / f"{scan['prefix']}{0:0{scan['nbdigits']}d}{scan['suffix']}"
+    if not first.exists():
+        return []
+    nb = IOimage.get_stack_nbimages_in_folder(str(first), scan['nbframes_per_file']) or 0
+    if scan.get('mapdims'):
+        nb = min(nb, int(scan['mapdims'][0]) * int(scan['mapdims'][1]))
+    return [image_path(cfg, i) for i in range(nb)]
 
 
 def _image_files(cfg: dict) -> List[Path]:
@@ -574,8 +645,9 @@ def select_images(cfg: dict, image_range=None, roi=None) -> List[str]:
         image_range = cfg['selection']['image_range']
     if roi is None:
         roi = cfg['selection']['roi']
-    files = _image_files(cfg)
-    index = lambda p: int(p.name[len(scan['prefix']):len(p.name) - len(scan['suffix'])])
+    files = _stacked_images(cfg) if is_stacked(cfg) else _image_files(cfg)
+    index = (lambda p: int(str(p).rsplit(STACK_SEP, 1)[1])) if is_stacked(cfg) else \
+        (lambda p: int(p.name[len(scan['prefix']):len(p.name) - len(scan['suffix'])]))
     if image_range is not None:
         start, stop = image_range
         files = [ff for ff in files if start <= index(ff) <= stop]
@@ -739,7 +811,10 @@ def load_results(filepath: Union[str, Path]) -> dict:
 def read_image(imagefile: Union[str, Path], CCDLabel: str = 'sCMOS') -> np.ndarray:
     """2D array of pixel intensities of an image (as read by the peak search)"""
     from LaueTools import IOimagefile as IOimage
-    return IOimage.readCCDimage(str(imagefile), CCDLabel=CCDLabel)[0]
+    path, frame, _ = split_image_task(imagefile)
+    if frame >= 0 and CCDLabel not in IOimage.STACK_CCDLABELS:
+        CCDLabel = IOimage.STACK_CCDLABELS[0]
+    return IOimage.readCCDimage(path, CCDLabel=CCDLabel, stackimageindex=frame)[0]
 
 
 def plot_peaks(imagedata: np.ndarray, peaklist: Optional[np.ndarray], exclusion_boxes: Optional[list] = None,
