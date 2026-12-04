@@ -1,6 +1,6 @@
 # Peak search of a map of Laue patterns (LaueTools notebook)
 
-One notebook, one YAML configuration file per experiment:
+One notebook, one YAML configuration file per map (dataset). In an experiment the maps may be of different samples and materials and, rarely, of different detector positions (calibrations): with `CONFIG = None` (map chosen in the table of the scans, STEP 0) each map gets its own `configs/peaksearch.yaml` and `configs/indexing.yaml` in its `PROCESSED_DATA` results folder (as the quickstart notebook writes them), the calibration being the last `.det` file acquired before the map. Or a file of your own (below):
 
 | notebook | input | output |
 |---|---|---|

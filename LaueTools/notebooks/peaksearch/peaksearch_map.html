@@ -7332,12 +7332,7 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
-    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
-    if(elkUrl) {
-      const elkLayouts = (await import(elkUrl)).default;
-      mermaid.registerLayoutLoaders(elkLayouts);
-    }
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7434,8 +7429,7 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
-      return `${SVG_XML_HEADER}${svg}`;
+      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
     }
 
 
@@ -7461,285 +7455,6 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
-
-
-  /**
-   * Named HTML entities with their decimal equivalent codes.
-   *
-   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
-   * */
-  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
-<!ENTITY aacute "&#225;">
-<!ENTITY Acirc "&#194;">
-<!ENTITY acirc "&#226;">
-<!ENTITY acute "&#180;">
-<!ENTITY AElig "&#198;">
-<!ENTITY aelig "&#230;">
-<!ENTITY Agrave "&#192;">
-<!ENTITY agrave "&#224;">
-<!ENTITY alefsym "&#8501;">
-<!ENTITY Alpha "&#913;">
-<!ENTITY alpha "&#945;">
-<!ENTITY amp "&#38;">
-<!ENTITY and "&#8869;">
-<!ENTITY ang "&#8736;">
-<!ENTITY Aring "&#197;">
-<!ENTITY aring "&#229;">
-<!ENTITY asymp "&#8776;">
-<!ENTITY Atilde "&#195;">
-<!ENTITY atilde "&#227;">
-<!ENTITY Auml "&#196;">
-<!ENTITY auml "&#228;">
-<!ENTITY bdquo "&#8222;">
-<!ENTITY Beta "&#914;">
-<!ENTITY beta "&#946;">
-<!ENTITY brvbar "&#166;">
-<!ENTITY bull "&#8226;">
-<!ENTITY cap "&#8745;">
-<!ENTITY Ccedil "&#199;">
-<!ENTITY ccedil "&#231;">
-<!ENTITY cedil "&#184;">
-<!ENTITY cent "&#162;">
-<!ENTITY Chi "&#935;">
-<!ENTITY chi "&#967;">
-<!ENTITY circ "&#710;">
-<!ENTITY clubs "&#9827;">
-<!ENTITY cong "&#8773;">
-<!ENTITY copy "&#169;">
-<!ENTITY crarr "&#8629;">
-<!ENTITY cup "&#8746;">
-<!ENTITY curren "&#164;">
-<!ENTITY dagger "&#8224;">
-<!ENTITY Dagger "&#8225;">
-<!ENTITY darr "&#8595;">
-<!ENTITY dArr "&#8659;">
-<!ENTITY deg "&#176;">
-<!ENTITY Delta "&#916;">
-<!ENTITY delta "&#948;">
-<!ENTITY diams "&#9830;">
-<!ENTITY divide "&#247;">
-<!ENTITY Eacute "&#201;">
-<!ENTITY eacute "&#233;">
-<!ENTITY Ecirc "&#202;">
-<!ENTITY ecirc "&#234;">
-<!ENTITY Egrave "&#200;">
-<!ENTITY egrave "&#232;">
-<!ENTITY empty "&#8709;">
-<!ENTITY emsp "&#8195;">
-<!ENTITY ensp "&#8194;">
-<!ENTITY epsilon "&#949;">
-<!ENTITY Epsilon "&#917;">
-<!ENTITY equiv "&#8801;">
-<!ENTITY Eta "&#919;">
-<!ENTITY eta "&#951;">
-<!ENTITY ETH "&#208;">
-<!ENTITY eth "&#240;">
-<!ENTITY Euml "&#203;">
-<!ENTITY euml "&#235;">
-<!ENTITY exist "&#8707;">
-<!ENTITY fnof "&#402;">
-<!ENTITY forall "&#8704;">
-<!ENTITY frac12 "&#189;">
-<!ENTITY frac14 "&#188;">
-<!ENTITY frac34 "&#190;">
-<!ENTITY frasl "&#8260;">
-<!ENTITY Gamma "&#915;">
-<!ENTITY gamma "&#947;">
-<!ENTITY ge "&#8805;">
-<!ENTITY gt "&#62;">
-<!ENTITY harr "&#8596;">
-<!ENTITY hArr "&#8660;">
-<!ENTITY hearts "&#9829;">
-<!ENTITY hellip "&#8230;">
-<!ENTITY Iacute "&#205;">
-<!ENTITY iacute "&#237;">
-<!ENTITY Icirc "&#206;">
-<!ENTITY icirc "&#238;">
-<!ENTITY iexcl "&#161;">
-<!ENTITY Igrave "&#204;">
-<!ENTITY igrave "&#236;">
-<!ENTITY image "&#8465;">
-<!ENTITY infin "&#8734;">
-<!ENTITY int "&#8747;">
-<!ENTITY Iota "&#921;">
-<!ENTITY iota "&#953;">
-<!ENTITY iquest "&#191;">
-<!ENTITY isin "&#8712;">
-<!ENTITY Iuml "&#207;">
-<!ENTITY iuml "&#239;">
-<!ENTITY Kappa "&#922;">
-<!ENTITY kappa "&#954;">
-<!ENTITY Lambda "&#923;">
-<!ENTITY lambda "&#955;">
-<!ENTITY lang "&#9001;">
-<!ENTITY laquo "&#171;">
-<!ENTITY larr "&#8592;">
-<!ENTITY lArr "&#8656;">
-<!ENTITY lceil "&#8968;">
-<!ENTITY ldquo "&#8220;">
-<!ENTITY le "&#8804;">
-<!ENTITY lfloor "&#8970;">
-<!ENTITY lowast "&#8727;">
-<!ENTITY loz "&#9674;">
-<!ENTITY lrm "&#8206;">
-<!ENTITY lsaquo "&#8249;">
-<!ENTITY lsquo "&#8216;">
-<!ENTITY lt "&#60;">
-<!ENTITY macr "&#175;">
-<!ENTITY mdash "&#8212;">
-<!ENTITY micro "&#181;">
-<!ENTITY middot "&#183;">
-<!ENTITY minus "&#8722;">
-<!ENTITY Mu "&#924;">
-<!ENTITY mu "&#956;">
-<!ENTITY nabla "&#8711;">
-<!ENTITY nbsp "&#160;">
-<!ENTITY ndash "&#8211;">
-<!ENTITY ne "&#8800;">
-<!ENTITY ni "&#8715;">
-<!ENTITY not "&#172;">
-<!ENTITY notin "&#8713;">
-<!ENTITY nsub "&#8836;">
-<!ENTITY Ntilde "&#209;">
-<!ENTITY ntilde "&#241;">
-<!ENTITY Nu "&#925;">
-<!ENTITY nu "&#957;">
-<!ENTITY Oacute "&#211;">
-<!ENTITY oacute "&#243;">
-<!ENTITY Ocirc "&#212;">
-<!ENTITY ocirc "&#244;">
-<!ENTITY OElig "&#338;">
-<!ENTITY oelig "&#339;">
-<!ENTITY Ograve "&#210;">
-<!ENTITY ograve "&#242;">
-<!ENTITY oline "&#8254;">
-<!ENTITY Omega "&#937;">
-<!ENTITY omega "&#969;">
-<!ENTITY Omicron "&#927;">
-<!ENTITY omicron "&#959;">
-<!ENTITY oplus "&#8853;">
-<!ENTITY or "&#8870;">
-<!ENTITY ordf "&#170;">
-<!ENTITY ordm "&#186;">
-<!ENTITY Oslash "&#216;">
-<!ENTITY oslash "&#248;">
-<!ENTITY Otilde "&#213;">
-<!ENTITY otilde "&#245;">
-<!ENTITY otimes "&#8855;">
-<!ENTITY Ouml "&#214;">
-<!ENTITY ouml "&#246;">
-<!ENTITY para "&#182;">
-<!ENTITY part "&#8706;">
-<!ENTITY permil "&#8240;">
-<!ENTITY perp "&#8869;">
-<!ENTITY Phi "&#934;">
-<!ENTITY phi "&#966;">
-<!ENTITY Pi "&#928;">
-<!ENTITY pi "&#960;">
-<!ENTITY piv "&#982;">
-<!ENTITY plusmn "&#177;">
-<!ENTITY pound "&#163;">
-<!ENTITY prime "&#8242;">
-<!ENTITY Prime "&#8243;">
-<!ENTITY prod "&#8719;">
-<!ENTITY prop "&#8733;">
-<!ENTITY Psi "&#936;">
-<!ENTITY psi "&#968;">
-<!ENTITY quot "&#34;">
-<!ENTITY radic "&#8730;">
-<!ENTITY rang "&#9002;">
-<!ENTITY raquo "&#187;">
-<!ENTITY rarr "&#8594;">
-<!ENTITY rArr "&#8658;">
-<!ENTITY rceil "&#8969;">
-<!ENTITY rdquo "&#8221;">
-<!ENTITY real "&#8476;">
-<!ENTITY reg "&#174;">
-<!ENTITY rfloor "&#8971;">
-<!ENTITY Rho "&#929;">
-<!ENTITY rho "&#961;">
-<!ENTITY rlm "&#8207;">
-<!ENTITY rsaquo "&#8250;">
-<!ENTITY rsquo "&#8217;">
-<!ENTITY sbquo "&#8218;">
-<!ENTITY Scaron "&#352;">
-<!ENTITY scaron "&#353;">
-<!ENTITY sdot "&#8901;">
-<!ENTITY sect "&#167;">
-<!ENTITY shy "&#173;">
-<!ENTITY Sigma "&#931;">
-<!ENTITY sigma "&#963;">
-<!ENTITY sigmaf "&#962;">
-<!ENTITY sim "&#8764;">
-<!ENTITY spades "&#9824;">
-<!ENTITY sub "&#8834;">
-<!ENTITY sube "&#8838;">
-<!ENTITY sum "&#8721;">
-<!ENTITY sup "&#8835;">
-<!ENTITY sup1 "&#185;">
-<!ENTITY sup2 "&#178;">
-<!ENTITY sup3 "&#179;">
-<!ENTITY supe "&#8839;">
-<!ENTITY szlig "&#223;">
-<!ENTITY Tau "&#932;">
-<!ENTITY tau "&#964;">
-<!ENTITY there4 "&#8756;">
-<!ENTITY Theta "&#920;">
-<!ENTITY theta "&#952;">
-<!ENTITY thetasym "&#977;">
-<!ENTITY thinsp "&#8201;">
-<!ENTITY THORN "&#222;">
-<!ENTITY thorn "&#254;">
-<!ENTITY tilde "&#732;">
-<!ENTITY times "&#215;">
-<!ENTITY trade "&#8482;">
-<!ENTITY Uacute "&#218;">
-<!ENTITY uacute "&#250;">
-<!ENTITY uarr "&#8593;">
-<!ENTITY uArr "&#8657;">
-<!ENTITY Ucirc "&#219;">
-<!ENTITY ucirc "&#251;">
-<!ENTITY Ugrave "&#217;">
-<!ENTITY ugrave "&#249;">
-<!ENTITY uml "&#168;">
-<!ENTITY upsih "&#978;">
-<!ENTITY Upsilon "&#933;">
-<!ENTITY upsilon "&#965;">
-<!ENTITY Uuml "&#220;">
-<!ENTITY uuml "&#252;">
-<!ENTITY weierp "&#8472;">
-<!ENTITY Xi "&#926;">
-<!ENTITY xi "&#958;">
-<!ENTITY Yacute "&#221;">
-<!ENTITY yacute "&#253;">
-<!ENTITY yen "&#165;">
-<!ENTITY Yuml "&#376;">
-<!ENTITY yuml "&#255;">
-<!ENTITY Zeta "&#918;">
-<!ENTITY zeta "&#950;">
-<!ENTITY zwj "&#8205;">
-<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
-
-  /**
-   * A reasonably strict xml declaration.
-   */
-  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
-
-  /**
-   * The beginning of the XML doctype declaration.
-   */
-  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
-
-  /**
-   * The end of the XML docype declaration.
-   */
-  const DOCTYPE_END = ']>';
-
-  /**
-   * A full header for an SVG XML document.
-   */
-  const SVG_XML_HEADER = `${XML_DECL}
-    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7832,8 +7547,9 @@ a.anchor-link {
 </tr>
 </tbody>
 </table>
-<p><strong>All settings of an experiment are in a YAML configuration file</strong>: copy <code>config_template.yaml</code> to <code>configs/my_experiment.yaml</code>, edit it and set <code>CONFIG</code> in the first code cell. At the end, this notebook writes the configuration file of the indexation (same folders, detector, map).</p>
-<p>Batch mode (optional, no browser): <code>papermill peaksearch_map.ipynb run_myexp.ipynb -p CONFIG configs/my_experiment.yaml</code></p>
+<p><strong>The settings of a map (dataset) are in YAML configuration files</strong>: in an experiment, the maps may be of different samples and materials, and (rarely) of different detector positions (calibrations), so each map has its own files <code>configs/peaksearch.yaml</code> and <code>configs/indexing.yaml</code> in its results folder of <code>PROCESSED_DATA</code> (<code>CONFIG = None</code>, as written by the quickstart notebook). Or copy <code>config_template.yaml</code> to <code>configs/my_dataset.yaml</code>, edit it and set <code>CONFIG</code> in the first code cell. At the end, this notebook writes the configuration file of the indexation (same folders, detector, map).</p>
+<p>Batch mode (optional, no browser): <code>papermill peaksearch_map.ipynb run_myexp.ipynb -p CONFIG configs/my_dataset.yaml</code></p>
+<p><strong>Start</strong>: <code>CONFIG</code> (SETTINGS) = path of a configuration file, or <code>CONFIG = None</code>: the map is chosen in the table of the scans of the experiment (BLISS <code>.h5</code> logfile, STEP 0, as in the quickstart notebook) and its configuration file (<code>peaksearch.yaml</code>) written if missing.</p>
 </div>
 </div>
 </div>
@@ -7848,6 +7564,20 @@ a.anchor-link {
 </div>
 </div>
 </div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=4e26e8ab-f7da-447e-bfe1-bb1047665b76">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="o">!</span>which<span class="w"> </span>python
+</pre></div>
+</div>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_parameters" id="cell-id=2d9d6cd8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -7856,13 +7586,38 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">CONFIG</span> <span class="o">=</span> <span class="s1">'configs/ma6034_Zn.yaml'</span>   <span class="c1"># configuration file of your experiment</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># ====== A. START: where the map comes from (always) ===================================================================</span>
+<span class="c1"># CONFIG = None: the map is chosen in the table of the experiment (STEP 0; fill B)</span>
+<span class="c1">#   or CONFIG = a configuration file (YAML) of a map analysed before: B is not used</span>
+<span class="c1"># BROWSE_CONFIGS = True: CONFIG chosen in a menu of all the YAML files of the experiment (STEP 0)</span>
+<span class="n">CONFIG</span> <span class="o">=</span> <span class="kc">None</span>                  <span class="c1"># e.g. '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/configs/peaksearch.yaml'</span>
+<span class="n">BROWSE_CONFIGS</span> <span class="o">=</span> <span class="kc">False</span>         <span class="c1"># True: menu of all the YAML files of the experiment (STEP 0): the chosen one is CONFIG</span>
 
-<span class="n">NB_CPUS</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># None: nb_cpus of the configuration file</span>
+<span class="c1"># ====== B. WHICH MAP? (CONFIG = None: chosen in the table of the experiment) ==========================================</span>
+<span class="n">EXP_ID</span> <span class="o">=</span> <span class="s1">'&lt;proposal&gt;'</span>             <span class="c1"># experiment (proposal)</span>
+<span class="n">SCAN_TYPES</span> <span class="o">=</span> <span class="s1">'maps'</span>            <span class="c1"># table of STEP 0: 'maps': 2D maps (MW.list_maps), '1d': 1D scans (MW.list_scans)</span>
+<span class="n">SCAN_FILTER</span> <span class="o">=</span> <span class="s1">''</span>               <span class="c1"># STEP 0: words of the dataset name ('-word': without it), e.g. 'ZONE3 -align'; '': all</span>
+                               <span class="c1"># maps (or a dict, see the quickstart notebook)</span>
+<span class="n">SCAN_INDEX</span> <span class="o">=</span> <span class="kc">None</span>              <span class="c1"># STEP 0: None: choose the map in the menu of STEP 0; or its index in the table, or its</span>
+                               <span class="c1"># dataset name (e.g. '&lt;sample&gt;_HT_p5_fishing_1')</span>
+<span class="c1"># B2. map analysed for the first time (no configuration file yet)</span>
+<span class="n">DETFILE</span> <span class="o">=</span> <span class="s1">'auto'</span>               <span class="c1"># STEP 0, map without settings files: calibration .det file; 'auto': the last one</span>
+                               <span class="c1"># acquired before the map</span>
+
+<span class="c1"># ====== D. COMPUTING ==================================================================================================</span>
 <span class="n">RUN_BATCH</span> <span class="o">=</span> <span class="kc">True</span>           <span class="c1"># False: only tests on 1 image</span>
+<span class="n">NB_CPUS</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># None: nb_cpus of the configuration file</span>
 <span class="n">SAVE_RESULTS</span> <span class="o">=</span> <span class="kc">True</span>        <span class="c1"># save peaksearch_&lt;stamp&gt;.pickle (all peak lists of the batch)</span>
 <span class="n">OVERWRITE_RESULTS</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># True: overwrite an existing peaksearch_&lt;stamp&gt;.pickle</span>
 <span class="n">EXECUTION</span> <span class="o">=</span> <span class="s1">'local'</span>        <span class="c1"># 'local': batch in this jupyter session; 'slurm': job(s) on the ESRF cluster (section BATCH on SLURM)</span>
+
+<span class="c1"># ====== E. ADVANCED: change only if the defaults do not fit ===========================================================</span>
+<span class="n">EXP_PARENT</span> <span class="o">=</span> <span class="s1">'/data/visitor'</span>   <span class="c1"># parent folder of the experiments</span>
+<span class="n">EXP_DATE</span> <span class="o">=</span> <span class="kc">None</span>                <span class="c1"># None: the date folder of the experiment (the most recent if several); or e.g. '&lt;date&gt;'</span>
+<span class="n">RAW_DATA_FOLDER</span> <span class="o">=</span> <span class="kc">None</span>         <span class="c1"># or the RAW_DATA folder itself (other organisation of the data): EXP_ID ... not used</span>
+<span class="n">CONFIG_NAME</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># STEP 0: None: peaksearch.yaml of the map; or another file of its configs folder, e.g.</span>
+                               <span class="c1"># 'peaksearch_test.yaml'</span>
+<span class="n">OUTPUT_ROOT</span> <span class="o">=</span> <span class="kc">None</span>             <span class="c1"># STEP 0: None: results of the map in PROCESSED_DATA (recommended); or another folder</span>
 </pre></div>
 </div>
 </div>
@@ -7887,7 +7642,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"OMP_NUM_THREADS"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"1"</span>   <span class="c1"># before numpy import: 1 thread per process (images are dispatched on cpus)</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
@@ -7898,9 +7653,9 @@ a.anchor-link {
 
 <span class="k">try</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">ipympl</span>  <span class="c1"># interactive plots (zoom, hover) in JupyterLab / VS Code</span>
-    <span class="o">%</span><span class="n">matplotlib</span> <span class="n">widget</span>
+    <span class="o">%</span><span class="k">matplotlib</span> widget
 <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
-    <span class="o">%</span><span class="n">matplotlib</span> <span class="n">inline</span>
+    <span class="o">%</span><span class="k">matplotlib</span> inline
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">LaueTools.peaksearch_batch</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">PB</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">LaueTools.generaltools</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GT</span>
@@ -7908,6 +7663,110 @@ a.anchor-link {
 
 <span class="nb">print</span><span class="p">(</span><span class="s1">'LaueTools from'</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">PB</span><span class="o">.</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'nb of cpus available: </span><span class="si">{</span><span class="n">PB</span><span class="o">.</span><span class="n">available_cpus</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=start-0">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h1 id="STEP-0:-the-map-(configuration-file)">STEP 0: the map (configuration file)<a class="anchor-link" href="#STEP-0:-the-map-(configuration-file)">¶</a></h1><p><strong>Either</strong> <code>CONFIG</code> (SETTINGS) is the path of a configuration file (peaksearch.yaml of a map, or a file of your own): the 3 cells below are skipped (only the last one prints it).</p>
+<p><strong>Or</strong> <code>CONFIG = None</code>: the map is chosen in the table of the maps of the experiment, as in STEP 1 of <code>../quickstart/laue_maps_quickstart.ipynb</code>:</p>
+<ol>
+<li>table of the maps, read from the BLISS <code>.h5</code> logfile of <code>RAW_DATA_FOLDER</code> (built from <code>EXP_ID</code>, <code>EXP_PARENT</code> and <code>EXP_DATE</code>), narrowed by <code>SCAN_FILTER</code> (<code>done</code>: results already in <code>PROCESSED_DATA</code>)</li>
+<li>menu: choose the map (filter: words of the menu lines, <code>-word</code>: without it; <strong>only SUCCESS</strong>: maps not aborted). <code>SCAN_INDEX</code> (index in the table or dataset name) chooses it without the menu</li>
+<li>configuration file of the chosen map: <code>configs/peaksearch.yaml</code> of its results folder in <code>PROCESSED_DATA</code> (written if missing, with the calibration <code>DETFILE</code>; <code>CONFIG_NAME</code>: another file of this folder). Each map has its own files: the samples, materials and detector positions (calibrations) may differ between the maps of an experiment</li>
+</ol>
+<p>To analyse another map: choose it in the menu and run the third cell again. The path of the file is printed (<code>configfile</code>): set it as <code>CONFIG</code> in SETTINGS to start directly next time.</p>
+<p><strong>Or</strong> <code>BROWSE_CONFIGS = True</code> (SETTINGS): menu of all the YAML files of the experiment (<code>&lt;EXP_PARENT&gt;/&lt;EXP_ID&gt;/bm32/&lt;date&gt;/</code> <code>PROCESSED_DATA</code>, <code>SCRIPTS</code>, <code>NOBACKUP</code>; kind: peaksearch, indexing, daxm ...; filter: words of the menu lines, <code>-word</code>: without it; content of the chosen file below the menu): the chosen file is used as <code>CONFIG</code> by the next cells (its path is printed: set it as <code>CONFIG</code> in SETTINGS to start directly next time). <code>SCAN_TYPES</code> (SETTINGS): scans of the table and of the menu, <code>'maps'</code>: the 2D maps (<code>MW.list_maps()</code>: amesh, dmesh, fscan2d), or <code>'1d'</code>: the 1D scans (<code>MW.list_scans()</code>: ascan, dscan, fscan, a2scan, d2scan; e.g. line scans, analysed as maps of N x 1 points).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=64acd03f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">LaueTools.map_workflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">MW</span>
+
+<span class="n">YAML_SORT</span> <span class="o">=</span> <span class="s1">'acquisition'</span>   <span class="c1"># order of the menu: 'acquisition' (chronology of the acquisition of the RAW_DATA of each file),</span>
+                            <span class="c1"># 'acquisition, newest first', 'modified, newest first', 'modified, oldest first' (also in the menu)</span>
+<span class="n">yaml_browser</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">if</span> <span class="n">BROWSE_CONFIGS</span><span class="p">:</span>   <span class="c1"># menu of all the YAML files of the experiment: choose the file (CONFIG), then run the next cells</span>
+    <span class="n">yaml_browser</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">YamlBrowser</span><span class="p">(</span><span class="n">MW</span><span class="o">.</span><span class="n">find_yaml_files</span><span class="p">(</span><span class="n">EXP_ID</span><span class="p">,</span> <span class="n">EXP_PARENT</span><span class="p">,</span> <span class="n">raw_data_folder</span><span class="o">=</span><span class="n">RAW_DATA_FOLDER</span><span class="p">),</span>
+                                  <span class="n">kind</span><span class="o">=</span><span class="s1">'peaksearch'</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">CONFIG</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="n">YAML_SORT</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">yaml_browser</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s1">'-&gt; no YAML file to choose: the next cells use CONFIG of SETTINGS (CONFIG = None: table of the scans)'</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'BROWSE_CONFIGS = False: no menu of the YAML files (BROWSE_CONFIGS = True in SETTINGS to choose CONFIG '</span>
+          <span class="sa">f</span><span class="s1">'among all the YAML files of the experiment). CONFIG = </span><span class="si">{</span><span class="n">CONFIG</span><span class="si">!r}</span><span class="s1">'</span>
+          <span class="o">+</span> <span class="p">(</span><span class="s1">': the scan is chosen in the table of the scans (next cells)'</span> <span class="k">if</span> <span class="n">CONFIG</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">''</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=73e2f6a5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">LaueTools.map_workflow</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">MW</span>
+<span class="n">MW</span><span class="o">.</span><span class="n">check_settings</span><span class="p">(</span><span class="nb">globals</span><span class="p">(),</span> <span class="s1">'peaksearch_map'</span><span class="p">)</span>   <span class="c1"># settings used / not used with these values, warnings</span>
+
+<span class="n">CONFIG</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">browsed_config</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">,</span> <span class="n">BROWSE_CONFIGS</span><span class="p">,</span> <span class="nb">globals</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'yaml_browser'</span><span class="p">))</span>   <span class="c1"># BROWSE_CONFIGS: file of the menu</span>
+<span class="k">if</span> <span class="n">CONFIG</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>   <span class="c1"># table of the maps of the experiment</span>
+    <span class="n">RAW_DATA_FOLDER</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">raw_data_folder</span><span class="p">(</span><span class="n">EXP_ID</span><span class="p">,</span> <span class="n">EXP_PARENT</span><span class="p">,</span> <span class="n">EXP_DATE</span><span class="p">,</span> <span class="n">raw_data_folder</span><span class="o">=</span><span class="n">RAW_DATA_FOLDER</span><span class="p">)</span>
+    <span class="n">logfile</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">find_logfile</span><span class="p">(</span><span class="n">RAW_DATA_FOLDER</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">SCAN_TYPES</span> <span class="o">==</span> <span class="s1">'maps'</span><span class="p">:</span>   <span class="c1"># 2D maps (amesh, dmesh, fscan2d)</span>
+        <span class="n">scans</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">list_maps</span><span class="p">(</span><span class="n">logfile</span><span class="p">,</span> <span class="n">contains</span><span class="o">=</span><span class="n">SCAN_FILTER</span><span class="p">,</span> <span class="n">output_root</span><span class="o">=</span><span class="n">OUTPUT_ROOT</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">SCAN_TYPES</span> <span class="o">==</span> <span class="s1">'1d'</span><span class="p">:</span>   <span class="c1"># 1D scans (ascan, dscan, fscan, a2scan, d2scan): maps of N x 1 points</span>
+        <span class="n">scans</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">list_scans</span><span class="p">(</span><span class="n">logfile</span><span class="p">,</span> <span class="n">contains</span><span class="o">=</span><span class="n">SCAN_FILTER</span><span class="p">,</span> <span class="n">output_root</span><span class="o">=</span><span class="n">OUTPUT_ROOT</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SCAN_TYPES = </span><span class="si">{</span><span class="n">SCAN_TYPES</span><span class="si">!r}</span><span class="s2">: 'maps' (2D maps) or '1d' (1D scans)"</span><span class="p">)</span>
+    <span class="n">MW</span><span class="o">.</span><span class="n">show_maps</span><span class="p">(</span><span class="n">scans</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=b42a9a17">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">CONFIG</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>   <span class="c1"># menu: choose the map, then run the next cell</span>
+    <span class="n">selector</span> <span class="o">=</span> <span class="n">MW</span><span class="o">.</span><span class="n">ScanSelector</span><span class="p">(</span><span class="n">scans</span><span class="p">,</span> <span class="n">SCAN_INDEX</span><span class="p">,</span> <span class="n">only_success</span><span class="o">=</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">SCAN_FILTER</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">SCAN_FILTER</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'only_success'</span><span class="p">,</span> <span class="kc">False</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=9a49fe00">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># configuration file of the chosen map (written if missing), or CONFIG</span>
+<span class="n">configfile</span> <span class="o">=</span> <span class="p">(</span><span class="n">MW</span><span class="o">.</span><span class="n">map_config</span><span class="p">(</span><span class="n">scans</span><span class="p">,</span> <span class="n">selector</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="s1">'peaksearch'</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">CONFIG_NAME</span><span class="p">,</span> <span class="n">detfile</span><span class="o">=</span><span class="n">DETFILE</span><span class="p">,</span> <span class="n">output_root</span><span class="o">=</span><span class="n">OUTPUT_ROOT</span><span class="p">)</span>
+              <span class="k">if</span> <span class="n">CONFIG</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">MW</span><span class="o">.</span><span class="n">use_config</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -7932,7 +7791,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="n">CONFIG</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="n">configfile</span><span class="p">)</span>
 <span class="n">PB</span><span class="o">.</span><span class="n">print_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 <span class="n">config_ok</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">check_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 
@@ -7963,7 +7822,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="k">if</span> <span class="n">scan</span><span class="p">[</span><span class="s1">'hdf5_logfile'</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">scan</span><span class="p">[</span><span class="s1">'hdf5_logfile'</span><span class="p">])</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">scan</span><span class="p">[</span><span class="s1">'hdf5_logfile'</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">Path</span><span class="p">(</span><span class="n">scan</span><span class="p">[</span><span class="s1">'hdf5_logfile'</span><span class="p">])</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">LaueTools.logfile_reader</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">iohdf5</span>
     <span class="n">listscans</span><span class="p">,</span> <span class="n">listcts</span> <span class="o">=</span> <span class="n">iohdf5</span><span class="o">.</span><span class="n">get_scans_cts</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">scan</span><span class="p">[</span><span class="s1">'hdf5_logfile'</span><span class="p">]))</span>
@@ -8006,7 +7865,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">test_image_index</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s1">'run'</span><span class="p">][</span><span class="s1">'test_image_index'</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">test_image_index</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s1">'run'</span><span class="p">][</span><span class="s1">'test_image_index'</span><span class="p">]</span>
 <span class="n">imagefile</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">image_path</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">test_image_index</span><span class="p">)</span>
 
 <span class="n">params_test</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">params_from_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">writefiles</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">verboselevel</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># writefiles=True: write .dat/.cor of the test</span>
@@ -8041,7 +7900,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">imagedata</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">read_image</span><span class="p">(</span><span class="n">imagefile</span><span class="p">,</span> <span class="n">scan</span><span class="p">[</span><span class="s1">'CCDLabel'</span><span class="p">])</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">imagedata</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">read_image</span><span class="p">(</span><span class="n">imagefile</span><span class="p">,</span> <span class="n">scan</span><span class="p">[</span><span class="s1">'CCDLabel'</span><span class="p">])</span>
 <span class="n">ax</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">imagedata</span><span class="p">,</span> <span class="n">peaklist</span><span class="p">,</span> <span class="n">params_test</span><span class="o">.</span><span class="n">exclusion_boxes</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">imagefile</span><span class="o">.</span><span class="n">parent</span><span class="si">}</span><span class="se">\n</span><span class="si">{</span><span class="n">imagefile</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 <span class="c1"># ax = PB.plot_peaks(imagedata, peaklist, params_test.exclusion_boxes, vmin=1000, vmax=1500)   # other color scale</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
@@ -8058,7 +7917,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># most intense peaks and their fitted ellipse (fwhm)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># most intense peaks and their fitted ellipse (fwhm)</span>
 <span class="n">fig</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">plot_vignettes</span><span class="p">(</span><span class="n">imagedata</span><span class="p">,</span> <span class="n">peaklist</span><span class="p">,</span> <span class="n">nbmax</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
@@ -8074,14 +7933,15 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># [OPTION] the test is good: save the tested parameters in a NEW configuration file (comments kept, no manual YAML editing)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># [OPTION] the test is good: save the tested parameters in a NEW configuration file (comments kept, no manual YAML editing)</span>
 <span class="c1"># Only the parameters of params_test that differ from cfg are written (printed below). The batch (params_from_config(cfg)) then uses them.</span>
 <span class="n">SAVE_TESTED_CONFIG</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="n">NEW_CONFIG</span> <span class="o">=</span> <span class="s1">'configs/my_experiment_v2.yaml'</span>
+<span class="n">NEW_CONFIG</span> <span class="o">=</span> <span class="s1">'peaksearch_v2.yaml'</span>   <span class="c1"># file name: in the folder of configfile (configs folder of the map: CONFIG_NAME</span>
+                                    <span class="c1"># chooses it in STEP 0); or a path, e.g. 'configs/my_dataset_v2.yaml'</span>
 
 <span class="k">if</span> <span class="n">SAVE_TESTED_CONFIG</span><span class="p">:</span>
-    <span class="n">cfg</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">save_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">NEW_CONFIG</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params_test</span><span class="p">)</span>   <span class="c1"># other changes, e.g.: test_image_index=1300</span>
-    <span class="n">CONFIG</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'configfile'</span><span class="p">])</span>
+    <span class="n">cfg</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">save_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">MW</span><span class="o">.</span><span class="n">new_config_path</span><span class="p">(</span><span class="n">NEW_CONFIG</span><span class="p">,</span> <span class="n">configfile</span><span class="p">),</span> <span class="n">params</span><span class="o">=</span><span class="n">params_test</span><span class="p">)</span>   <span class="c1"># other changes, e.g.: test_image_index=1300</span>
+    <span class="n">configfile</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">cfg</span><span class="p">[</span><span class="s1">'configfile'</span><span class="p">])</span>
     <span class="n">dat_folder</span> <span class="o">=</span> <span class="n">cfg</span><span class="p">[</span><span class="s1">'output'</span><span class="p">][</span><span class="s1">'dat_folder'</span><span class="p">]</span>
     <span class="n">PB</span><span class="o">.</span><span class="n">print_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 </pre></div>
@@ -8108,7 +7968,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">TEST_SEVERAL</span> <span class="o">=</span> <span class="kc">True</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">TEST_SEVERAL</span> <span class="o">=</span> <span class="kc">True</span>
 <span class="k">if</span> <span class="n">TEST_SEVERAL</span><span class="p">:</span>
     <span class="n">params_test</span><span class="o">.</span><span class="n">verboselevel</span> <span class="o">=</span> <span class="mi">0</span>
     <span class="k">for</span> <span class="n">imageindex</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">test_image_index</span><span class="p">,</span> <span class="n">test_image_index</span> <span class="o">+</span> <span class="mi">5</span><span class="p">):</span>
@@ -8143,7 +8003,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">params</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">params_from_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>   <span class="c1"># parameters of the configuration file (changes of params_test are not used)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">params</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">params_from_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>   <span class="c1"># parameters of the configuration file (changes of params_test are not used)</span>
 
 <span class="n">listfiles</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">select_images</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">listfiles</span><span class="p">)</span><span class="si">}</span><span class="s1"> images to analyse, from </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">listfiles</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1"> to </span><span class="si">{</span><span class="n">Path</span><span class="p">(</span><span class="n">listfiles</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -8174,7 +8034,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">nb_cpus</span> <span class="o">=</span> <span class="n">NB_CPUS</span> <span class="ow">or</span> <span class="n">cfg</span><span class="p">[</span><span class="s1">'run'</span><span class="p">][</span><span class="s1">'nb_cpus'</span><span class="p">]</span> <span class="ow">or</span> <span class="n">PB</span><span class="o">.</span><span class="n">available_cpus</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">nb_cpus</span> <span class="o">=</span> <span class="n">NB_CPUS</span> <span class="ow">or</span> <span class="n">cfg</span><span class="p">[</span><span class="s1">'run'</span><span class="p">][</span><span class="s1">'nb_cpus'</span><span class="p">]</span> <span class="ow">or</span> <span class="n">PB</span><span class="o">.</span><span class="n">available_cpus</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">nb_cpus</span><span class="si">}</span><span class="s1"> processes, </span><span class="si">{</span><span class="n">PB</span><span class="o">.</span><span class="n">available_cpus</span><span class="p">()</span><span class="si">}</span><span class="s1"> cpus available'</span><span class="p">)</span>
 
 <span class="n">allresults</span> <span class="o">=</span> <span class="kc">None</span>
@@ -8253,9 +8113,9 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># [OPTION] time limit estimate from a short local batch (no file written)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># [OPTION] time limit estimate from a short local batch (no file written)</span>
 <span class="n">BENCHMARK</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="n">SLURM_CPUS</span> <span class="o">=</span> <span class="mi">96</span>        <span class="c1"># cpus per job (1 node): more than 96 -&gt; magnifix</span>
+<span class="n">SLURM_CPUS</span> <span class="o">=</span> <span class="mi">96</span>        <span class="c1"># cpus per job (1 node): more than 96 -&gt; magnifix (then always 192: whole node)</span>
 <span class="n">NCHUNKS</span> <span class="o">=</span> <span class="mi">1</span>            <span class="c1"># nb of jobs (job array), each one on 1/NCHUNKS of listfiles</span>
 
 <span class="k">if</span> <span class="n">BENCHMARK</span><span class="p">:</span>
@@ -8274,7 +8134,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">SLURM_MACHINE</span> <span class="o">=</span> <span class="s1">'auto'</span>       <span class="c1"># 'auto', 'magnifix', 'magnifix2', 'magnifix3', 'hpc6', 'hpc7', 'hpc8', 'nice'</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">SLURM_MACHINE</span> <span class="o">=</span> <span class="s1">'auto'</span>       <span class="c1"># 'auto', 'magnifix', 'magnifix2', 'magnifix3', 'hpc6', 'hpc7', 'hpc8', 'nice'</span>
 <span class="n">SLURM_TIME</span> <span class="o">=</span> <span class="s1">'00:30:00'</span>      <span class="c1"># time limit hh:mm:ss</span>
 <span class="n">SLURM_MEM_PER_CPU</span> <span class="o">=</span> <span class="s1">'2000M'</span>  <span class="c1"># memory per cpu</span>
 <span class="n">SUBMIT</span> <span class="o">=</span> <span class="kc">True</span>                <span class="c1"># True: sbatch now (jupyter-slurm session). False: only prepare and print the sbatch command</span>
@@ -8303,7 +8163,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># job state, progress and last lines of the log(s): run again to update</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># job state, progress and last lines of the log(s): run again to update</span>
 <span class="c1"># after a restart of the kernel: job = '&lt;job folder&gt;'</span>
 <span class="k">if</span> <span class="n">EXECUTION</span> <span class="o">==</span> <span class="s1">'slurm'</span> <span class="ow">and</span> <span class="n">job</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">PB</span><span class="o">.</span><span class="n">slurm_job_status</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
@@ -8320,7 +8180,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># when the job(s) are finished: results for SUMMARY and SAVE below</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># when the job(s) are finished: results for SUMMARY and SAVE below</span>
 <span class="k">if</span> <span class="n">EXECUTION</span> <span class="o">==</span> <span class="s1">'slurm'</span> <span class="ow">and</span> <span class="n">job</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">allresults</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">load_slurm_results</span><span class="p">(</span><span class="n">job</span><span class="p">)</span>
 </pre></div>
@@ -8347,7 +8207,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="k">if</span> <span class="n">allresults</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">allresults</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s1">'no batch results: set RUN_BATCH = True (and check the configuration)'</span><span class="p">)</span>
 <span class="n">summary</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">summarize_results</span><span class="p">(</span><span class="n">allresults</span><span class="p">,</span> <span class="n">mapdims</span><span class="p">)</span>
 
@@ -8366,7 +8226,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># image with the largest nb of peaks</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># image with the largest nb of peaks</span>
 <span class="n">treated</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s1">'nbpeaks'</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span>
 <span class="n">imax</span> <span class="o">=</span> <span class="n">summary</span><span class="p">[</span><span class="s1">'imageindices'</span><span class="p">][</span><span class="n">treated</span><span class="p">][</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">summary</span><span class="p">[</span><span class="s1">'nbpeaks'</span><span class="p">][</span><span class="n">treated</span><span class="p">])]</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"max nb of peaks: </span><span class="si">{</span><span class="n">summary</span><span class="p">[</span><span class="s1">'nbpeaks'</span><span class="p">][</span><span class="n">treated</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">}</span><span class="s2"> in image </span><span class="si">{</span><span class="n">imax</span><span class="si">}</span><span class="s2">"</span>
@@ -8395,7 +8255,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_image_peaks</span><span class="p">(</span><span class="n">image_index</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">imax</span><span class="p">)):</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_image_peaks</span><span class="p">(</span><span class="n">image_index</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">imax</span><span class="p">)):</span>
     <span class="n">peaks</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">peaks_of_image</span><span class="p">(</span><span class="n">allresults</span><span class="p">,</span> <span class="n">image_index</span><span class="p">)</span>
     <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">peaks</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -8435,7 +8295,7 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="k">if</span> <span class="n">SAVE_RESULTS</span> <span class="ow">and</span> <span class="n">allresults</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">if</span> <span class="n">SAVE_RESULTS</span> <span class="ow">and</span> <span class="n">allresults</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">PB</span><span class="o">.</span><span class="n">save_results</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">allresults</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">overwrite</span><span class="o">=</span><span class="n">OVERWRITE_RESULTS</span><span class="p">,</span> <span class="n">nb_cpus</span><span class="o">=</span><span class="n">nb_cpus</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8449,7 +8309,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="NEXT-STEP:-configuration-file-of-the-indexation">NEXT STEP: configuration file of the indexation<a class="anchor-link" href="#NEXT-STEP:-configuration-file-of-the-indexation">¶</a></h1><p>writes the configuration of <code>indexation/1_index_refine.ipynb</code> with the folders, detector and map of this peak search (<code>cor_folder</code> = <code>dat_folder</code>). Give at least the material and the folder of <code>.fit</code> files; other indexation parameters can be given here (e.g. <code>nbGrainstoFind=2</code>, <code>e_max=22</code>) or edited later in the file.</p>
+<h1 id="NEXT-STEP:-configuration-file-of-the-indexation">NEXT STEP: configuration file of the indexation<a class="anchor-link" href="#NEXT-STEP:-configuration-file-of-the-indexation">¶</a></h1><p>writes the configuration of <code>indexation/1_index_refine.ipynb</code> with the folders, detector and map of this peak search (<code>cor_folder</code> = <code>dat_folder</code>): <code>INDEXING_CONFIG = None</code>: <code>indexing.yaml</code> next to the configuration file <code>configfile</code> (with <code>CONFIG = None</code>, the file of the map found by the indexation notebooks). Give at least the material and the folder of <code>.fit</code> files; other indexation parameters can be given here (e.g. <code>nbGrainstoFind=2</code>, <code>e_max=22</code>) or edited later in the file.</p>
 </div>
 </div>
 </div>
@@ -8461,12 +8321,13 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">WRITE_INDEXING_CONFIG</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="n">INDEXING_CONFIG</span> <span class="o">=</span> <span class="s1">'../indexation/configs/my_experiment.yaml'</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">WRITE_INDEXING_CONFIG</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">INDEXING_CONFIG</span> <span class="o">=</span> <span class="kc">None</span>   <span class="c1"># None: indexing.yaml in the folder of the configuration file (configs folder of the map); or e.g. '../indexation/configs/my_experiment.yaml'</span>
 <span class="n">KEY_MATERIAL</span> <span class="o">=</span> <span class="s1">'Zn'</span>
-<span class="n">FIT_FOLDER</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dat_folder</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s1">'fitfiles'</span>
+<span class="n">FIT_FOLDER</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dat_folder</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="sa">f</span><span class="s1">'fitfiles_</span><span class="si">{</span><span class="n">KEY_MATERIAL</span><span class="si">}</span><span class="s1">'</span>
 
 <span class="k">if</span> <span class="n">WRITE_INDEXING_CONFIG</span><span class="p">:</span>
+    <span class="n">INDEXING_CONFIG</span> <span class="o">=</span> <span class="n">INDEXING_CONFIG</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">configfile</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s1">'indexing.yaml'</span><span class="p">)</span>
     <span class="n">icfg</span> <span class="o">=</span> <span class="n">PB</span><span class="o">.</span><span class="n">indexing_config</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">INDEXING_CONFIG</span><span class="p">,</span> <span class="n">key_material</span><span class="o">=</span><span class="n">KEY_MATERIAL</span><span class="p">,</span> <span class="n">fit_folder</span><span class="o">=</span><span class="n">FIT_FOLDER</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8481,6 +8342,35 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><strong>Next step:</strong> <code>../indexation/1_index_refine.ipynb</code> with <code>CONFIG = INDEXING_CONFIG</code></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2cd1972e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Export-of-this-notebook-(HTML,-PDF)">Export of this notebook (HTML, PDF)<a class="anchor-link" href="#Export-of-this-notebook-(HTML,-PDF)">¶</a></h2><p>Save the notebook first (Ctrl+S): the export reads the saved <code>.ipynb</code> file, with its outputs. Files <code>&lt;notebook name&gt;.html</code> / <code>.pdf</code>. Same as in a terminal: <code>lauetools-export-notebook &lt;notebook&gt;.ipynb</code></p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=f1e6d125">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">LaueTools.notebook_export</span><span class="w"> </span><span class="kn">import</span> <span class="n">export_this_notebook</span>
+
+<span class="n">EXPORT_TO</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'html'</span><span class="p">,</span> <span class="s1">'pdf'</span><span class="p">]</span>
+<span class="n">EXPORT_FOLDER</span> <span class="o">=</span> <span class="kc">None</span>    <span class="c1"># None: folder of the notebook</span>
+<span class="n">export_this_notebook</span><span class="p">(</span><span class="n">to</span><span class="o">=</span><span class="n">EXPORT_TO</span><span class="p">,</span> <span class="n">outdir</span><span class="o">=</span><span class="n">EXPORT_FOLDER</span><span class="p">);</span>
+</pre></div>
+</div>
 </div>
 </div>
 </div>

@@ -78,6 +78,8 @@ indexing:
     # GUI): zones (spots at the intersections of most zone axes), triplets (spots of most recognised triplets of low
     # indices directions: accurate lattice parameters needed) or zones+triplets. Then set B = set A (pairs of proposed
     # spots only, a small nlutmax as 4 is enough) unless 'spots set B' is given
+    # neighbours (zone lines and empty neighbourhood of the spots, no lattice parameters, reflection geometry) or
+    # intense+neighbours (with the 'proposal nb spots' most intense spots)
     #central spots indices: zones
     proposal nb spots: 10        # nb of spots proposed by each method
     proposal zones tol: 0.05     # deg, max distance of a spot to a zone axis (0.03 - 0.08)
@@ -115,7 +117,7 @@ postprocess:
   MinimumNbIndexedSpots: 20
   LargestMeanPixelResidue: 0.6
   reference_image_index: null   # for misorientation maps
-  symmetry: auto            # auto (cubic if material is cubic), cubic, or null (raw angles)
+  symmetry: auto            # auto (exact rotations of the lattice of each material: cubic, hexagonal ...), cubic, a material name, or null (raw angles)
   laue_group: auto          # IPF colors: auto (from lattice parameters), m-3m, 6/mmm, -3m1 (trigonal: Al2O3), 4/mmm, mmm
 
 ub_matrices: {}

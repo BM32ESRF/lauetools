@@ -13,6 +13,9 @@ Steps (each one uses the dedicated modules, with YAML configuration files writte
    figures saved next to the results (and in GALLERY)          savefigresults()
    all maps: peak search, browser of the saved figures         peaksearch_maps(), FigureBrowser
 
+Start of the other notebooks of a map (peaksearch, indexation, mosaic ...): configuration file CONFIG, or a map of
+the table of the scans (its configs/*.yaml written if missing), or a menu of the configuration files   MapStart
+
 Each step runs on this machine (multiprocessing) or as a job on the ESRF cluster (SLURM, e.g. magnifix partition).
 Steps already done are skipped (results are reloaded), unless redo=True: running the notebook again is safe.
 Results are written next to the images, with RAW_DATA replaced by PROCESSED_DATA:
@@ -21,6 +24,7 @@ Results are written next to the images, with RAW_DATA replaced by PROCESSED_DATA
                                                  /fitfiles_<material>/  .fit files
                                                  /slurm_jobs/  (jobs on the cluster)
 """
+import fnmatch
 import functools
 import json
 import os
@@ -29,7 +33,7 @@ import shutil
 import socket
 import time
 from pathlib import Path
-from typing import Dict, List, Optional, Union
+from typing import Dict, List, Optional, Sequence, Union
 
 import numpy as np
 
@@ -39,6 +43,9 @@ from LaueTools import peaksearch_batch as PB
 from LaueTools import indexing_batch as IB
 
 MAP_COMMANDS = ('amesh', 'dmesh', 'fscan2d')
+SCAN1D_COMMANDS = ('ascan', 'dscan', 'fscan', 'a2scan', 'd2scan')   # list_scans()
+# SCAN_TYPES of the notebooks (commands of list_scans())
+SCAN_TYPES = {'maps': MAP_COMMANDS, '1d': SCAN1D_COMMANDS, 'all': MAP_COMMANDS + SCAN1D_COMMANDS}
 # image file names of the detectors: CCDLabel: (prefix, suffix)
 DETECTOR_FILES = {'EIGER_4MCdTe': ('eiger4m_', '.h5'), 'sCMOS': ('img_', '.tif')}
 # peak search parameters of new configurations for each detector (values used at BM32 with the LaueTools GUI)
@@ -153,16 +160,52 @@ def _count_results(folder: Path, suffix: str) -> int:
 
 
 def _status(workdir: Path, count_files: bool = False) -> str:
-    """results already in workdir: 'peaks' (corfiles), 'fit:<material>' (fitfiles_<material>)
-    count_files: with the nb of .cor files and of indexed images (_g0.fit files), e.g. 'peaks (22801 .cor)'"""
+    """results already in workdir (folder of the results of a map, mirror of its image folder in PROCESSED_DATA):
+    'config' (settings files configs/*.yaml), 'peaks' (corfiles), 'fit:<material>' (fitfiles_<material>),
+    'grainimaging' (mosaic, grain imaging: grainimaging/roicounters_*.h5), 'daxm' (daxm results of the scan),
+    filtering of the spots (mosaic_grainimaging notebook, STEP 2b): 'purged' (corfiles_intermittent: .cor files
+    without the constant spots, and their blacklist), 'spotgrains' (corfiles_spotgrains: .cor files of the grains)
+    count_files: with the nb of files, e.g. 'peaks (22801 .cor)', 'fit:MgO (21950 _g0.fit)', 'grainimaging (2 .h5)',
+    'purged (441 .cor)', 'spotgrains (34 grains)'
+    Without count_files: only the folders are checked (fast, also for hundreds of maps)"""
+    workdir = Path(workdir)
+    try:
+        with os.scandir(workdir) as entries:
+            folders = sorted(e.name for e in entries if e.is_dir())
+    except OSError:
+        return ''
     status = []
-    if (workdir / 'corfiles').is_dir():
+    if 'configs' in folders and any((workdir / 'configs').glob('*.yaml')):
+        status.append('config')
+    if 'corfiles' in folders:
         status.append(f"peaks ({_count_results(workdir / 'corfiles', '.cor')} .cor)" if count_files else 'peaks')
-    if workdir.is_dir():
-        for p in sorted(workdir.glob('fitfiles_*')):
-            if p.is_dir() and '_previous_' not in p.name:
-                fit = f"fit:{p.name[len('fitfiles_'):]}"
-                status.append(f'{fit} ({_count_results(p, "_g0.fit")} _g0.fit)' if count_files else fit)
+    for name in folders:
+        if name.startswith('fitfiles_') and '_previous_' not in name:
+            fit = f"fit:{name[len('fitfiles_'):]}"
+            status.append(f'{fit} ({_count_results(workdir / name, "_g0.fit")} _g0.fit)' if count_files else fit)
+    if 'grainimaging' in folders:
+        files = (workdir / 'grainimaging').glob('roicounters_*.h5')
+        if count_files:
+            n = sum(1 for _ in files)
+            if n:
+                status.append(f'grainimaging ({n} .h5)')
+        elif any(True for _ in files):
+            status.append('grainimaging')
+    if 'corfiles_intermittent' in folders and (workdir / 'corfiles_intermittent' / 'purged_summary.json').exists():
+        if count_files:
+            n = _count_results(workdir / 'corfiles_intermittent', '.cor') - sum(
+                1 for _ in (workdir / 'corfiles_intermittent').glob('constant_blacklisted_spots_*.cor'))
+            status.append(f'purged ({n} .cor)')
+        else:
+            status.append('purged')
+    if 'corfiles_spotgrains' in folders and (workdir / 'corfiles_spotgrains' / 'spotgrains_summary.json').exists():
+        if count_files:
+            n = sum(1 for d in (workdir / 'corfiles_spotgrains').glob('grain_*') if d.is_dir())
+            status.append(f'spotgrains ({n} grains)')
+        else:
+            status.append('spotgrains')
+    if 'daxm' in folders:
+        status.append('daxm')
     return ', '.join(status)
 
 
@@ -176,12 +219,12 @@ def raw_data_folder(exp_id: Optional[str] = None, parent: Union[str, Path] = '/d
     if raw_data_folder:
         return Path(raw_data_folder)
     if not exp_id:
-        raise ValueError('set EXP_ID (experiment, e.g. a321220) or RAW_DATA_FOLDER')
+        raise ValueError('set EXP_ID (experiment: proposal id) or RAW_DATA_FOLDER')
     base = Path(parent) / exp_id / beamline
     if not base.is_dir() and (Path(parent) / exp_id.lower() / beamline).is_dir():
         base = Path(parent) / exp_id.lower() / beamline
     if not base.is_dir():
-        raise FileNotFoundError(f'no folder {base}: check EXP_ID and PARENT_PATH')
+        raise FileNotFoundError(f'no folder {base}: check EXP_ID and EXP_PARENT')
     dates = sorted(d.name for d in base.iterdir() if (d / 'RAW_DATA').is_dir())
     if not dates:
         raise FileNotFoundError(f'no <date>/RAW_DATA folder in {base}')
@@ -250,10 +293,38 @@ def list_maps(logfile: Union[str, Path], contains=None, only_success: bool = Fal
         it) or dict of conditions, see scan_filter()
     only_success: only the maps ended with SUCCESS (also 'only_success' of the filter)
     count_images: count the image files of each map (column 'images': found / expected)
-    Column 'done': results already in PROCESSED_DATA (peaks: peak search, fit:<material>: indexation)
+    Column 'done': results already in PROCESSED_DATA (config: settings files, peaks: peak search, fit:<material>:
+        indexation, grainimaging: mosaic or grain imaging, purged / spotgrains: filtered .cor files of the
+        mosaic_grainimaging notebook (without constant spots / per grain), daxm: daxm results), see _status()
     index of the table: scan index in the hdf5 file (used by scan_info()); it depends on the filter: the dataset
     name (column 'dataset') can be used instead (see scan_index())
     """
+    return _scan_table(logfile, MAP_COMMANDS, contains, only_success, output_root, count_images, verbose, 'maps')
+
+
+def list_scans(logfile: Union[str, Path], contains=None, only_success: bool = False,
+               output_root: Optional[Union[str, Path]] = None, count_images: bool = True, verbose: int = 1,
+               commands: Union[str, Sequence[str]] = SCAN1D_COMMANDS):
+    """table (pandas DataFrame) of the 1D scans (ascan, dscan, fscan, a2scan, d2scan: line scans, daxm wire scans,
+    alignment scans ...) of the experiment, same columns as list_maps() ('map': '<nb of points> x 1'), so that the
+    table can be used as that of the maps (show_maps(), ScanSelector, scan_info(): mapdims [nb of points, 1])
+
+    contains, only_success, output_root, count_images: see list_maps() (SCAN_FILTER 'min_points', 'max_points':
+        nb of points of the scan)
+    commands: BLISS commands of the scans listed (default SCAN1D_COMMANDS), or a key of SCAN_TYPES: '1d', 'maps'
+        (as list_maps()), 'all' (maps and 1D scans in the same table)
+    """
+    what = '1D scans' if tuple(commands) == SCAN1D_COMMANDS else 'scans'
+    if isinstance(commands, str):
+        if commands.lower() not in SCAN_TYPES:
+            raise ValueError(f'SCAN_TYPES = {commands!r}: one of {list(SCAN_TYPES)}')
+        what = {'maps': 'maps', '1d': '1D scans', 'all': 'maps and 1D scans'}[commands.lower()]
+        commands = SCAN_TYPES[commands.lower()]
+    return _scan_table(logfile, tuple(commands), contains, only_success, output_root, count_images, verbose, what)
+
+
+def _scan_table(logfile, commands, contains, only_success, output_root, count_images, verbose, what):
+    """table of the scans of the BLISS .h5 logfile whose command is in commands (list_maps(), list_scans())"""
     import pandas as pd
     from LaueTools import logfile_reader as iohdf5
     t0 = time.time()
@@ -265,7 +336,7 @@ def list_maps(logfile: Union[str, Path], contains=None, only_success: bool = Fal
                 exclude_substrings=flt['exclude'] or None, only_endreason_SUCCESS=only_success,
                 node_filter=(lambda name: _words_match(name, flt['contains'])) if flt['contains'] else None)
     df = lf.dfallscans
-    df = df[df['scantype'].isin(MAP_COMMANDS)]
+    df = df[df['scantype'].isin(commands)]
     if only_success:
         df = df[df['endreason'] == 'SUCCESS']
     if flt['contains']:
@@ -276,6 +347,8 @@ def list_maps(logfile: Union[str, Path], contains=None, only_success: bool = Fal
         try:
             dc = iohdf5.read_fullcommand(row['fullcommand'])
         except ValueError:
+            continue
+        if dc.get('scandim', 0) == 0:
             continue
         nfast, nslow = dc['npts_fast'], dc['npts_slow']
         if (flt['min_points'] and nfast * nslow < flt['min_points']) or (
@@ -305,7 +378,7 @@ def list_maps(logfile: Union[str, Path], contains=None, only_success: bool = Fal
         maps = maps.set_index('index')
     maps.attrs['output_root'] = output_root   # (refresh_done())
     if verbose:
-        print(f'{len(maps)} maps found in {Path(logfile).name} ({time.time() - t0:.0f} s)')
+        print(f'{len(maps)} {what} found in {Path(logfile).name} ({time.time() - t0:.0f} s)')
     return maps
 
 
@@ -336,7 +409,9 @@ def refresh_done(maps, output_root: Optional[Union[str, Path]] = None, count_fil
 
 def scan_index(maps, index) -> Optional[int]:
     """index of a map in the table of list_maps(): index of the table (int), or dataset name (str, e.g.
-    'MH73_HT_p5_fishing_1': does not depend on the filter of the table). None: None"""
+    'sample1_map_1': does not depend on the filter of the table). None or '': None (chosen in the menu)"""
+    if isinstance(index, str) and not index.strip():
+        index = None
     if index is None or isinstance(index, (int, np.integer)):
         return None if index is None else int(index)
     found = [int(i) for i in maps.index if maps.loc[i, 'dataset'] == str(index)]
@@ -369,7 +444,7 @@ class ScanSelector:
         index = scan_index(maps, index)
         self.index = index if index is not None else (int(maps.index[-1]) if len(maps) else None)
         if not len(maps):
-            GT.printred('no map in the table: change SCAN_FILTER')
+            GT.printred('no scan in the table: change SCAN_FILTER (or SCAN_TYPES)')
             return
         try:
             import ipywidgets as widgets
@@ -414,7 +489,7 @@ class ScanSelector:
     def _apply_filter(self, change):
         options = [o for o in self.labels if _words_match(o[0], self.filter.value)
                    and (not self.success.value or self.maps.loc[o[1], 'end'] == 'SUCCESS')]
-        self.count.value = f'&nbsp;{len(options)} / {len(self.labels)} maps'
+        self.count.value = f'&nbsp;{len(options)} / {len(self.labels)} scans'
         current = self.index   # (new options select their first one)
         self.menu.options = options
         if current in [o[1] for o in options]:
@@ -437,7 +512,7 @@ def find_configs(exp_id: Optional[str] = None, parent: Union[str, Path] = '/data
     """configuration files of the maps of an experiment: <configs folder>/<pattern> in the folders of
     <parent>/<exp_id>/<beamline>/<date>/PROCESSED_DATA/ (e.g. <sample>/<dataset>/scan0001/configs/indexing.yaml)
 
-    dates: None: all the dates (session folders) of the experiment, or a date / list of dates ('20261007')
+    dates: None: all the dates (session folders) of the experiment, or a date / list of dates ('YYYYMMDD')
     root: search in this folder instead (e.g. another PROCESSED_DATA folder); exp_id, parent, beamline not used
     max_depth: depth of the folders (below PROCESSED_DATA) containing a 'configs' folder; the deeper folders (.cor,
         .fit files) are never listed
@@ -452,7 +527,7 @@ def find_configs(exp_id: Optional[str] = None, parent: Union[str, Path] = '/data
         roots = [(None, Path(root))]
     else:
         if not exp_id:
-            raise ValueError('exp_id (experiment, e.g. ma7342) or root is needed')
+            raise ValueError('exp_id (experiment: proposal id) or root is needed')
         base = Path(parent) / exp_id / beamline
         if not base.is_dir() and (Path(parent) / exp_id.lower() / beamline).is_dir():
             base = Path(parent) / exp_id.lower() / beamline
@@ -493,6 +568,8 @@ def find_configs(exp_id: Optional[str] = None, parent: Union[str, Path] = '/data
                 if fit_folder:
                     fit_folder = Path(os.path.expandvars(os.path.expanduser(str(fit_folder))))
                     fit_folder = fit_folder if fit_folder.is_absolute() else (path.parent / fit_folder).resolve()
+                    # file written on another computer (data copied): same folder in this experiment
+                    fit_folder = Path(GT.relocate_path(fit_folder, GT.path_relocation([fit_folder], path)))
                 nbfit = None
                 if fit_folder and fit_folder.is_dir():
                     with os.scandir(fit_folder) as entries:
@@ -564,6 +641,835 @@ class ConfigSelector:
                            f"<br>then run the next cells")
 
 
+# --------------------------------------------------------------------------------------
+#  BROWSER OF ALL THE YAML FILES OF AN EXPERIMENT (BROWSE_CONFIGS of the notebooks)
+# --------------------------------------------------------------------------------------
+YAML_KINDS = ('peaksearch', 'indexing', 'daxm', 'other')
+# folders not explored by find_yaml_files() (many result files, no settings files)
+YAML_SKIP_FOLDERS = ('corfiles', 'datfiles', 'fitfiles', 'layers', 'depthslices', 'slices', 'jobs', 'logs',
+                     '__pycache__', 'wirescalib')
+
+
+def yaml_kind(usercfg) -> str:
+    """kind of a LaueTools YAML file from its sections: 'indexing', 'daxm', 'peaksearch' or 'other'"""
+    if not isinstance(usercfg, dict):
+        return 'other'
+    if 'indexing' in usercfg or 'material' in usercfg:
+        return 'indexing'
+    if 'quickdaxm' in usercfg or 'wires' in usercfg or 'wirescalib' in usercfg:
+        return 'daxm'
+    if 'peaksearch' in usercfg or 'output' in usercfg and 'dat_folder' in (usercfg.get('output') or {}):
+        return 'peaksearch'
+    return 'other'
+
+
+YAML_SORTS = {'acquisition': ('acquired', True), 'acquisition, newest first': ('acquired', False),
+              'modified, newest first': ('modified', False), 'modified, oldest first': ('modified', True)}
+_RAW_KEYS = ('hdf5_file', 'hdf5_logfile', 'h5file', 'image_folder', 'imagefolder')
+
+
+def _raw_references(usercfg, depth: int = 0) -> List[str]:
+    """paths of the raw data named in a YAML file (keys of _RAW_KEYS, any section)"""
+    found = []
+    if isinstance(usercfg, dict) and depth < 4:
+        for key, value in usercfg.items():
+            if isinstance(value, dict):
+                found += _raw_references(value, depth + 1)
+            elif key in _RAW_KEYS and isinstance(value, str) and value:
+                found.append(value)
+    return found
+
+
+def yaml_acquisition_time(path: Union[str, Path], usercfg: Optional[dict] = None):
+    """date (datetime) of the acquisition of the RAW_DATA of a YAML file (acquisition_time(): start of its BLISS
+    dataset): of the raw data named in the file (hdf5_file, hdf5_logfile, image_folder ... of _RAW_KEYS), else of the
+    dataset whose PROCESSED_DATA folder holds the file; None if unknown (e.g. files of SCRIPTS)"""
+    for reference in _raw_references(usercfg) + [str(path)]:
+        try:
+            when = acquisition_time(reference)
+        except (OSError, ValueError, TypeError):
+            when = None
+        if when is not None:
+            return when
+    return None
+
+
+def find_yaml_files(exp_id: Optional[str] = None, parent: Union[str, Path] = '/data/visitor', beamline: str = 'bm32',
+                    dates=None, root: Optional[Union[str, Path]] = None,
+                    raw_data_folder: Optional[Union[str, Path]] = None,
+                    areas: Sequence[str] = ('PROCESSED_DATA', 'SCRIPTS', 'NOBACKUP'), pattern: str = '*.yaml',
+                    max_depth: int = 7, skip: Sequence[str] = YAML_SKIP_FOLDERS, verbose: bool = True,
+                    sort: str = 'acquisition'):
+    """all the YAML files (configuration files of maps: peaksearch.yaml, indexing*.yaml, daxm.yaml ...) of an
+    experiment: <parent>/<exp_id>/<beamline>/<date>/<area>/**/<pattern> (RAW_DATA is never explored)
+
+    dates: None: all the dates (session folders) of the experiment, or a date / list of dates ('YYYYMMDD')
+    root: search in this folder instead (exp_id, parent, beamline, dates, areas not used)
+    raw_data_folder: RAW_DATA folder of the experiment (RAW_DATA_FOLDER of the notebooks): the areas of its parent
+        (date) folder (exp_id, parent, beamline, dates not used)
+    max_depth: depth of the folders explored below <area>; folders named in skip (or starting with them, e.g.
+        fitfiles_MgO) and hidden folders are not explored
+    sort: order of the table (keys of YAML_SORTS): 'acquisition' (default): chronology of the acquisition of the
+        RAW_DATA of each file (yaml_acquisition_time(); files without raw data last, by modification date);
+        'acquisition, newest first', 'modified, newest first', 'modified, oldest first'
+    Returns a table (pandas DataFrame) with the columns 'date', 'area', 'folder' (relative to <area>), 'file', 'kind'
+    (see yaml_kind()), 'material', 'map', 'acquired' (start of the acquisition of its raw data, '' if unknown),
+    'modified', 'path', for YamlBrowser()
+    """
+    import datetime
+    import pandas as pd
+    import yaml
+    t0 = time.time()
+    if root is not None:
+        roots = [('', '', Path(root))]
+        where = str(root)
+    elif raw_data_folder:
+        session = Path(os.path.abspath(str(raw_data_folder))).parent
+        roots = [(session.name, a, session / a) for a in areas if (session / a).is_dir()]
+        where = f"{session}/{{{', '.join(areas)}}}"
+    else:
+        if not exp_id:
+            raise ValueError('set EXP_ID (experiment: proposal id) and EXP_PARENT, or root')
+        base = Path(parent) / exp_id / beamline
+        if not base.is_dir() and (Path(parent) / exp_id.lower() / beamline).is_dir():
+            base = Path(parent) / exp_id.lower() / beamline
+        if not base.is_dir():
+            raise FileNotFoundError(f'no folder {base}: check EXP_ID and EXP_PARENT')
+        dates = [dates] if isinstance(dates, (str, int)) else dates
+        sessions = sorted(d for d in base.iterdir() if d.is_dir() and (dates is None or d.name in map(str, dates)))
+        roots = [(d.name, a, d / a) for d in sessions for a in areas if (d / a).is_dir()]
+        where = f"{base}/<date>/{{{', '.join(areas)}}}"
+    skip = tuple(skip or ())
+
+    def walk(folder: Path, depth: int):
+        try:
+            with os.scandir(folder) as entries:
+                entries = list(entries)
+        except OSError:
+            return
+        for e in entries:
+            try:
+                if e.is_file() and fnmatch.fnmatch(e.name, pattern):
+                    yield Path(e.path)
+            except OSError:
+                continue
+        if depth <= 0:
+            return
+        for e in sorted(entries, key=lambda e: e.name):
+            try:
+                is_dir = e.is_dir()
+            except OSError:
+                continue
+            if is_dir and not e.name.startswith('.') and not e.name.startswith(skip):
+                yield from walk(Path(e.path), depth - 1)
+
+    rows = []
+    for date, area, folder in roots:
+        for path in walk(folder, max_depth):
+            try:
+                with open(path, 'r') as f:
+                    usercfg = yaml.safe_load(f)
+            except (OSError, yaml.YAMLError, UnicodeDecodeError):
+                usercfg = None
+            usercfg = usercfg if isinstance(usercfg, dict) else {}
+            mapdims = (usercfg.get('scan') or {}).get('mapdims') if isinstance(usercfg.get('scan'), dict) else None
+            material = usercfg.get('material')
+            try:
+                mtime = path.stat().st_mtime
+            except OSError:
+                continue
+            acquired = yaml_acquisition_time(path, usercfg)
+            rows.append({'date': date, 'area': area, 'folder': str(path.parent.relative_to(folder)),
+                         'file': path.name, 'kind': yaml_kind(usercfg),
+                         'material': (material.get('key_material') or '') if isinstance(material, dict) else '',
+                         'map': (f'{mapdims[0]} x {mapdims[1]}' if isinstance(mapdims, (list, tuple))
+                                 and len(mapdims) == 2 else ''),
+                         'acquired': acquired.strftime('%Y-%m-%d %H:%M') if acquired else '',
+                         'modified': datetime.datetime.fromtimestamp(mtime).strftime('%Y-%m-%d %H:%M'),
+                         'path': str(path)})
+    table = pd.DataFrame(rows, columns=['date', 'area', 'folder', 'file', 'kind', 'material', 'map', 'acquired',
+                                        'modified', 'path'])
+    table = sort_yaml_table(table, sort)
+    table.attrs['where'] = where   # (message of YamlBrowser if no file)
+    if verbose:
+        counts = table['kind'].value_counts().to_dict() if len(table) else {}
+        print(f'{len(table)} YAML files in {where} ({time.time() - t0:.1f} s): '
+              + ', '.join(f'{k} {counts[k]}' for k in YAML_KINDS if k in counts))
+    return table
+
+
+def sort_yaml_table(table, sort: str = 'acquisition'):
+    """table of find_yaml_files() sorted by acquisition date of the raw data or modification date (keys of
+    YAML_SORTS); files without acquisition date last (by modification date); ties: folder, file"""
+    if sort not in YAML_SORTS:
+        raise ValueError(f'sort: one of {list(YAML_SORTS)}')
+    column, ascending = YAML_SORTS[sort]
+    table = table.copy()
+    if column == 'acquired':
+        missing = table['acquired'].fillna('') == ''
+        table['_missing'] = missing
+        table = table.sort_values(['_missing', 'acquired', 'folder', 'file'],
+                                  ascending=[True, ascending, True, True], kind='stable')
+        table = pd_concat_missing(table, missing_sort=('modified', False)).drop(columns='_missing')
+    else:
+        table = table.sort_values([column, 'folder', 'file'], ascending=[ascending, True, True], kind='stable')
+    table = table.reset_index(drop=True)
+    table.attrs['sort'] = sort
+    return table
+
+
+def pd_concat_missing(table, missing_sort=('modified', False)):
+    """rows of table with '_missing' True sorted by missing_sort (column, ascending), after the others"""
+    import pandas as pd
+    have, missing = table[~table['_missing']], table[table['_missing']]
+    return pd.concat([have, missing.sort_values(missing_sort[0], ascending=missing_sort[1], kind='stable')])
+
+
+class YamlBrowser:
+    """menu of the YAML files of find_yaml_files(): kind (peaksearch, indexing, daxm, other, all), sort (default: in
+    the order of the acquisition of their RAW_DATA, column 'acquired'; or by modification date), filter on the text
+    of the menu lines ('-word': without it) and content of the chosen file. The chosen file is YamlBrowser.path
+    (CONFIG of the notebooks)
+
+    kind: kind shown first ('all', or one of YAML_KINDS, e.g. 'peaksearch' for the peak search notebook); path:
+    file chosen first (e.g. CONFIG); sort: order shown first (keys of YAML_SORTS: 'acquisition',
+    'acquisition, newest first', 'modified, newest first', 'modified, oldest first')"""
+
+    def __init__(self, table, kind: str = 'all', path: Optional[Union[str, Path]] = None, preview_lines: int = 60,
+                 sort: str = 'acquisition'):
+        if 'acquired' not in table:   # table of former versions
+            table = table.assign(acquired='')
+        table = sort_yaml_table(table, sort) if len(table) else table
+        self.table = table
+        self.preview_lines = preview_lines
+        kind = kind if kind in YAML_KINDS else 'all'
+        rows = table if kind == 'all' else table[table['kind'] == kind]
+        if len(table) and not len(rows):
+            counts = table['kind'].value_counts().to_dict()
+            GT.printyellow(f"no {kind} YAML file in the experiment: menu of all its YAML files ("
+                           + ', '.join(f'{k} {counts[k]}' for k in YAML_KINDS if k in counts) + ')')
+            kind, rows = 'all', table
+        path = str(path) if path is not None else None
+        self.path = path if path is not None and path in set(table['path']) else (
+            rows['path'].iloc[0] if len(rows) else None)
+        if not len(table):
+            where = table.attrs.get('where', 'the folders of the experiment')
+            GT.printred(f'no YAML file in {where}: menu empty, CONFIG not changed. Check EXP_ID, EXP_PARENT (or '
+                        'RAW_DATA_FOLDER); or BROWSE_CONFIGS = False: CONFIG of SETTINGS, or CONFIG = None: the map '
+                        'chosen in the table of the scans (its configuration files are then written)')
+            return
+        try:
+            import ipywidgets as widgets
+            from IPython.display import display
+        except ImportError:
+            print('ipywidgets not installed: copy the path of a file of the table into CONFIG')
+            show_maps(table[['date', 'folder', 'file', 'kind', 'material', 'map', 'acquired', 'modified']])
+            return
+        if self.path is not None and self.path not in set(rows['path']):
+            kind = 'all'   # (the given file is of another kind)
+        w_folder = min(max([len(f) for f in table['folder']] + [6]), 90)
+        w_file = max([len(f) for f in table['file']] + [4])
+        self.header = widgets.HTML()
+        self._widths = (w_folder, w_file)
+        self._label_rows(table, w_folder, w_file)
+        counts = table['kind'].value_counts().to_dict()
+        self.kind = widgets.Dropdown(options=[(f'all ({len(table)})', 'all')]
+                                     + [(f'{k} ({counts.get(k, 0)})', k) for k in YAML_KINDS],
+                                     value=kind, description='kind:', layout=widgets.Layout(width='220px'))
+        self.sort = widgets.Dropdown(options=list(YAML_SORTS), value=sort if sort in YAML_SORTS else 'acquisition',
+                                     description='sort:', layout=widgets.Layout(width='280px'))
+        self.filter = widgets.Text(description='filter:', placeholder="words of the menu lines, '-word': without it",
+                                   continuous_update=False, layout=widgets.Layout(width='50%'))
+        self.count = widgets.HTML()
+        self.menu = widgets.Select(options=[], rows=min(max(len(table), 3), 15), layout=widgets.Layout(width='98%'))
+        self.menu.add_class('lt-yaml-menu')
+        self.info = widgets.HTML()
+        self.preview = widgets.HTML()
+        self.menu.observe(self._on_change, names='value')
+        self.kind.observe(self._apply_filter, names='value')
+        self.filter.observe(self._apply_filter, names='value')
+        self.sort.observe(self._on_sort, names='value')
+        style = widgets.HTML('<style>.lt-yaml-menu select {font-family: monospace; font-size: 12px} '
+                             '.lt-yaml-header {font-family: monospace; font-size: 12px; white-space: pre}</style>')
+        self.header.add_class('lt-yaml-header')
+        self._apply_filter(None)
+        display(widgets.VBox([style, widgets.HBox([self.kind, self.sort, self.filter, self.count]), self.header,
+                              self.menu, self.info, self.preview]))
+
+    def _label_rows(self, table, w_folder: int, w_file: int):
+        """menu lines in the order of table"""
+        import html
+        self.labels = {r['path']: (f"{r['date']:<8} | {r['folder']:<{w_folder}} | {r['file']:<{w_file}} | "
+                                   f"{r['kind']:<10} | {r['material']:<8} | {r['map']:<11} | "
+                                   f"{r['acquired'] or '-':<19} | {r['modified']}")
+                       for _, r in table.iterrows()}
+        self.header.value = html.escape(f"{'date':<8} | {'folder':<{w_folder}} | {'file':<{w_file}} | {'kind':<10} | "
+                                        f"{'material':<8} | {'map':<11} | {'acquired (RAW_DATA)':<19} | modified")
+
+    def _on_sort(self, change):
+        self.table = sort_yaml_table(self.table, change['new'])
+        self._label_rows(self.table, *self._widths)
+        self._apply_filter(None)
+
+    @property
+    def empty(self) -> bool:
+        """True: no YAML file in the menu (nothing to choose, CONFIG not changed)"""
+        return not len(self.table)
+
+    def _apply_filter(self, change):
+        kind = self.kind.value
+        options = [(label, p) for p, label in self.labels.items()
+                   if _words_match(label, self.filter.value)
+                   and (kind == 'all' or self.table.loc[self.table['path'] == p, 'kind'].iloc[0] == kind)]
+        self.count.value = f'&nbsp;{len(options)} / {len(self.labels)} files'
+        current = self.path
+        self.menu.options = options
+        if current in [o[1] for o in options]:
+            self.menu.value = current
+        elif options:
+            self.menu.value = options[0][1]
+
+    def _on_change(self, change):
+        if self.menu.value is None:
+            return
+        import html
+        self.path = self.menu.value
+        self.info.value = (f"<b>CONFIG = '{self.path}'</b> (set it in SETTINGS to start directly next time)"
+                           f"<br>then run the next cells")
+        try:
+            with open(self.path, 'r') as f:
+                lines = f.readlines()
+        except (OSError, UnicodeDecodeError) as exc:
+            self.preview.value = f'<i>{html.escape(str(exc))}</i>'
+            return
+        more = (f'\n... ({len(lines) - self.preview_lines} more lines)' if len(lines) > self.preview_lines else '')
+        self.preview.value = ('<pre style="max-height: 300px; overflow: auto; font-size: 11px; line-height: 1.25">'
+                              + html.escape(''.join(lines[:self.preview_lines]) + more) + '</pre>')
+
+
+def browsed_config(config: Optional[Union[str, Path]], browse: bool, browser: Optional['YamlBrowser'] = None):
+    """CONFIG of the notebooks: the file chosen in the YAML browser (BROWSE_CONFIGS = True), else CONFIG"""
+    if not browse:
+        return config
+    if browser is None or getattr(browser, 'path', None) is None:
+        GT.printyellow('BROWSE_CONFIGS: no file chosen in the menu of the YAML files, CONFIG of SETTINGS used')
+        return config
+    print(f"CONFIG = '{browser.path}' (chosen in the menu of the YAML files)")
+    return str(browser.path)
+
+
+# --------------------------------------------------------------------------------------
+#  CHECK OF THE SETTINGS OF A NOTEBOOK: which parameters are used, which are ignored and why
+# --------------------------------------------------------------------------------------
+def _short(value, width: int = 60) -> str:
+    text = repr(value)
+    return text if len(text) <= width else text[:width - 3] + '...'
+
+
+def explain_settings(values: dict, rules: Sequence[dict], notes: Sequence[str] = (), warnings: Sequence[str] = (),
+                     title: str = 'SETTINGS', verbose: bool = True) -> dict:
+    """print which settings of a notebook are used and which are ignored (and why), with notes and warnings
+
+    values: the settings (e.g. globals() of the notebook); rules: list of dict, in the order of the settings cell:
+        'names': settings names; 'ignored': function(values) -> reason (str) if these settings are not used with the
+        current values, else None (absent: always used); 'label': title of the group (optional)
+    :return: dict 'used' {name: value}, 'ignored' {name: reason}, 'warnings'
+    """
+    used, ignored = {}, {}
+    lines = []
+    for rule in rules:
+        names = [n for n in rule['names'] if n in values]
+        if not names:
+            continue
+        reason = rule['ignored'](values) if rule.get('ignored') else None
+        if reason:
+            ignored.update({n: reason for n in names})
+        else:
+            used.update({n: values[n] for n in names})
+            lines.append(f"  {rule.get('label', ''):<22}" + ', '.join(f'{n} = {_short(values[n])}' for n in names))
+    if verbose:
+        GT.printgreen(f'{title}: used')
+        print('\n'.join(lines))
+        if ignored:
+            GT.printyellow(f'{title}: not used with these values (no need to fill them)')
+            by_reason = {}
+            for name, reason in ignored.items():
+                by_reason.setdefault(reason, []).append(name)
+            for reason, names in by_reason.items():
+                print(f"  {', '.join(names)}: {reason}")
+        for note in notes:
+            print(f'NOTE: {note}')
+        for warning in warnings:
+            GT.printred(f'WARNING: {warning}')
+    return {'used': used, 'ignored': ignored, 'warnings': list(warnings)}
+
+
+# settings cells of the notebooks: blocks (A start, B which data, C analysis, D computing, E advanced), groups of
+# settings and when they are used ('when': key of _WHEN); used by check_settings() and to lay out the settings cells
+_START = ['CONFIG', 'BROWSE_CONFIGS', 'MODE']
+_EXP = ['EXP_PARENT', 'EXP_DATE', 'EXP_DATES', 'RAW_DATA_FOLDER']
+_MAP_START_B = [('', ['EXP_ID', 'SCAN_TYPES', 'SCAN_FILTER', 'SCAN_INDEX'], 'table'),
+                ('B2. map analysed for the first time (no configuration file yet)', ['KEY_MATERIAL', 'DETFILE'], 'newmap')]
+_MAP_E = [('', _EXP, 'exp'), ('', ['CONFIG_NAME'], 'table'), ('', ['OUTPUT_ROOT'], None)]
+_BATCH_D = [('', ['RUN_BATCH', 'NB_CPUS', 'IMAGE_RANGE'], None), ('', ['SAVE_RESULTS', 'OVERWRITE_RESULTS'], 'batch'),
+            ('', ['EXECUTION'], 'batch')]
+NOTEBOOK_SETTINGS = {
+    'wires_calibration': {'item': 'wire scan', 'step': 'STEP 1', 'blocks': {
+        'B': [('', ['EXP_ID', 'SCAN_FILTER', 'SCAN_INDEX'], 'table')],
+        'C': [('C1. crude calibration from the dips of the Laue spots (STEP 4)',
+               ['DETFILE', 'CRUDE_METHOD', 'NB_WIRES', 'RADIUS_EACH_WIRE', 'ENVELOPE_OUTLIERS', 'EXCLUDED_WIRES'], 'compute'),
+              ('C2. fine calibration with the fluorescence (STEP 5)', ['CHECK_FLUO_PROFILES', 'REPLACE_BAD_POINTS',
+               'PROBE_ALL_POINTS', 'FLUO_RESOLUTION', 'REFINE_FLUO'], 'compute'),
+              ('', ['FLUO_ELEMENT', 'FLUO_THICKNESS', 'FLUO_LAYER', 'FLUO_WIRES', 'FLUO_STAGES', 'FLUO_RESOURCE'], 'fluo'),
+              ('C3. quick daxm of the scan (STEP 3)', ['QUICKDAXM'], 'compute')],
+        'D': [('', ['NB_CPUS'], None), ('', ['REDO'], 'compute')],
+        'E': [('', _EXP, 'exp'), ('', ['OUTPUT_ROOT'], None)]}},
+    'quick_daxm': {'item': 'wire scan', 'step': 'STEP 1', 'blocks': {
+        'B': [('', ['EXP_ID', 'SCAN_FILTER', 'SCAN_INDEX'], 'table')],
+        'C': [('C1. calibrations', ['DETFILE', 'CALIBFILE', 'DETECTOR_OFFSET', 'ENVELOPE_WIRES', 'ENVELOPE_OUTLIERS',
+                                    'LOCAL_FLUO_REFINE'], 'compute'),
+              ('', ['LOCAL_FLUO_ELEMENT'], 'local_fluo'),
+              ('C2. wires calibration with this scan (STEP 4: reference crystal, e.g. Ge)', ['WIRES_CALIBRATION', 'NB_WIRES',
+               'RADIUS_EACH_WIRE', 'EXCLUDED_WIRES', 'REFINE_FLUO'], 'compute'),
+              ('', ['FLUO_WIRES', 'FLUO_ELEMENT', 'CHECK_FLUO_PROFILES'], 'fluo'),
+              ('C3. quick daxm (STEP 3)', ['QUICKDAXM'], 'compute'),
+              ('C4. indexation of the depth slices (STEP 5)', ['INDEX_SLICES'], 'compute'),
+              ('', ['SLICE_MATERIALS', 'SLICE_NB_GRAINS'], 'index_slices'), ('', ['INSTRUMENT_BLUR'], None)],
+        'D': [('', ['RESOURCE', 'NB_CPUS'], None), ('', ['REDO'], 'compute')],
+        'E': [('', _EXP, 'exp'), ('', ['OUTPUT_ROOT'], None)]}},
+    'daxm_reconstruction': {'item': 'wire scan', 'step': 'STEP 1', 'blocks': {
+        'B': [('', ['EXP_ID', 'SCAN_FILTER', 'SCANS'], 'scans')],
+        'C': [('C1. reconstruction (STEP 3)', ['BOXSIZE', 'YBEAM_RANGE', 'YBEAM_STEP', 'WIRE_POSITIONS', 'SKIP_IMAGES',
+                                               'ENERGY', 'REC_PARAMS'], 'compute'),
+              ('C2. depth slices (STEP 5)', ['SLICE_STEP', 'SLICE_THICKNESS', 'SLICE_MIN_FRACTION', 'SLICE_MIN_SPOTS'], None),
+              ('C3. indexation of the slices (STEP 6)', ['MATERIALS', 'NB_GRAINS', 'INDEXING'], None)],
+        'D': [('', ['RESOURCE', 'NB_CPUS'], None), ('', ['NB_JOBS', 'TIME_LIMIT'], 'slurm_resource'),
+              ('', ['REDO'], 'compute')],
+        'E': [('', _EXP, 'exp'), ('', ['OUTPUT_ROOT'], None)]}},
+    'peaksearch_map': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B, 'C': [], 'D': _BATCH_D, 'E': _MAP_E}},
+    'index_refine': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B, 'C': [], 'D': _BATCH_D, 'E': _MAP_E}},
+    'index_refine_substrate': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B,
+        'C': [('C1. configuration written and results', ['NEW_CONFIG', 'RESULTS_ROOT', 'STRATEGY'], None),
+              ('C2. substrate', ['SUBSTRATE', 'SUBSTRATE_UB', 'REFERENCE_IMAGE', 'NB_SUBSTRATE_GRAINS',
+                                 'SUBSTRATE_INDEXING', 'SUBSTRATE_ACCEPT'], None),
+              ('', ['BLACKLIST_TOLERANCE'], 'blacklist'),
+              ('C3. material of the sample (key_material of CONFIG)', ['NB_GRAINS', 'SAMPLE_INDEXING', 'SAMPLE_ACCEPT',
+                                                                     'MIN_GAIN'], None)],
+        'D': _BATCH_D, 'E': _MAP_E}},
+    'index_refine_multimaterials': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B,
+        'C': [('C1. configuration written and results', ['NEW_CONFIG', 'RESULTS_ROOT'], None),
+              ('C2. strategy and sequence of steps', ['STRATEGY', 'MAX_GRAINS', 'MAX_GRAINS_PER_MATERIAL', 'MIN_GAIN'], None),
+              ('', ['BEST_OF_CRITERION'], 'best_of'), ('', ['STEPS', 'COMPARE_STRATEGIES'], None)],
+        'D': _BATCH_D, 'E': _MAP_E}},
+    'index_refine_neighbours': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B,
+        'C': [('C1. indexing parameters', ['INDEXING'], None),
+              ('C2. seeds (step 1) and their validation (step 2)', ['SEEDS', 'SEED_CRITERIA', 'SEED_MAX_PIXDEV',
+               'SEED_SOURCE', 'SEED_UBS', 'GUI_FITFILES', 'SEED_VALIDATION'], None),
+              ('C3. UB matrices over the whole map (step 3)', ['UB_MAPS', 'UB_MAPS_MIN_SPOTS', 'UB_MERGE_ANGLE'], None),
+              ('C4. map (step 4)', ['NEIGHBOURS', 'REFERENCE_FROM', 'REFERENCE_MIN_SPOTS', 'NB_REFERENCES'], None)],
+        'D': [('', ['EXECUTION', 'NB_CPUS', 'REDO'], None),
+              ('', ['SEEDS_MACHINE', 'SLURM_MACHINE', 'TIME_LIMIT_SEEDS', 'TIME_LIMIT'], 'slurm_execution')],
+        'E': _MAP_E}},
+    'postprocess_maps': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B[:1], 'C': [('', ['FIT_FOLDER', 'GRAININDEX', 'LIVE_PLOTS'], None)], 'D': [], 'E': _MAP_E}},
+    'segmentation_grains': {'item': 'map', 'step': 'STEP 0', 'blocks': {
+        'B': _MAP_START_B[:1], 'C': [('', ['FIT_FOLDER', 'THRESHOLD', 'MIN_CLUSTER_SIZE'], None)], 'D': [],
+        'E': _MAP_E}},
+    'mosaic_grainimaging': {'item': 'map', 'step': 'STEP 1', 'blocks': {
+        'B': [('', ['EXP_ID', 'SCAN_TYPES', 'SCAN_FILTER', 'MAP_INDEX'], 'table_mosaic'),
+              ('B2. [OPTION] scans that are not in the table of the maps (e.g. line scans), or other datasets',
+               ['DATASET_MENU', 'H5FILE', 'SCAN_INDEX', 'CCDLABEL'], 'start'),
+              ('', ['DATASET_FILTER'], 'dataset_menu')],
+        'C': [('C1. one Laue pattern of the map (STEP 2)', ['IMAGE_INDEX', 'PEAKSEARCH', 'BOXSIZE'], None),
+              ('C2. [OPTION] spots of the map from the peak lists of all its images (STEP 2b)', ['SPOT_CLASSES'], None),
+              ('', ['CORFOLDER', 'CONSTANT_OCCUPANCY', 'NB_INTERMITTENT', 'FREE_STEP', 'LIVE', 'WRITE_PURGED_CORFILES',
+                    'PURGED_KEEP', 'WRITE_GRAIN_CORFILES', 'GRAIN_COR_MIN_PEAKS'], 'spot_classes'),
+              ('C3. ROIs of the mosaic (STEP 3) and of the grain imaging (STEP 4)', ['MOSAIC_FROM', 'MOSAIC_ROIS',
+               'MOSAIC_NB_PEAKS', 'GRAIN_FROM', 'NB_PEAK_ROIS', 'GRID_STEP', 'GRID_AROUND_PICKED', 'GRID_MARGIN',
+               'COUNTER'], None)],
+        'D': [('', ['RESOURCE', 'NB_CPUS', 'OUTPUT', 'RECOMPUTE'], None)],
+        'E': [('', _EXP, 'exp'), ('', ['OUTPUT_ROOT'], None)]}},
+    'quickstart': {'item': 'map', 'step': 'STEP 1', 'blocks': {
+        'B': [('', ['EXP_ID', 'SCAN_TYPES', 'SCAN_FILTER', 'SCAN_INDEX'], 'table')],
+        'C': [('C1. your sample', ['KEY_MATERIAL', 'NB_GRAINS'], None),
+              ('C2. peak search and indexation', ['DETFILE', 'PSPFILE', 'PEAKSEARCH', 'INDEXING', 'BLACKLIST',
+               'BLACKLIST_TOLERANCE', 'REFINEMENT_STEPS', 'INDEXING_WORKFLOW', 'UB_MATRICES', 'ACCEPTANCE',
+               'SOLUTION_CRITERIA', 'MAX_PIXDEV'], 'compute')],
+        'D': [('', ['EXECUTION', 'NB_CPUS'], 'compute'), ('', ['SLURM_MACHINE', 'SLURM_TIME_LIMIT'], 'slurm_execution'),
+              ('', ['REDO'], 'compute')],
+        'E': [('', _EXP, 'exp'), ('', ['OUTPUT_ROOT', 'SAVE_FIGURES'], None)]}},
+}
+# A: start (same for all the notebooks)
+for _spec in NOTEBOOK_SETTINGS.values():
+    _spec['blocks']['A'] = [('', _START, None)]
+# notebook file name (without extension) -> NOTEBOOK_SETTINGS key
+NOTEBOOK_KINDS = {'1_wires_calibration': 'wires_calibration', '2_quick_daxm': 'quick_daxm',
+                  '4_daxm_reconstruction': 'daxm_reconstruction', 'peaksearch_map': 'peaksearch_map',
+                  '1_index_refine': 'index_refine', '1b_index_refine_substrate': 'index_refine_substrate',
+                  '1c_index_refine_multimaterials': 'index_refine_multimaterials',
+                  '1d_index_refine_neighbours': 'index_refine_neighbours', '2_postprocess_maps': 'postprocess_maps',
+                  '3_segmentation_grains': 'segmentation_grains', 'mosaic_grainimaging': 'mosaic_grainimaging',
+                  'laue_maps_quickstart': 'quickstart', 'laue_maps_quickstart_jsm': 'quickstart'}
+SETTINGS_BLOCKS = {
+    'A': 'A. START: where the {item} comes from (always)',
+    'B': 'B. WHICH {ITEM}? (CONFIG = None: chosen in the table of the experiment)',
+    'C': 'C. ANALYSIS (the defaults are usually fine)',
+    'D': 'D. COMPUTING',
+    'E': 'E. ADVANCED: change only if the defaults do not fit',
+}
+
+
+def _given(v, name):
+    value = v.get(name)
+    return value is not None and value is not False and value != ''
+
+
+def _when_reason(key: Optional[str], v: dict, item: str) -> Optional[str]:
+    """reason why the settings of a group (condition key of NOTEBOOK_SETTINGS) are not used with the values v"""
+    config = _given(v, 'CONFIG') and not v.get('BROWSE_CONFIGS')
+    if key in ('table', 'newmap', 'scans', 'table_mosaic', 'start'):
+        if config:
+            return f'CONFIG is given (the {item} of this configuration file)'
+        if v.get('BROWSE_CONFIGS'):
+            return f'BROWSE_CONFIGS = True (the {item} of the file chosen in the menu)'
+        if key == 'table_mosaic' and _given(v, 'H5FILE'):
+            return 'H5FILE is given'
+        if key == 'table_mosaic' and v.get('DATASET_MENU'):
+            return 'DATASET_MENU = True'
+        if key == 'newmap':
+            return None   # (note of check_settings)
+        return None
+    if key == 'exp':
+        if config:
+            return f'CONFIG is given (the experiment of its {item})'
+        return None
+    if key == 'compute' and v.get('MODE') == 'show':
+        return "MODE = 'show' (results reloaded, nothing computed)"
+    if key == 'fluo':
+        if v.get('MODE') == 'show':
+            return "MODE = 'show' (results reloaded, nothing computed)"
+        if not v.get('REFINE_FLUO') and not v.get('CHECK_FLUO_PROFILES'):
+            return 'REFINE_FLUO = False (no refinement with the fluorescence)'
+        return None
+    if key == 'local_fluo' and not v.get('LOCAL_FLUO_REFINE'):
+        return 'LOCAL_FLUO_REFINE = None'
+    if key == 'index_slices' and not v.get('INDEX_SLICES'):
+        return 'INDEX_SLICES = False'
+    if key == 'slurm_resource':
+        if v.get('MODE') == 'show':
+            return "MODE = 'show' (results reloaded, nothing computed)"
+        if v.get('RESOURCE') in ('kernel', 'local', None):
+            return f"RESOURCE = {v.get('RESOURCE')!r} (no SLURM job)"
+    if key == 'slurm_execution':
+        if v.get('MODE') == 'show':
+            return "MODE = 'show' (results reloaded, nothing computed)"
+        if v.get('EXECUTION') == 'local':
+            return "EXECUTION = 'local' (no SLURM job)"
+    if key == 'batch' and v.get('RUN_BATCH') is False:
+        return 'RUN_BATCH = False (tests on one image only)'
+    if key == 'blacklist' and v.get('STRATEGY') != 'blacklist':
+        return f"STRATEGY = {v.get('STRATEGY')!r} (not 'blacklist')"
+    if key == 'best_of' and v.get('STRATEGY') != 'best_of':
+        return f"STRATEGY = {v.get('STRATEGY')!r} (not 'best_of')"
+    if key == 'dataset_menu' and not v.get('DATASET_MENU'):
+        return 'DATASET_MENU = False'
+    if key == 'spot_classes' and not v.get('SPOT_CLASSES'):
+        return 'SPOT_CLASSES = False (STEP 2b skipped)'
+    return None
+
+
+_BLOCK_LABELS = {'A': 'A. start', 'B': 'B. data', 'C': 'C. analysis', 'D': 'D. computing', 'E': 'E. advanced'}
+
+
+def settings_rules(kind: str) -> List[dict]:
+    """rules of explain_settings() of a notebook (key of NOTEBOOK_SETTINGS), in the order of its settings cell"""
+    spec = NOTEBOOK_SETTINGS[kind]
+    item = spec['item']
+    rules = []
+    for block in 'ABCDE':
+        label = _BLOCK_LABELS[block]
+        for title, names, key in spec['blocks'].get(block, []):
+            if title:
+                label = title.split(' (')[0][:22]
+            if 'EXP_ID' in names:   # experiment: not used with CONFIG or RAW_DATA_FOLDER
+                rules.append({'names': ['EXP_ID'], 'label': label, 'ignored': lambda v: _when_reason('exp', v, item) or (
+                    'RAW_DATA_FOLDER is given' if _given(v, 'RAW_DATA_FOLDER') else None)})
+                names = [n for n in names if n != 'EXP_ID']
+            rule = {'names': names, 'label': label}
+            if key is not None:
+                rule['ignored'] = lambda v, key=key: _when_reason(key, v, item)
+            rules.append(rule)
+    return rules
+
+
+def check_settings(values: dict, kind: str, verbose: bool = True) -> dict:
+    """check of the SETTINGS cell of a notebook (values: globals() of the notebook; kind: key of NOTEBOOK_SETTINGS or
+    notebook name, see NOTEBOOK_KINDS): settings used and not used with these values (and why), notes and warnings
+    (placeholders <...> left in the values, settings of other notebooks ...). Run at the start of the first step, before
+    any setting is changed by the notebook"""
+    kind = NOTEBOOK_KINDS.get(kind, kind)
+    spec = NOTEBOOK_SETTINGS[kind]
+    item, step = spec['item'], spec['step']
+    names = [n for _, block in spec['blocks'].items() for _, group, _ in block for n in group]
+    notes, warnings = [], []
+    config = _given(values, 'CONFIG') and not values.get('BROWSE_CONFIGS')
+    if values.get('BROWSE_CONFIGS'):
+        notes.append(f'BROWSE_CONFIGS = True: CONFIG is the file chosen in the menu of {step}'
+                     + (' (CONFIG of SETTINGS: chosen first in the menu)' if _given(values, 'CONFIG') else ''))
+    elif config:
+        if not os.path.isfile(os.path.expanduser(str(values['CONFIG']))):
+            warnings.append(f"CONFIG = {values['CONFIG']!r}: no such file")
+    else:
+        index = values.get('SCAN_INDEX', values.get('MAP_INDEX', values.get('SCANS')))
+        if 'SCAN_INDEX' in values or 'MAP_INDEX' in values:
+            notes.append(f'CONFIG = None: the {item} is chosen in the table of {step}'
+                         + (' (menu)' if index in (None, '') else f' ({index!r})'))
+        if any(n in names for n, in [('KEY_MATERIAL',)]) and 'newmap' in str(spec['blocks'].get('B')):
+            notes.append('B2 (KEY_MATERIAL, DETFILE) is used only if the map has no configuration file yet')
+    for name in names:
+        value = values.get(name)
+        texts = [value] if isinstance(value, str) else (list(value) if isinstance(value, (list, tuple)) else [])
+        if any(isinstance(t, str) and re.search(r'<[a-zA-Z_ ]+>', t) for t in texts):
+            if not (config and name in ('SCAN_FILTER', 'SCAN_INDEX', 'SCANS', 'EXP_ID')):
+                warnings.append(f'{name} = {value!r}: replace the placeholder <...> by your value')
+    if values.get('MODE') not in (None, 'show', 'compute'):
+        warnings.append(f"MODE = {values.get('MODE')!r}: 'show' or 'compute'")
+    return explain_settings(values, settings_rules(kind), notes, warnings, verbose=verbose)
+
+
+# --------------------------------------------------------------------------------------
+#  START OF A NOTEBOOK: configuration file (CONFIG) or map chosen in the scans of the experiment
+# --------------------------------------------------------------------------------------
+START_MODES = ('auto', 'config', 'scans', 'configs')
+_find_raw_data_folder = raw_data_folder   # (MapStart: argument raw_data_folder)
+
+
+def _config_path(config: Union[str, Path]) -> Path:
+    return Path(os.path.expandvars(os.path.expanduser(str(config).strip())))
+
+
+class MapStart:
+    """start of the notebooks of a map (peak search, indexation, post-processing, mosaic ...): where its
+    configuration file (YAML) comes from. START (start):
+
+    - 'config': the file CONFIG (config)
+    - 'scans': a map chosen in the table of the maps of the experiment, read from the BLISS .h5 logfile of RAW_DATA
+      (as STEP 1 of the quickstart notebook: list_maps(), ScanSelector). Its settings files
+      <results folder of the map>/configs/peaksearch.yaml, indexing.yaml (PROCESSED_DATA) are used, written if
+      missing (make_configs(), as the quickstart notebook does)
+    - 'configs': a menu of the configuration files already written in PROCESSED_DATA of the experiment
+      (find_configs(), ConfigSelector)
+    - 'auto': 'config' if the file CONFIG exists, else 'scans'
+
+    MapStart() displays the table and the menu ('scans', 'configs'); then config() gives the path of the
+    configuration file (CONFIG of the next cells), scan_info() the description of the map (as scan_info())
+
+    exp_id, parent, date, raw_data_folder: experiment (see raw_data_folder()); scan_filter, scan_index: see
+    list_maps(), scan_index(); pattern: files of the 'configs' menu (e.g. 'indexing*.yaml', 'peaksearch*.yaml')
+    """
+
+    def __init__(self, start: str = 'auto', config: Optional[Union[str, Path]] = None, exp_id: Optional[str] = None,
+                 parent: Union[str, Path] = '/data/visitor', date: Optional[str] = None,
+                 raw_data_folder: Optional[Union[str, Path]] = None, scan_filter='', scan_index=None,
+                 pattern: str = 'indexing*.yaml', output_root: Optional[Union[str, Path]] = None):
+        start = start_in = str(start or 'auto').strip().lower()
+        if start not in START_MODES:
+            raise ValueError(f'START = {start!r}: one of {START_MODES}')
+        if start == 'auto':
+            start = 'config' if config and _config_path(config).is_file() else 'scans'
+            if config and start == 'scans':
+                GT.printyellow(f'no file CONFIG = {str(config)!r}: the map is chosen in the scans of the experiment '
+                               "(START = 'scans')")
+        self.start = start
+        self.configfile = config
+        self.output_root = output_root
+        self.maps = None
+        self.selector = None
+        if start == 'config':
+            if not config:
+                raise ValueError("START = 'config': set CONFIG (path of a YAML configuration file)")
+            if not _config_path(config).is_file():
+                raise FileNotFoundError(f'no configuration file CONFIG = {str(config)!r}')
+            print(f'configuration file: CONFIG = {str(config)!r}')
+            if start_in == 'auto':
+                print("   (START = 'auto' and this file exists. START = 'scans': table and menu of the maps of the "
+                      "experiment)")
+        elif start == 'scans':
+            raw = _find_raw_data_folder(exp_id, parent, date, raw_data_folder=raw_data_folder)
+            self.maps = list_maps(find_logfile(raw), scan_filter, output_root=output_root)
+            show_maps(self.maps)
+            only_success = isinstance(scan_filter, dict) and scan_filter.get('only_success', False)
+            self.selector = ScanSelector(self.maps, scan_index, only_success=only_success)
+        else:
+            if raw_data_folder:
+                configs = find_configs(root=Path(raw_data_folder).parent / 'PROCESSED_DATA', pattern=pattern)
+            else:
+                configs = find_configs(exp_id, parent, dates=date, pattern=pattern)
+            if not len(configs):
+                GT.printred(f"no configuration file {pattern} in PROCESSED_DATA: START = 'scans' (map of the "
+                            "experiment, its configuration files written) or 'config' (CONFIG)")
+            self.selector = ConfigSelector(configs, None if config is None else str(config))
+
+    @property
+    def index(self) -> Optional[int]:
+        """index of the map chosen in the table of the scans ('scans'), else None"""
+        return self.selector.index if self.start == 'scans' and self.selector is not None else None
+
+    def config(self, kind: str = 'indexing', name: Optional[str] = None, key_material: Optional[str] = None,
+               detfile: Optional[Union[str, Path]] = 'auto', must_exist: bool = False,
+               peaksearch: Optional[dict] = None, indexing: Optional[dict] = None) -> str:
+        """path of the configuration file (for CONFIG)
+
+        'config': CONFIG; 'configs': the file chosen in the menu; 'scans': the file <kind>.yaml of the configs folder
+        of the chosen map (name: another file of this folder, e.g. 'indexing_ub_UB_26362.yaml')
+        kind: 'peaksearch' or 'indexing'
+        must_exist: True: error if the map has no such file (notebooks of results: maps, grains ...); False: missing
+            settings files written with make_configs(key_material, detfile, peaksearch, indexing) as in the
+            quickstart notebook (detfile 'auto': calibration acquired last before the map, or the one of the
+            existing peaksearch.yaml of the map). kind 'peaksearch' without key_material: only peaksearch.yaml
+        """
+        if kind not in ('peaksearch', 'indexing'):
+            raise ValueError(f"kind {kind!r}: 'peaksearch' or 'indexing'")
+        if self.start == 'config':
+            return str(self.configfile)
+        if self.start == 'configs':
+            if self.selector is None or getattr(self.selector, 'path', None) is None:
+                raise ValueError('no configuration file chosen in the menu')
+            print(f"CONFIG = '{self.selector.path}'")
+            return str(self.selector.path)
+        return map_config(self.maps, self.index, kind, name=name, key_material=key_material, detfile=detfile,
+                          must_exist=must_exist, peaksearch=peaksearch, indexing=indexing,
+                          output_root=self.output_root)
+
+    def scan_info(self) -> dict:
+        """description of the map (keys of scan_info(): 'name', 'command', 'image_folder', 'CCDLabel', 'prefix',
+        'suffix', 'nbdigits', 'mapdims', 'fast_motor', 'slow_motor', 'stepsizes', 'workdir' ...), from the table
+        of the scans ('scans') or from the scan section of the configuration file ('config', 'configs')"""
+        if self.start == 'scans':
+            if self.index is None:
+                raise ValueError('no map chosen in the menu (change SCAN_FILTER)')
+            return scan_info(self.maps, self.index, self.output_root)
+        return config_scan_info(self.config())
+
+
+# --------------------------------------------------------------------------------------
+#  START OF THE NOTEBOOKS OF A MAP: CONFIG, or the map chosen in the table of the scans
+# --------------------------------------------------------------------------------------
+def map_config(maps, index, kind: str = 'indexing', name: Optional[str] = None, key_material: Optional[str] = None,
+               detfile: Optional[Union[str, Path]] = 'auto', must_exist: bool = False,
+               peaksearch: Optional[dict] = None, indexing: Optional[dict] = None,
+               output_root: Optional[Union[str, Path]] = None) -> str:
+    """configuration file of the map chosen in the table of list_maps() (ScanSelector.index): <kind>.yaml of the
+    configs folder of the map (name: another file of this folder, e.g. 'indexing_ub_UB_26362.yaml'), written if
+    missing (as the quickstart notebook does, see make_configs()). Each map (dataset) has its own files: sample,
+    material and detector calibration may differ between the maps of an experiment
+
+    kind: 'peaksearch' or 'indexing'
+    must_exist: True: error if the map has no such file (notebooks of results: maps, grains ...)
+    key_material: material of a new indexing.yaml (kind 'peaksearch' without key_material: only peaksearch.yaml)
+    detfile: see map_detfile() ('auto': calibration of the existing peaksearch.yaml, else the last one acquired
+        before the map)
+    """
+    if kind not in ('peaksearch', 'indexing'):
+        raise ValueError(f"kind {kind!r}: 'peaksearch' or 'indexing'")
+    if index is None:
+        raise ValueError('no map chosen in the menu (change SCAN_FILTER)')
+    info = scan_info(maps, index, output_root)
+    paths = config_paths(info)
+    folder = paths[kind].parent
+    path = folder / name if name else paths[kind]
+    others = sorted(p.name for p in folder.glob(f'{kind}*.yaml') if p != path) if folder.is_dir() else []
+    print(f"map {info['index']}: {info['name']}  ({info['mapdims'][0]} x {info['mapdims'][1]} points, "
+          f"{info['CCDLabel']})")
+    if path.is_file():
+        GT.printgreen(f"configuration file of the map: CONFIG = '{path}'")
+        if others:
+            print(f"   other files in {folder}: {others} (CONFIG_NAME to use one of them)")
+        return str(path)
+    if must_exist or name:
+        raise FileNotFoundError(f'no configuration file {path}' + (f' (files there: {others})' if others else '')
+                                + ': this map is not analysed yet (quickstart notebook, or peaksearch_map.ipynb '
+                                'and 1_index_refine.ipynb)')
+    if not key_material and kind == 'indexing':
+        raise ValueError('new settings files of this map: set KEY_MATERIAL (material to index)')
+    detfile = map_detfile(maps, index, detfile, output_root)
+    make_configs(info, key_material, detfile, peaksearch=peaksearch, indexing=indexing)
+    GT.printgreen(f"new configuration file of the map: CONFIG = '{path}'")
+    if kind == 'indexing' and 'peaks' not in str(maps.loc[index, 'done']):
+        GT.printyellow('no peak search results for this map yet (.cor files): run the peak search first '
+                       '(quickstart notebook, or ../peaksearch/peaksearch_map.ipynb with CONFIG = '
+                       f"'{paths['peaksearch']}')")
+    return str(path)
+
+
+def use_config(config: Union[str, Path]) -> str:
+    """CONFIG given in SETTINGS (path of a YAML configuration file): checked and printed"""
+    path = _config_path(config)
+    if not path.is_file():
+        raise FileNotFoundError(f'no configuration file CONFIG = {str(config)!r} (None: map chosen in the table of '
+                                'the scans)')
+    print(f"configuration file: CONFIG = '{config}'")
+    return str(config)
+
+
+def new_config_path(new_config: Union[str, Path], configfile: Union[str, Path]) -> str:
+    """path of a new configuration file written by a notebook (NEW_CONFIG): a file name only (e.g.
+    'indexing_2grains.yaml') is in the folder of the current configuration file (configs folder of the map: then
+    CONFIG_NAME chooses it in STEP 0); a path (e.g. 'configs/my_dataset_v2.yaml') is used as is"""
+    new_config = _config_path(new_config)
+    return str(new_config if len(new_config.parts) > 1 else _config_path(configfile).parent / new_config)
+
+
+def config_scan_info(configfile: Union[str, Path]) -> dict:
+    """description of the map of a configuration file (peaksearch.yaml or indexing.yaml), same keys as scan_info()
+    ('index' None)"""
+    import yaml
+    with open(_config_path(configfile), 'r') as f:
+        usercfg = yaml.safe_load(f) or {}
+    indexing = 'indexing' in usercfg or 'material' in usercfg   # indexing.yaml, else peaksearch.yaml
+    cfg = (IB if indexing else PB).load_config(configfile)
+    scan = cfg['scan']
+    dat_folder = scan.get('cor_folder') if indexing else cfg['output'].get('dat_folder')
+    prefix, suffix = scan['prefix'], scan.get('suffix')
+    if not suffix:   # (indexing.yaml: prefix of the .cor files, no suffix): image files of the folder
+        found, img_prefix, img_suffix = guess_detector(scan['image_folder'])
+        prefix, suffix = (img_prefix, img_suffix) if found else (prefix, '')
+    return {'index': None, 'name': cfg.get('name') or Path(configfile).stem,
+            'command': str(cfg.get('description') or '').strip(), 'image_folder': str(scan['image_folder']),
+            'hdf5_file': scan.get('hdf5_logfile'), 'CCDLabel': scan['CCDLabel'], 'prefix': prefix,
+            'suffix': suffix, 'nbdigits': scan['nbdigits'], 'mapdims': list(scan['mapdims']),
+            'fast_motor': scan.get('fast_motor'), 'slow_motor': scan.get('slow_motor'),
+            'stepsizes': list(scan.get('stepsizes') or [1., 1.]),
+            'workdir': str(Path(dat_folder).parent) if dat_folder else str(Path(configfile).parent)}
+
+
+def map_from_config(configfile: Union[str, Path], output_root: Optional[Union[str, Path]] = None,
+                    contains='dataset'):
+    """the map of a configuration file in the table of the maps of its experiment: (raw_data_folder, maps, index),
+    e.g. to start the quickstart notebook from CONFIG. BLISS .h5 logfile of the RAW_DATA folder of the images
+    contains: filter of the table (see list_maps()); 'dataset': only the maps of the dataset of the file (fast)"""
+    info = config_scan_info(configfile)
+    folder = Path(info['image_folder'])
+    parts = folder.parts
+    if 'RAW_DATA' not in parts:
+        raise ValueError(f'images of CONFIG not in a RAW_DATA folder: {folder}')
+    raw = Path(*parts[:len(parts) - parts[::-1].index('RAW_DATA')])
+    logfile = find_logfile(raw)   # (hdf5_logfile of the file: .h5 file of the dataset, not of the experiment)
+    maps = list_maps(logfile, contains=folder.parent.name if contains == 'dataset' else contains,
+                     output_root=output_root)
+    found = [i for i in maps.index if Path(str(maps.at[i, 'image_folder'])) == folder]
+    if not found:
+        raise KeyError(f'the map of CONFIG ({folder}) is not in the table of the maps of {logfile}'
+                       + ('' if contains == 'dataset' else ' (change SCAN_FILTER)'))
+    print(f"map of CONFIG: {maps.at[found[0], 'dataset']} (index {found[0]})")
+    return raw, maps, int(found[0])
+
+
 def scan_info(maps, index: int, output_root: Optional[Union[str, Path]] = None) -> dict:
     """all information of a map needed by the analysis (from the table of list_maps()). index: index of the table
     or dataset name (see scan_index())"""
@@ -576,8 +1482,9 @@ def scan_info(maps, index: int, output_root: Optional[Union[str, Path]] = None) 
     ccdlabel, prefix, suffix = guess_detector(row['image_folder'])
     if ccdlabel is None:
         raise FileNotFoundError(f"no image (eiger4m_*.h5, img_*.tif) in {row['image_folder']}")
-    steps = [abs(dc['fmotmax'] - dc['fmotmin']) / max(dc['fmotnbsteps'], 1) * 1000,
-             abs(dc['smotmax'] - dc['smotmin']) / max(dc['smotnbsteps'], 1) * 1000]   # mm -> micron
+    steps = [abs(dc['fmotmax'] - dc['fmotmin']) / max(dc['fmotnbsteps'], 1) * 1000,   # mm -> micron
+             abs(dc['smotmax'] - dc['smotmin']) / max(dc['smotnbsteps'], 1) * 1000 if 'smotnbsteps' in dc
+             else 1.]   # (1D scan, list_scans(): 1 point along the slow axis)
     nbdigits = 4
     try:   # zero padding from an image file name
         with os.scandir(row['image_folder']) as entries:
@@ -585,11 +1492,14 @@ def scan_info(maps, index: int, output_root: Optional[Union[str, Path]] = None) 
         nbdigits = len(name[len(prefix):-len(suffix)])
     except (StopIteration, OSError):
         pass
+    # stacked images (BLISS: several frames per .h5 file, e.g. one file for the whole map): CCDLabel EIGER_4MCdTestack
+    ccdlabel, nbframes_per_file = PB.detect_stack(row['image_folder'], prefix, suffix, nbdigits, ccdlabel)
     return {'index': int(index), 'name': row['dataset'], 'command': row['command'],
             'image_folder': row['image_folder'], 'hdf5_file': row['hdf5_file'],
-            'CCDLabel': ccdlabel, 'prefix': prefix, 'suffix': suffix, 'nbdigits': nbdigits,
+            'CCDLabel': ccdlabel, 'nbframes_per_file': nbframes_per_file,
+            'prefix': prefix, 'suffix': suffix, 'nbdigits': nbdigits,
             'mapdims': [dc['npts_fast'], dc['npts_slow']], 'fast_motor': dc['fastmotor'],
-            'slow_motor': dc['slowmotor'], 'stepsizes': [round(s, 4) for s in steps],
+            'slow_motor': dc.get('slowmotor'), 'stepsizes': [round(s, 4) for s in steps],
             'workdir': str(processed_folder(row['image_folder'], output_root))}
 
 
@@ -715,6 +1625,30 @@ def detfile_for_map(maps, index, max_age: float = 60., verbose: bool = True) -> 
     return files[0] if files else None
 
 
+def map_detfile(maps, index, detfile: Optional[Union[str, Path]] = 'auto',
+                output_root: Optional[Union[str, Path]] = None) -> Path:
+    """calibration .det file of a map of the table of list_maps(). An experiment may have several detector positions
+    (calibrations), so the calibration belongs to each map:
+
+    - detfile given (path): this file
+    - 'auto' (or None): the detfile of the existing peaksearch.yaml of the map (calibration chosen when the map was
+      analysed first, kept even if the experiment has newer .det files), else detfile_for_map(): the last .det file
+      acquired before the map
+    """
+    if detfile is not None and str(detfile).strip() != 'auto':
+        return Path(str(detfile).strip())
+    pfile = config_paths(scan_info(maps, index, output_root))['peaksearch']
+    if pfile.is_file():
+        known = PB.load_config(pfile)['scan']['detfile']
+        if known not in (None, '', 'None'):
+            print(f'calibration of this map (its peaksearch.yaml): {known}')
+            return Path(str(known))
+    found = detfile_for_map(maps, index)
+    if found is None:
+        raise FileNotFoundError('no .det calibration file found in the experiment: set DETFILE')
+    return found
+
+
 def find_pspfiles(image_folder: Union[str, Path]) -> List[Path]:
     """peak search parameters files (.psp, saved by the LaueTools GUI) of a scan folder, most recent first
 
@@ -746,7 +1680,7 @@ def _differences(cfg: dict, changes: dict, tree: dict) -> dict:
     return diff
 
 
-def make_configs(info: dict, key_material: str, detfile: Union[str, Path], pspfile: Optional[Union[str, Path]] = None,
+def make_configs(info: dict, key_material: Optional[str], detfile: Union[str, Path], pspfile: Optional[Union[str, Path]] = None,
                  peaksearch: Optional[dict] = None, indexing: Optional[dict] = None,
                  peaksearch_template: Optional[Union[str, Path]] = None,
                  indexing_template: Optional[Union[str, Path]] = None, verbose: bool = True,
@@ -762,6 +1696,7 @@ def make_configs(info: dict, key_material: str, detfile: Union[str, Path], pspfi
     peaksearch, indexing: parameters by name, e.g. {'IntensityThreshold': 300}, {'nbGrainstoFind': 2, 'e_max': 22}
     pspfile: .psp file of the LaueTools GUI whose values are copied in peaksearch.yaml (the YAML file stays the only
         reference of the parameters)
+    key_material None: only peaksearch.yaml (indexing.yaml, if it exists, is read unchanged, else icfg is None)
     """
     paths = config_paths(info)
     if detfile is not None:   # (spaces around a path copied in the notebook)
@@ -780,7 +1715,8 @@ def make_configs(info: dict, key_material: str, detfile: Union[str, Path], pspfi
         peaksearch = {**PB.read_pspfile(pspfile), **peaksearch}
     fromscan = dict(name=info['name'], description=info['command'], image_folder=info['image_folder'],
                     prefix=info['prefix'], suffix=info['suffix'], nbdigits=info['nbdigits'],
-                    CCDLabel=info['CCDLabel'], detfile=str(detfile), hdf5_logfile=info['hdf5_file'],
+                    CCDLabel=info['CCDLabel'], nbframes_per_file=info.get('nbframes_per_file'),
+                    detfile=str(detfile), hdf5_logfile=info['hdf5_file'],
                     mapdims=info['mapdims'], fast_motor=info['fast_motor'], slow_motor=info['slow_motor'],
                     stepsizes=info['stepsizes'], dat_folder=str(workdir / 'corfiles'),
                     test_image_index=info['mapdims'][0] * info['mapdims'][1] // 2)
@@ -793,12 +1729,19 @@ def make_configs(info: dict, key_material: str, detfile: Union[str, Path], pspfi
         pcfg = PB.new_config(paths['peaksearch'], template=peaksearch_template, **changes)
     else:
         pcfg = PB.load_config(paths['peaksearch'])
-        diff = _differences(pcfg, {'detfile': str(detfile), **peaksearch}, PB.DEFAULT_CONFIG)
+        stack = {}
+        if info.get('nbframes_per_file') and pcfg['scan'].get('nbframes_per_file') != info['nbframes_per_file']:
+            stack = {'CCDLabel': info['CCDLabel'], 'nbframes_per_file': info['nbframes_per_file']}   # stacked images
+            GT.printyellow(f"images stacked in .h5 files ({info['nbframes_per_file']} frames per file): "
+                           f"CCDLabel {pcfg['scan']['CCDLabel']} -> {info['CCDLabel']} in {paths['peaksearch'].name}")
+        diff = _differences(pcfg, {'detfile': str(detfile), **stack, **peaksearch}, PB.DEFAULT_CONFIG)
         if diff:
             pcfg = PB.save_config(pcfg, paths['peaksearch'], overwrite=True, **diff)
         elif verbose:
             print(f"peak search configuration: {paths['peaksearch']}")
 
+    if not key_material:   # peak search only: indexing.yaml written later (indexation notebook, KEY_MATERIAL)
+        return pcfg, (IB.load_config(paths['indexing']) if paths['indexing'].exists() else None)
     fit_folder = workdir / f'fitfiles_{key_material}'
     if not paths['indexing'].exists():
         changes = {'key_material': key_material, 'fit_folder': str(fit_folder), **indexing}
@@ -808,6 +1751,9 @@ def make_configs(info: dict, key_material: str, detfile: Union[str, Path], pspfi
         changes = {'key_material': key_material, 'detfile': str(detfile), **indexing}
         if key_material != icfg['material']['key_material']:
             changes['fit_folder'] = str(fit_folder)   # new material: new folder of .fit files
+            GT.printyellow(f"material of this map changed: {icfg['material']['key_material']} -> {key_material} "
+                           f"(indexing.yaml; .fit files in {fit_folder.name}). Each map has its own material: "
+                           "check KEY_MATERIAL")
         diff = _differences(icfg, changes, IB.DEFAULT_CONFIG)
         if diff:
             icfg = IB.save_config(icfg, paths['indexing'], overwrite=True, **diff)
@@ -894,6 +1840,44 @@ def _fingerprint(step: str, cfg: dict) -> str:
                 keys['neighbours']['seeds_file_content'] = hashlib.sha1(Path(seedsfile).read_bytes()).hexdigest()
     text = json.dumps(IB._to_plain(keys), sort_keys=True, default=str)
     return hashlib.sha1(text.encode()).hexdigest()
+
+
+def _recalibrate_worker(args):
+    peaklist, stem, folder, calib, imagefile = args
+    from LaueTools import LaueGeometry as LaueGeo
+    return LaueGeo.peaklist_to_corfile(peaklist, stem, folder, calib, initialfilename=imagefile)[0]
+
+
+def recalibrate_peaksearch(pcfg: dict, detfile: Union[str, Path], nb_cpus: int = 16, verbose: bool = True) -> dict:
+    """.cor files of a peak search written again with another detector calibration (detfile), from the peak lists
+    of its results file (peaksearch_<stamp>.pickle): no image read, the peaks are the same, only 2theta and chi
+    change. The calibration is updated in peaksearch.yaml, in the results file and in its fingerprint (run_step()
+    reloads these results; an indexation of the former .cor files is done again). Returns the new configuration"""
+    import pickle
+    from LaueTools import IOLaueTools as IOLT
+    detfile = Path(str(detfile).strip())
+    resfile = _results_file('peaksearch', pcfg)
+    if not resfile.exists():
+        raise FileNotFoundError(f'no peak search results {resfile}: run the peak search')
+    results = PB.load_results(resfile)
+    calib = IOLT.readCalib_det_file(str(detfile))
+    params = PB.params_from_config(pcfg)
+    tasks = []
+    for imageindex, nbpeaks, peaklist in results['allresults']:
+        if nbpeaks is None or nbpeaks <= 0 or peaklist is None or np.ndim(peaklist) != 2:
+            continue
+        cor = PB.datfile_path(params, imageindex).with_suffix('.cor')
+        tasks.append((peaklist, cor.stem, str(cor.parent), calib, str(PB.image_path(pcfg, imageindex))))
+    with IB.mp_context().Pool(processes=max(1, min(nb_cpus, len(tasks) or 1))) as pool:
+        written = pool.map(_recalibrate_worker, tasks, chunksize=32)
+    pcfg = PB.save_config(pcfg, pcfg['configfile'], overwrite=True, detfile=str(detfile))
+    results['dict_scan_data']['detfile'] = str(detfile)
+    with open(resfile, 'wb') as f:
+        pickle.dump(results, f)
+    _fingerprint_file(resfile).write_text(_fingerprint('peaksearch', pcfg))
+    if verbose:
+        GT.printgreen(f"{len(written)} .cor files written again with {detfile.name} ({pcfg['name']})")
+    return pcfg
 
 
 def _fingerprint_file(resfile: Path) -> Path:
@@ -1002,6 +1986,8 @@ def _inprogress_file(cfg: dict) -> Path:
 
 
 def _image_index(cfg: dict, imagefile: Union[str, Path]) -> Optional[int]:
+    if PB.STACK_SEP in str(imagefile):   # stacked images: '<file>::<image index>'
+        return int(str(imagefile).rsplit(PB.STACK_SEP, 1)[1])
     scan = cfg['scan']
     m = re.match(rf"^{re.escape(scan['prefix'])}(\d+){re.escape(scan['suffix'])}$", Path(imagefile).name)
     return int(m.group(1)) if m else None
@@ -1163,7 +2149,22 @@ def _job_time_limit(step: str, cfg: dict, nbfiles: int, nb_cpus: int, machine: s
     return _hms(seconds), nbjobs
 
 
-def run_step(step: str, cfg: dict, execution: str = 'local', nb_cpus: Optional[int] = None,
+def run_step(step: str, cfg: dict, *args, report: bool = False, report_gallery: bool = False, **kwargs):
+    """_run_step() (see its docstring: 'peaksearch' or 'indexing' of all the images of a map, locally or on SLURM),
+    then, with report=True, the report of the step (LaueTools.reports: PNG figures in <results folder>/report and the
+    PDF synthesis of the steps of the map; report_gallery: also in GALLERY) when results are returned"""
+    allresults = _run_step(step, cfg, *args, **kwargs)
+    if report and allresults is not None:
+        from LaueTools import reports as RP
+        try:
+            RP.report(cfg['configfile'], steps=[step] + (['segmentation'] if step == 'indexing' else []),
+                      gallery=report_gallery)
+        except Exception as exc:   # the results are kept whatever the report
+            GT.printyellow(f'report of {step} not made: {type(exc).__name__}: {exc}')
+    return allresults
+
+
+def _run_step(step: str, cfg: dict, execution: str = 'local', nb_cpus: Optional[int] = None,
              machine: str = 'auto', time_limit: Union[str, float, None] = None, mem_per_cpu: str = '2000M',
              nchunks: int = 1, redo: bool = False, show_only: bool = False, wait: bool = True,
              sec_per_image: Optional[float] = None, resume: bool = True, poll: Optional[float] = None):
@@ -1460,7 +2461,7 @@ def load_corfiles(pcfg: dict, nb_cpus: Optional[int] = None, min_files_pool: int
 
 
 def load_fitfiles(icfg: dict, grainindex: int = 0, nb_cpus: Optional[int] = None, min_files_pool: int = 2000,
-                  max_cpus_pool: int = 32):
+                  max_cpus_pool: int = 32, fit_folder: Optional[Union[str, Path]] = None):
     """parsed_fitfileseries of the .fit files of grain grainindex (UB, strain, nb of spots ... of all map points)
 
     Read silently (the reader prints a message for each line of the .fit files that it does not use), with a pool of
@@ -1478,7 +2479,7 @@ def load_fitfiles(icfg: dict, grainindex: int = 0, nb_cpus: Optional[int] = None
     nb_cpus = nb_cpus or min(IB.available_cpus(), max_cpus_pool)
     pool = nbpoints >= min_files_pool and nb_cpus > 1
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        ffs = parsed_fitfileseries(folderpath=str(icfg['output']['fit_folder']), nb_cols=scan['mapdims'][0],
+        ffs = parsed_fitfileseries(folderpath=str(fit_folder or icfg['output']['fit_folder']), nb_cols=scan['mapdims'][0],
                                    nb_rows=scan['mapdims'][1], prefix=scan['prefix'], suffix=f'_g{grainindex}.fit',
                                    use_multiprocessing=pool, nbdigits=scan['nbdigits'],
                                    nbfiles_per_folder=layout['fit_nbfiles_per_folder'],
@@ -1729,16 +2730,22 @@ def set_parameters(cfg: dict, step: str, changes: Optional[dict], verbose: bool 
 # --------------------------------------------------------------------------------------
 #  all grains of the .fit files
 # --------------------------------------------------------------------------------------
-def load_grains(icfg: dict, nbgrains: Optional[int] = None, nb_cpus: Optional[int] = None) -> dict:
+def load_grains(icfg: dict, nbgrains: Optional[int] = None, nb_cpus: Optional[int] = None,
+                fit_folder: Optional[Union[str, Path]] = None) -> dict:
     """.fit files of all grains (_g0.fit, _g1.fit, ...) of the map, and at each point the 'best' grain: the one with
     the most indexed spots (g0 is the first grain found, not always the best one)
 
     Returns dict: 'ffs' (list of parsed_fitfileseries), 'nbspots' (nbgrains, nbpoints), 'pixdev' (nbgrains, nbpoints),
     'best' (grain index of the best grain, -1 if none), 'nbgrains_found', 'best_nbspots', 'best_pixdev',
-    'best_UB' (nbpoints, 3, 3) (NaN where no grain)
+    'best_UB' (nbpoints, 3, 3) (NaN where no grain), 'fit_folder'.
+    fit_folder: default fit_folder of the configuration; e.g. IB.default_fit_folder(icfg): grain-cluster refinement
+    fitfiles_<material>_refined if present (g0 = dominant grain); nbgrains default: nbGrainstoFind, or all the
+    grains of fit_folder
     """
-    nbgrains = nbgrains or icfg['indexing']['nbGrainstoFind']
-    ffs = [load_fitfiles(icfg, g, nb_cpus=nb_cpus) for g in range(nbgrains)]   # nb_cpus: see load_fitfiles()
+    if nbgrains is None:
+        nbgrains = (IB.max_grain_index(fit_folder) + 1) if fit_folder else icfg['indexing']['nbGrainstoFind']
+        nbgrains = max(1, nbgrains)
+    ffs = [load_fitfiles(icfg, g, nb_cpus=nb_cpus, fit_folder=fit_folder) for g in range(nbgrains)]   # nb_cpus: see load_fitfiles()
     nbspots = np.array([np.asarray(f.NumberOfIndexedSpots, dtype=float).ravel() for f in ffs])
     pixdev = np.array([np.asarray(f.MeanDevPixel, dtype=float).ravel() for f in ffs])
     npts = nbspots.shape[1]
@@ -1752,7 +2759,7 @@ def load_grains(icfg: dict, nbgrains: Optional[int] = None, nb_cpus: Optional[in
             'nbgrains_found': found.sum(axis=0),
             'best_nbspots': np.where(best >= 0, nbspots[g, pts], np.nan),
             'best_pixdev': np.where(best >= 0, pixdev[g, pts], np.nan),
-            'best_UB': best_UB}
+            'best_UB': best_UB, 'fit_folder': str(fit_folder or icfg['output']['fit_folder'])}
 
 
 def quality_maps(grains: dict, icfg: dict, min_spots: Optional[int] = None, max_pixdev: Optional[float] = None):
@@ -1892,13 +2899,15 @@ def plot_clusters(result, analyzer, icfg: dict, min_size: int = 1, ax=None):
                                xlabel=xlabel, ylabel=ylabel)
 
 
-def segmentation(icfg: dict, threshold: float = 1., min_cluster_size: int = 10):
+def segmentation(icfg: dict, threshold: float = 1., min_cluster_size: int = 10,
+                 fit_folder: Optional[Union[str, Path]] = None):
     """grains: clusters of neighbouring map points with misorientation < threshold (deg), all grains of the
-    .fit files. Returns (result, analyzer) of orientationclustering.analyze_ub_matrices()"""
+    .fit files of fit_folder (default fit_folder of the configuration). Returns (result, analyzer) of
+    orientationclustering.analyze_ub_matrices()"""
     from LaueTools import orientationclustering as OC
     scan, post = icfg['scan'], icfg['postprocess']
     layout = IB.fitfiles_layout(icfg)
-    return OC.analyze_ub_matrices(input_dir=icfg['output']['fit_folder'], threshold=threshold,
+    return OC.analyze_ub_matrices(input_dir=fit_folder or icfg['output']['fit_folder'], threshold=threshold,
                                   mapdimension=scan['invmapdims'], prefix=scan['prefix'], symmetry=post['symmetry'],
                                   spatial_connectivity=True, connectivity_type='8', min_cluster_size=min_cluster_size,
                                   check_symmetry=False, nbfiles_per_folder=layout['fit_nbfiles_per_folder'],
