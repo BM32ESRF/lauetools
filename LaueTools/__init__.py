@@ -25,6 +25,7 @@ def _check_dbus_in_remote_session():
     at each GUI launch. In such remote sessions, D-Bus is disabled for this process (and its subprocesses) only if the
     portal does not answer a ping within 2 s; otherwise it is kept: it is needed by the 'Recent' place of the GTK file
     dialogs (GVfs). Done once (LAUETOOLS_DBUS_CHECKED, inherited by subprocesses).
+    The result of the ping is remembered 12 h per host and D-Bus address (~/.lauetools/dbus_check.json).
     LAUETOOLS_KEEP_DBUS=1: D-Bus always kept; LAUETOOLS_DISABLE_DBUS=1: always disabled in remote sessions."""
     env = _os.environ
     if (not _sys.platform.startswith('linux') or env.get('LAUETOOLS_DBUS_CHECKED') or env.get('LAUETOOLS_KEEP_DBUS')
@@ -33,8 +34,45 @@ def _check_dbus_in_remote_session():
         return
     env['LAUETOOLS_DBUS_CHECKED'] = '1'
     if env.get('LAUETOOLS_DISABLE_DBUS') or not env.get('DBUS_SESSION_BUS_ADDRESS') \
-            or not _dbus_session_responsive():
+            or not _dbus_responsive_cached():
         env['DBUS_SESSION_BUS_ADDRESS'] = 'disabled:'
+
+
+_DBUS_CACHE_HOURS = 12
+
+
+def _dbus_responsive_cached() -> bool:
+    """_dbus_session_responsive(), remembered for 12 h per (host, D-Bus session address) in
+    ~/.lauetools/dbus_check.json: the ping costs its full timeout (2 s) at each launch when the portal does not
+    answer (usual ssh case)"""
+    import json
+    import socket
+    import time
+    folder = env_dir = _os.environ.get('LAUETOOLS_USER_DIR', _os.path.join(_os.path.expanduser('~'), '.lauetools'))
+    cache = _os.path.join(folder, 'dbus_check.json')
+    key = '%s|%s' % (socket.gethostname(), _os.environ.get('DBUS_SESSION_BUS_ADDRESS', ''))
+    try:
+        with open(cache) as f:
+            entries = json.load(f)
+    except (OSError, ValueError):
+        entries = {}
+    now = time.time()
+    entry = entries.get(key)
+    if isinstance(entry, dict) and now - float(entry.get('time', 0)) < 3600 * _DBUS_CACHE_HOURS:
+        return bool(entry.get('responsive'))
+    responsive = _dbus_session_responsive()
+    entries = {k: v for k, v in entries.items()
+               if isinstance(v, dict) and now - float(v.get('time', 0)) < 3600 * _DBUS_CACHE_HOURS}
+    entries[key] = {'responsive': responsive, 'time': now}
+    try:
+        _os.makedirs(env_dir, exist_ok=True)
+        tmp = cache + '.tmp%d' % _os.getpid()
+        with open(tmp, 'w') as f:
+            json.dump(entries, f)
+        _os.replace(tmp, cache)
+    except OSError:
+        pass
+    return responsive
 
 
 _check_dbus_in_remote_session()

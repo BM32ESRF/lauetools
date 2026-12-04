@@ -24,10 +24,8 @@ import warnings
 
 import numpy as np
 from numpy.linalg import inv, norm
-try:
-    import scipy.stats as scipy_stats
-except:
-    scipy_stats = None
+# scipy.stats (only for the commented error estimation below) is not imported: 0.8 s at the start of the GUIs
+scipy_stats = None
 
 # import ase.units as units
 # from ase.atoms import Atoms

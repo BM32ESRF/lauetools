@@ -225,6 +225,12 @@ class _NamesList(wx.ListCtrl):
         event.Skip()
 
     def set_items(self, items):
+        # a virtual list keeps the highlighted line numbers: unselect them, otherwise the line of the
+        # same number in the new folder looks selected while the path field does not contain it
+        k = self.GetFirstSelected()
+        while k != -1:
+            self.Select(k, False)
+            k = self.GetNextSelected(k)
         self.items = items
         self.SetItemCount(len(items))
         if items:
@@ -264,7 +270,7 @@ class _FastFileDialogWindow(wx.Dialog):
         self.filter.SetSelection(min(spec.filterindex, len(self.filters) - 1))
         self.info = wx.StaticText(panel, -1, '')
         self.names = _NamesList(panel)
-        recentlabel = wx.StaticText(panel, -1, 'Recent files (double click to open):')
+        recentlabel = wx.StaticText(panel, -1, 'Recent files (click: select, then Open; double click: open):')
         self.recent = wx.ListBox(panel, -1, choices=read_recent(), style=wx.LB_SINGLE, size=(-1, 130))
         bookmarklabel = wx.StaticText(panel, -1, 'Bookmarked folders:')
         self.bookmarks = wx.ListBox(panel, -1, style=wx.LB_SINGLE, size=(230, -1))
@@ -317,13 +323,14 @@ class _FastFileDialogWindow(wx.Dialog):
         self.filter.Bind(wx.EVT_CHOICE, self.on_text)
         self.names.Bind(wx.EVT_LIST_ITEM_SELECTED, self.on_name_selected)
         self.names.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self.on_name_dclick)   # double click or Enter
+        self.recent.Bind(wx.EVT_LISTBOX, self.on_recent_selected)
         self.recent.Bind(wx.EVT_LISTBOX_DCLICK, self.on_recent_dclick)
         self.bookmarks.Bind(wx.EVT_LISTBOX, self.on_bookmark)
         addbmbtn.Bind(wx.EVT_BUTTON, self.on_add_bookmark)
         delbmbtn.Bind(wx.EVT_BUTTON, self.on_remove_bookmark)
         upbtn.Bind(wx.EVT_BUTTON, self.on_parent)
         browsebtn.Bind(wx.EVT_BUTTON, self.on_browse)
-        openbtn.Bind(wx.EVT_BUTTON, self.on_enter)
+        openbtn.Bind(wx.EVT_BUTTON, self.on_open)
 
         self.text.SetFocus()
         self.text.SetInsertionPointEnd()
@@ -424,6 +431,21 @@ class _FastFileDialogWindow(wx.Dialog):
             else:
                 wx.Bell()
 
+    def on_open(self, _):
+        """Open button: the highlighted name of the list if the path field does not give a file, else as Enter"""
+        text = os.path.expanduser(self.text.GetValue().strip())
+        k = self.names.GetSelection()
+        if not os.path.isfile(text) and 0 <= k < len(self._shown) and self._shown[k][0] != '..':
+            name, isdir = self._shown[k]
+            path = os.path.join(self._folder, name)
+            if isdir:
+                self._set_text(path + os.sep)
+                self.text.SetFocus()
+            else:
+                self._accept(path)
+            return
+        self.on_enter(None)
+
     def on_name_selected(self, event):
         k = event.GetIndex() if hasattr(event, 'GetIndex') else self.names.GetSelection()
         if 0 <= k < len(self._shown):
@@ -445,6 +467,12 @@ class _FastFileDialogWindow(wx.Dialog):
                 self.text.SetFocus()
             else:
                 self._accept(path)
+
+    def on_recent_selected(self, _):
+        """one click on a recent file: its path in the text field (Open / Enter opens it)"""
+        path = self.recent.GetStringSelection()
+        if path:
+            self._set_text(path)
 
     def on_recent_dclick(self, _):
         path = self.recent.GetStringSelection()

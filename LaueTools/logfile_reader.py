@@ -13,7 +13,20 @@ import datetime
 
 minute=float
 
-import pandas as pd
+class _LazyModule:
+    """module imported at its first use (faster start of the LaueTools GUIs)"""
+
+    def __init__(self, name):
+        self._name, self._module = name, None
+
+    def __getattr__(self, attr):
+        if self._module is None:
+            import importlib
+            self._module = importlib.import_module(self._name)
+        return getattr(self._module, attr)
+
+
+pd = _LazyModule('pandas')   # pandas (0.9 s) imported at its first use
 
 try:
     import matplotlib.pyplot as plt
@@ -1289,7 +1302,7 @@ class Scan_hdf5(SpecFile):
 
 
 # listing the scans of a BLISS logfile (getscans_from_hdf5file()) takes about 23 ms per scan on /data
-# (a321217_bm32.h5: 5284 scans in 123 s): above HEAVY_LOGFILE_NBSCANS, lighter logfiles are proposed
+# (5284 scans in 123 s): above HEAVY_LOGFILE_NBSCANS, lighter logfiles are proposed
 LISTING_SECONDS_PER_SCAN = 0.023
 HEAVY_LOGFILE_NBSCANS = 300
 

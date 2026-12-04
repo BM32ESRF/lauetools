@@ -20,9 +20,22 @@ import pylab as P
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), os.path.pardir))
 
-try:
-    import networkx as NX
-except ImportError:
+class _LazyModule:
+    """module imported at its first use (faster start of the LaueTools GUIs)"""
+
+    def __init__(self, name):
+        self._name, self._module = name, None
+
+    def __getattr__(self, attr):
+        if self._module is None:
+            import importlib
+            self._module = importlib.import_module(self._name)
+        return getattr(self._module, attr)
+
+
+import importlib.util as _ilu
+NX = _LazyModule('networkx')   # networkx (0.6 s) imported at its first use
+if _ilu.find_spec('networkx') is None:
     print("\n***********************************************************")
     print("networkx module is missing! Please install it !")
     print("***********************************************************\n")

@@ -17,7 +17,8 @@ try:
     session =  config.get('test')
     #session.setup()
 except ImportError:
-    print('-- warning. BLISS control software is missing ? (normal if you are not at the beamline)')
+    # print('-- warning. BLISS control software is missing ? (normal if you are not at the beamline)')
+    pass
 
 # --- ---------------  Plot limits board  parameters
 class MessageCommand(wx.Dialog):

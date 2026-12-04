@@ -1804,7 +1804,7 @@ class MainCalibrationFrame(wx.Frame):
             try:
                 ftest = open(os.path.join(self.writefolder,"firsttestfile.txt"),"w")
                 execOK=os.access(self.writefolder, mode=os.X_OK)
-                print('In ReadExperimentData(): execOK  ??',execOK)
+                print('In ReadExperimentData(): write in folder is possible',execOK)
                 # try:
                 #     txt = " "
                 #     ftest.write(txt)
@@ -5759,7 +5759,7 @@ def start():
     initialParameter["detectordiameter"] = 165.0
     initialParameter["CCDLabel"] = "MARCCD165"
     initialParameter["filename"] = "Ge0001.dat"
-    initialParameter["dirname"] = "/home/micha/LaueToolsPy3/LaueTools/Examples/Ge"
+    initialParameter["dirname"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Examples', 'Ge')
     initialParameter["dict_Materials"] = DictLT.dict_Materials
     kf_direction = 'Z>0'
 
@@ -5790,19 +5790,19 @@ if __name__ == "__main__":
         initialParameter["detectordiameter"] = 165.0
         initialParameter["CCDLabel"] = "MARCCD165"
         initialParameter["filename"] = "Ge0001.dat"
-        initialParameter["dirname"] = "/home/micha/LaueToolsPy3/LaueTools/Examples/Ge"
+        initialParameter["dirname"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Examples', 'Ge')
     elif testfile == 2:  # SCMOS .cor file 18 columns  Ge 001
         initialParameter["CCDParam"] = [83.1, 1026.42, 1128, 0.352, 0.36]
         initialParameter["detectordiameter"] = 165.0
         initialParameter["CCDLabel"] = "sCMOS"
         initialParameter["filename"] = "img_Ge_sCMOS_0000_181peaks.cor"
-        initialParameter["dirname"] = "/home/micha/Private"
+        initialParameter["dirname"] = "/home/{user}/Private"
     elif testfile == 3:  # sCMOS, .dat file 13 columns  (11 + 2 of XfitErr Yfiterr)  Ge 001
         initialParameter["CCDParam"] = [83, 1026.42, 1128, 0.352, 0.36]
         initialParameter["detectordiameter"] = 165.0
         initialParameter["CCDLabel"] = "sCMOS"
         initialParameter["filename"] = "img_Ge_sCMOS_0000_181peaks.dat"
-        initialParameter["dirname"] = "/home/micha/Private"
+        initialParameter["dirname"] = "/home/{user}/Private"
     elif testfile == 4:  # EIGER_4MCdTe
         initialParameter["CCDParam"] = [99.99300, 1080.6200, 983.4800, 0.2070000, 0.3510000]
         initialParameter["detectordiameter"] = 165.0
@@ -5813,7 +5813,7 @@ if __name__ == "__main__":
 
     filepathname = os.path.join(initialParameter["dirname"], initialParameter["filename"])
     #    initialParameter['imagefilename'] = 'SS_0171.mccd'
-    #    initialParameter['dirname'] = '/home/micha/lauetools/trunk'
+    #    initialParameter['dirname'] = '/home/{user}/lauetools/trunk'
 
     #kf_direction = 'X>0'
 
