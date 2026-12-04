@@ -1113,15 +1113,11 @@ if WXPYTHON:
             https://github/bm32esrf/lauetools/
             """
     
-            licence = """mosaic is free software; you can redistribute it and/or modify it 
-                under the terms of the GNU General Public License as published by the Free Software Foundation; 
-                either version 2 of the License, or (at your option) any later version.
-    
-                mosaic is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; 
-                without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  
-                See the GNU General Public License for more details. You should have received a copy of 
-                the GNU General Public License along with File Hunter; if not, write to 
-                the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA"""
+            licence = """mosaic is part of LaueTools, free software distributed under the terms of the
+                CeCILL-B Free Software License Agreement (https://cecill.info/licences.en.html).
+
+                It is provided "as is", without any warranty: see the file LICENSE of LaueTools,
+                https://github.com/BM32ESRF/lauetools"""
     
             info = wx.AboutDialogInfo()
     
@@ -2314,7 +2310,7 @@ def buildMosaic3(dict_param, outputfolder:str, ccdlabel:str="sCMOS", plot:bool=T
     """
     print('\n In buildMosaic3(): dict_param : ',dict_param)
 
-    # dict_param :  {'imagesfolder': '/data/visitor/a321217/bm32/20260707/RAW_DATA/3Dmap_grain2/3Dmap_grain2_grid_index_3_row_col_0_3/scan0001', 'filename_representative': 'eiger4m_0003.h5', 'CCDLabel': 'EIGER_4MCdTe', 'nbdigits': 4, 'selected2Darray_imageindex': array([[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]]), 'pixelX_center': np.float64(1473.0), 'pixelY_center': np.float64(824.0), 'pixelboxsize_X': 10, 'pixelboxsize_Y': 10, 'selectedcounters': ['mosaic'], 'NormalizeWithMonitor': False, 'monitoroffset': 0.0, 'transposeMap': False}
+    # dict_param :  {'imagesfolder': '/data/visitor/{proposal}/bm32/{date}/RAW_DATA/{sample}/{sample}_{dataset}/scan0001', 'filename_representative': 'eiger4m_0003.h5', 'CCDLabel': 'EIGER_4MCdTe', 'nbdigits': 4, 'selected2Darray_imageindex': array([[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]]), 'pixelX_center': np.float64(1473.0), 'pixelY_center': np.float64(824.0), 'pixelboxsize_X': 10, 'pixelboxsize_Y': 10, 'selectedcounters': ['mosaic'], 'NormalizeWithMonitor': False, 'monitoroffset': 0.0, 'transposeMap': False}
     
     CountersData = {}
     # dict_param['save_results'] False: no results files written

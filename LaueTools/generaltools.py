@@ -2240,35 +2240,26 @@ def convert2indices(ar_indices, array_shape:Tuple):
 # -----  --------------------    3D GEOMETRY
 def ShortestLine(P1, P2, P3, P4):
     """
-    thanks to http://local.wasp.uwa.edu.au/~pbourke/geometry/lineline3d/L3D.py
-    Copyright (c) 2006 Bruce Vaughan, BV Detailing & Design, Inc.
+    closest points of two 3D lines: L1 through P1, P2 and L2 through P3, P4
 
-    P1,P2 define the first line L1
-    P3,P4 define the second line L2
+    Pa = P1 + s u (u = P2 - P1) and Pb = P3 + t v (v = P4 - P3) minimise |Pa - Pb|^2: the segment Pa Pb is
+    perpendicular to u and v, i.e. the 2x2 system
+        (u.u) s - (u.v) t = -u.w
+        (u.v) s - (v.v) t = -v.w      with w = P1 - P3
+    Parallel lines (no unique solution): Pa = P1 and Pb its projection on L2.
 
-    Pa=P1+ma(P2-P1)
-    Pb=P3+mb(P4-P3)
-
-    returns 2 points Pa,Pb of respectively L1,L2 which are the closest
+    returns Pa, Pb (points of L1 and L2)
     """
-    # print "P1",P1
-    # print "P3",P3
-    A = P1 - P3
-    B = P2 - P1
-    C = P4 - P3
-
-    dCB = np.dot(C, B)
-    dAB = np.dot(A, B)
-    dAC = np.dot(A, C)
-    C2 = np.dot(C, C)
-    B2 = np.dot(B, B)
-    # TODO: error? why A2 is unused ?
-    # A2 = np.dot(A, A)
-
-    ma = 1.0 * (dCB * dAC - dAB * C2) / (B2 * C2 - dCB ** 2)
-    mb = 1.0 * (dAB + ma * B2) / (dCB)
-
-    return P1 + ma * B, P3 + mb * C
+    P1, P2, P3, P4 = (np.asarray(P, dtype=float) for P in (P1, P2, P3, P4))
+    u, v, w = P2 - P1, P4 - P3, P1 - P3
+    uu, uv, vv = np.dot(u, u), np.dot(u, v), np.dot(v, v)
+    uw, vw = np.dot(u, w), np.dot(v, w)
+    det = uu * vv - uv ** 2  # = |u x v|^2
+    if det <= 1e-12 * uu * vv:  # parallel lines
+        return P1, P3 + (vw / vv) * v
+    s = (uv * vw - vv * uw) / det
+    t = (uu * vw - uv * uw) / det
+    return P1 + s * u, P3 + t * v
 
 
 def ShortestDistance(P1, P2, P3, P4):
