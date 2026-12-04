@@ -1,0 +1,16 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_qd [label="quick DAXM results of all the scans" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_prof [label="depth profile of each spot: bin_um, smooth" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_seg [label="depth segments: fraction, min_weight" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ref [label="reflections: same pixel in all\nthe scans (tolerance)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_occ [label="occupancy: scan x depth bin" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_sim [label="similarity: kind jaccard, cosine, overlap" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_cl [label="hierarchical clustering:\nthreshold, method, min_reflections,\nmin_scans, min_voxels" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_vox [label="voxels: min_fraction, min_spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_obs [label="observations (grains3d format)" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+o_3d [label="grains3d_spots.h5" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+o_cor [label="one clean .cor per cluster\n(to index afterwards)" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_qd -> p_prof -> p_seg -> p_ref -> p_occ -> p_sim -> p_cl -> p_vox -> o_obs -> o_3d;
+p_cl -> o_cor;
+}

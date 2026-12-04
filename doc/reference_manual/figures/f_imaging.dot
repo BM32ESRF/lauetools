@@ -1,0 +1,21 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_m [label="images of a map" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_roi [label="ROIs: picked, most intense peaks, grid" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_cnt [label="ROI counters of all the images" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_mos [label="mosaic" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+o_map [label="maps of ROI intensity" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+p_gr [label="find_grains(): ROIs lit at the same points" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+i_pk [label="peak lists of the map" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_cls [label="spot_classes(): constant,\nintermittent, free spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_sg [label="spot_grains()" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_cor [label=".cor without constant spots\nor with one grain only" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_m -> p_roi -> p_cnt;
+p_cnt -> o_mos;
+p_cnt -> o_map;
+p_cnt -> p_gr;
+i_pk -> p_cls;
+p_cls -> p_sg;
+p_cls -> o_cor;
+p_sg -> o_cor;
+}

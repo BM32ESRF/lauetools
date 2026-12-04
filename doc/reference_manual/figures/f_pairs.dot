@@ -1,0 +1,27 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_map [label=".cor files of the map" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+i_mod [label="one classifier per material" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_pred [label="hkl predictions, main process\nGPU, nspots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_img [label="one process per image" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_mat [label="next material of sequence" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_pair [label="pairs among n_top spots\nmin_score, pair_tol" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_uba [label="UB of each pair, spots matched\nang_tol, min_matches" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ref [label="refinement of the seeds\nskipindexing: true" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_acc [label="accept:\nmin_nb_indexed?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_fb [label="grains missing\nand fallback?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_A [label="set A step (same classifier)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_more [label="other material?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+s_fit [label="pairs_refine/fitfiles_(material)" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+o_rep [label="records.json, report" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_map -> p_pred;
+i_mod -> p_pred;
+p_pred -> p_img -> p_mat -> p_pair -> p_uba -> p_ref -> d_acc;
+d_acc -> d_fb;
+d_fb -> p_A [label=" yes "];
+d_fb -> d_more [label=" no "];
+p_A -> d_more;
+d_more -> p_mat [label=" yes "];
+d_more -> s_fit [label=" no "];
+s_fit -> o_rep;
+}

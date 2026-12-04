@@ -1,0 +1,28 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_ub [label="starting UB" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_steps [label="steps: 'list matching tol angles'\nor refinement_steps" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_link [label="link spots closer than tol\nstep 1: e_max_MR, next: e_max" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_fit [label="8 parameter fit (FitOrient)\n5 strain + 3 rotations\nUseIntensityWeights, nbSpotsToIndex, depth" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_rel [label="links again with the refined UB" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_min [label="rate >= MatchingRate_List,\nnb >= min of the step,\n(rate > 10 % or nb >= 6)?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_last [label="last step?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+o_no [label="grain dropped" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+p_str [label="deviatoric strain, lattice parameters,\nfull strain (stress_zz = 0)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_crit [label="solution_criteria?\nverify_solution()" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_pass [label="nb of spots and\nsolution_max_pixdev ok?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_rej [label="solution_reject?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+o_fit [label=".fit file" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_ub -> p_steps -> p_link -> p_fit -> p_rel -> d_min;
+d_min -> o_no [label=" no "];
+d_min -> d_last [label=" yes "];
+d_last -> p_link [label=" no, smaller tol "];
+d_last -> p_str [label=" yes "];
+p_str -> d_crit;
+d_crit -> o_fit [label=" none "];
+d_crit -> d_pass [label=" given "];
+d_pass -> o_fit [label=" yes "];
+d_pass -> d_rej [label=" no "];
+d_rej -> o_no [label=" true "];
+d_rej -> o_fit [label=" false, reported "];
+}

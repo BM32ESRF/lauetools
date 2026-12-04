@@ -1,0 +1,20 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_g [label="indexed spots of one grain-image" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_ls [label="least squares, all spots\n8 parameters" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_q [label="nb_quads random quadruplets\nanalytic UB.B0 of each" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_k [label="nb_lmeds best conditioned\n(smallest kappa)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_med [label="solution of smallest median\ndistance to all the spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_out [label="distance > max(k x scale,\nmin_threshold_px)?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_lim [label="at most max_removed,\n>= min_spots kept" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_refit [label="least squares on the kept spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_recl [label="all spots judged again\nfrom this fit" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_same [label="kept set unchanged\nor 6 refits?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+o_k [label="kept spots, refit in LaueTools" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_g -> p_ls -> p_q -> p_k -> p_med -> d_out;
+d_out -> p_lim [label=" yes "];
+d_out -> p_refit [label=" no "];
+p_lim -> p_refit -> p_recl -> d_same;
+d_same -> p_refit [label=" no "];
+d_same -> o_k [label=" yes "];
+}

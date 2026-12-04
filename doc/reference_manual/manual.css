@@ -1,0 +1,27 @@
+:root{color-scheme:light dark;--bg:#fbfbf9;--fg:#1d2530;--mut:#5b6675;--line:#dcdfe4;--ac:#1f4e79;--card:#f1f3f5;--note:#fdf6e3;--noteb:#b7791f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--fg:#e2e6eb;--mut:#97a2b0;--line:#2e3640;--ac:#8fbce6;--card:#1d232b;--note:#2a2415;--noteb:#d69e2e}}
+:root[data-theme="dark"]{--bg:#14181d;--fg:#e2e6eb;--mut:#97a2b0;--line:#2e3640;--ac:#8fbce6;--card:#1d232b;--note:#2a2415;--noteb:#d69e2e}
+*{box-sizing:border-box}html{scroll-padding-top:64px}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.62 "Source Serif 4",Charter,"Iowan Old Style",Georgia,serif}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:14px;align-items:center;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line);font:14px system-ui,sans-serif}
+.top strong{white-space:nowrap}.top input{margin-left:auto;width:min(340px,44vw);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:inherit}
+#menu{display:none;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);font:inherit}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);max-width:1360px;margin:0 auto}
+nav{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;padding:16px;border-right:1px solid var(--line);font:13px/1.45 system-ui,sans-serif}
+nav ol{list-style:none;margin:0;padding:0}nav a{color:var(--fg);text-decoration:none;display:block;padding:2px 0}nav a:hover,nav a.on{color:var(--ac)}nav span{color:var(--mut);margin-right:4px;font-variant-numeric:tabular-nums}
+nav .part{margin:16px 0 4px;font-weight:600;color:var(--mut)}nav .l1{font-weight:600;margin-top:4px}nav .l2{padding-left:16px;display:none}nav .l2.show{display:block}
+main{padding:28px max(40px,env(safe-area-inset-right,0px)) 120px 40px;min-width:0}main>p,main>ul,main>ol,main>blockquote,main>pre{max-width:76ch}
+h1{font:700 36px/1.15 system-ui,sans-serif;margin:.2em 0;text-wrap:balance}h2,h3,h4{font-family:system-ui,sans-serif;line-height:1.25;color:var(--ac);text-wrap:balance}
+h2{font-size:27px;margin:64px 0 14px;padding-top:18px;border-top:2px solid var(--ac)}h3{font-size:20px;margin:36px 0 8px}h4{font-size:16px;margin:24px 0 6px;color:var(--fg)}
+.num{color:var(--mut);font-weight:400}.kicker,.sub{color:var(--mut);font-family:system-ui,sans-serif}.sub{font-size:18px;max-width:60ch}.parthead{margin:80px 0 -40px;font:600 15px system-ui,sans-serif;color:var(--mut)}
+code{font:.84em ui-monospace,"DejaVu Sans Mono",monospace;background:var(--card);padding:.08em .3em;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--card);padding:12px 14px;border-radius:6px;overflow:auto;font:13px/1.5 ui-monospace,monospace}
+blockquote{margin:18px 0;padding:4px 16px;background:var(--note);border-left:3px solid var(--noteb)}
+.tw{overflow-x:auto;margin:14px 0 22px}table{border-collapse:collapse;font:13.5px/1.45 system-ui,sans-serif;width:100%}th,td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--ac);white-space:nowrap}
+td{min-width:70px}figure{margin:26px 0;text-align:center}.flow{height:auto;background:#fff;border-radius:6px;padding:10px}figure img{max-width:100%;background:#fff;border-radius:6px}figcaption{font:13.5px system-ui,sans-serif;color:var(--mut);margin-top:8px}
+.eq{margin:16px 0;overflow-x:auto}.eq svg{max-width:none;display:block;margin:0 auto}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .eq svg{filter:invert(.9)}}:root[data-theme="dark"] .eq svg{filter:invert(.9)}
+.idx{columns:3 220px;font:13px system-ui,sans-serif}.idx p{margin:0 0 4px;break-inside:avoid}.idx a{color:var(--ac)}a{color:var(--ac)}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:900px){.wrap{display:block}nav{display:none;position:static;height:auto;border:0}nav.open{display:block}#menu{display:block}.top strong{display:none}main{padding:18px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}h1{font-size:28px}h2{font-size:23px}}
+
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{overflow-x:clip}
+.start button{min-height:44px;padding:8px 14px;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:var(--bg);font:15px system-ui,sans-serif}

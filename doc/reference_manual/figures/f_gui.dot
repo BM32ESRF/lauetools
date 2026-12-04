@@ -1,0 +1,27 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+p_main [label="mainGUI (lauetools)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_pk [label="PeakSearchGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_cal [label="DetectorCalibration" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_auto [label="AutoindexationGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_man [label="ManualIndexFrame" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_sim [label="LaueSimulatorGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_mat [label="MaterialsEditor" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_res [label="ResultsIndexationGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ref [label="PlotRefineGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_shape [label="SpotShapeRotationsGUI" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+s_dat [label=".dat / .cor / .psp" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+s_det [label=".det" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+s_fit [label=".fit / .irp" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+s_yaml [label="materials.yaml" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+p_main -> p_pk -> s_dat;
+p_main -> p_cal -> s_det;
+p_main -> p_auto -> p_res -> p_ref -> s_fit;
+p_main -> p_man -> p_res;
+p_main -> p_sim;
+p_main -> p_mat -> s_yaml;
+s_dat -> p_cal;
+s_dat -> p_auto;
+s_det -> p_auto;
+p_ref -> p_shape;
+}

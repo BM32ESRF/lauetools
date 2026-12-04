@@ -1,0 +1,27 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_fit [label=".fit files of the indexing (read only)" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+i_cor [label=".cor files of all the images" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_cl [label="clustering: threshold,\nmin_cluster_size scaled by step area" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_rep [label="mean orientation of each cluster\n+ local matrices" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_scr [label="screening: clusters x images\nang_tol, emax_screen (GPU if any)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_k [label="matches >= min_matches and\nrate >= min_rate?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+n_drop [label="pair not refined" shape=note fillcolor="#fffbe6" color="#999999"];
+p_ref [label="refine_grains(): local matrix first,\nelse mean orientation" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_rej [label="spot_rejection?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_rejs [label="outliers rejected, refit\n(spot rejection flowchart)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_val [label="valid: spots >= MIN_SPOTS,\npixdev <= MAX_PIXDEV" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_dup [label="duplicates: DUPLICATE_ANGLE" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_tab [label="grains_(material).csv, summary.json,\ntwo times, report" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+s_ref [label="fitfiles_(material)_refined\ng0 = dominant grain" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+i_fit -> p_cl -> p_rep -> p_scr;
+i_cor -> p_scr;
+p_scr -> d_k;
+d_k -> n_drop [label=" no "];
+d_k -> p_ref [label=" yes, or point of the cluster "];
+p_ref -> d_rej;
+d_rej -> p_rejs [label=" method "];
+d_rej -> p_val [label=" None "];
+p_rejs -> p_val -> p_dup -> o_tab;
+p_dup -> s_ref;
+}

@@ -1,0 +1,14 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_q [label="unit q vectors, sorted by intensity\none grain, good calibration" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_rank [label="ranking: zone lines + empty\n5 deg neighbourhood (network)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_choose [label="choose_spots: nb_top,\nmax_per_zone" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_quad [label="quadruplets A B C D\nA, B, C basis; D = (a b c), abs <= max_coef" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_super [label="sub and superlattices\nindex <= 4" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_score [label="Jaccard index over the\nenergy cutoff" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ref [label="refinement of the nb_refined best" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_scale [label="absolute scale: clear gaps\nof the zones = emax" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_sym [label="conventional cell (2-fold axes)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_cell [label="cell, UB, B0, system, score" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_q -> p_rank -> p_choose -> p_quad -> p_super -> p_score -> p_ref -> p_scale -> p_sym -> o_cell;
+}

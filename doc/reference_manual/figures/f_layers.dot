@@ -1,0 +1,21 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+p_nb [label="notebooks (papermill parameters cell)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_gui [label="GUI/ (wxPython) and FileSeries/" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_wf [label="workflow layer\nmap_workflow, daxm_workflow, reports,\nscripts/workflows, scripts/workflowlauncher" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ba [label="batch layer (YAML)\npeaksearch_batch, indexing_batch,\nindexing_sequence, indexing_neighbours,\nindexing_pairs_refine, cluster_strain_refinement" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_an [label="analysis layer\norientationclustering, ipfmap, grain_stacking,\ngrainimaging, spot_selection, unknowncell, Daxm/*" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ml [label="learning layer (optional torch)\nhklclassifier, lauenngpu,\nmatchingrate_gpu, lmeds_gpu" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_co [label="core\nlauecore, LaueGeometry, CrystalParameters,\nindexingAnglesLUT, indexingSpotsSet, matchingrate, FitOrient" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_io [label="input / output\nIOimagefile, readmccd, IOLaueTools, fitfilereader,\ndict_LaueTools + materials.yaml" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_nb -> p_wf;
+p_gui -> p_co;
+p_wf -> p_ba;
+p_nb -> p_ba;
+p_ba -> p_an;
+p_ba -> p_ml;
+p_ba -> p_co;
+p_an -> p_co;
+p_ml -> p_co;
+p_co -> p_io;
+}

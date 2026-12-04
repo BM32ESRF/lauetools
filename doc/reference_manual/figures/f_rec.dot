@@ -1,0 +1,24 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_r [label="quick DAXM results, images, .calib" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_box [label="boxes and pixels of the spots:\nboxsize, blob_*, box_min, box_max" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_mot [label="wire positions: wire_positions\nmotor or corrected, skip_images" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_col [label="pixels of the boxes in all images" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_bg [label="background linear along X in each row\nbackground, bg_columns, bg_rows, bg_search" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_T [label="transmission of all the wires\nybeam_range, ybeam_step, oversampling, energy" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_mod [label="modulation >= min_modulation?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_un [label="'unresolved' term" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_nn [label="non negative least squares\nper pixel" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_rec [label="rec.h5: intensity (pixel, depth)" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+p_cmp [label="compare_quickdaxm()" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_sl [label="write_depth_peaklists(): step,\nthickness, min_fraction, min_spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_ix [label=".cor per slice, indexing,\n3D grains" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_r -> p_box -> p_col -> p_bg -> p_T -> d_mod;
+i_r -> p_mot -> p_T;
+d_mod -> p_nn [label=" yes "];
+d_mod -> p_un [label=" no "];
+p_un -> p_nn;
+p_nn -> o_rec;
+o_rec -> p_cmp;
+o_rec -> p_sl -> o_ix;
+}

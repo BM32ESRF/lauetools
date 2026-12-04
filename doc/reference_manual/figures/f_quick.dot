@@ -1,0 +1,23 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_im [label="images of the wire scan" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+i_c [label=".calib and .det files" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_sp [label="spots in the max projection\nspots_threshold, spots_max_number,\nbackground_size, gap_margin" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_pr [label="profile of each spot: probe box - border\nboxsize, boxsize_probe (or rois)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_dip [label="dips: low_fraction, min_edge_fraction,\nmin_snr, min_signal, min_width,\nedge_window, skip_images" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_edge [label="entry and exit edges at half height\nonset_fraction" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_wire [label="wire tangent to the ray: ybeam\nof each edge and wire" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_w [label="ybeam in ybeam_range and\nentry-exit <= max_mismatch?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+n_no [label="dip without depth" shape=note fillcolor="#fffbe6" color="#999999"];
+o_y [label="ybeam, depth, extent per spot" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+p_sl [label="slices: slice_step, slice_thickness,\nslice_min_spots" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_cor [label=".cor per slice or per layer" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+p_ch [label="checks: wire_motion(), check_acquisition()" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+i_im -> p_sp -> p_pr -> p_dip -> p_edge -> p_wire;
+i_c -> p_wire;
+p_wire -> d_w;
+d_w -> n_no [label=" no "];
+d_w -> o_y [label=" yes "];
+o_y -> p_sl -> o_cor;
+p_pr -> p_ch;
+}

@@ -1,0 +1,19 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_g [label="wire scans of a grid" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_run [label="run_quickdaxm_grid()\nlocal or SLURM, scans_in_parallel" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ck [label="grid_checks()" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_lay [label="depth layers: LAYER_BANDWIDTH,\nLAYER_MIN_SPOTS, LAYER_PROMINENCE" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ix [label="indexation of the layers" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_obs [label="grid_observations(): own depths\nof each grain" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_cl [label="clean_observations(): min_spots,\nmax_pixdev, overlap" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_seg [label="segment_grains(): same material,\nthreshold, max_distance?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_gr [label="3D grain = connected group" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_vox [label="voxelize(): voxel, max_distance,\nalong_beam, smooth" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_h5 [label="grains3d.h5" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+o_v [label="browsers, statistics" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_g -> p_run -> p_ck;
+p_run -> p_lay -> p_ix -> p_obs -> p_cl -> d_seg;
+d_seg -> p_gr [label=" yes "];
+p_gr -> p_vox -> o_h5 -> o_v;
+}

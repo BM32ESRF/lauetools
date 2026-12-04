@@ -1,0 +1,362 @@
+[
+[
+"Peak search",
+"maximum kept as candidate",
+"IntensityThreshold, PixelNearRadius",
+"readmccd.py",
+"PeakSearch",
+"weak spots lost or thousands of false candidates"
+],
+[
+"Peak search",
+"image processed or given up",
+"NumberMaxofFits",
+"readmccd.py",
+"PeakSearch",
+"no peak at all in crowded images"
+],
+[
+"Peak search",
+"fitted peak kept",
+"FitPixelDev, PeakSizeRange",
+"readmccd.py",
+"PeakSearch",
+"streaks lost, hot pixels kept"
+],
+[
+"Peak search",
+"peak near a gap, in a box, in the blacklist",
+"npixels, exclusion_boxes, blacklist_file",
+"peaksearch_batch.py",
+"peaksearch_image",
+"false spots at the gaps, substrate spots kept"
+],
+[
+"Indexing",
+"image indexed",
+"MIN_NUMBERSPOTS_FOR_INDEXING, MAX_NUMBERSPOTS_FOR_INDEXING",
+"indexing_batch.py",
+"index_refine",
+"images silently left out"
+],
+[
+"Indexing",
+"previous results kept",
+"ignorefitfileresults, fit_acceptance",
+"indexing_batch.py",
+"index_refine",
+"old bad results kept, or good ones computed again"
+],
+[
+"Indexing",
+"known matrix tried",
+"MinimumMatchingRate, MATCHINGRATE_ANGLE_TOL",
+"indexingSpotsSet.py",
+"spotsset.IndexSpotsSet",
+"good matrices refused, or wrong ones refined"
+],
+[
+"Indexing",
+"central spots",
+"central spots indices, proposal nb spots",
+"indexingSpotsSet.py",
+"spotsset.IndexSpotsSet",
+"slow exploration, grains missed"
+],
+[
+"Indexing",
+"pairs tested",
+"MAXINDEXPROBED, spots set B",
+"indexingSpotsSet.py",
+"spots_sets",
+"partner of the grain never tested"
+],
+[
+"Indexing",
+"angle recognised",
+"AngleTolLUT",
+"indexingSpotsSet.py",
+"spotsset.IndexSpotsSet",
+"no candidate (too small), explosion of candidates (too large)"
+],
+[
+"Indexing",
+"candidate kept",
+"MinimumNumberMatches, stop_Nb_Matches",
+"indexingSpotsSet.py",
+"spotsset.FindOrientMatrices",
+"chance orientations, or exploration stopped on a mediocre one"
+],
+[
+"Indexing",
+"step of refinement passed",
+"MatchingRate_List, refinement_steps",
+"indexingSpotsSet.py",
+"spotsset.IndexSpotsSet",
+"grains dropped, or wrong ones kept"
+],
+[
+"Indexing",
+"solution verified",
+"solution_criteria, solution_max_pixdev, solution_reject",
+"indexing_batch.py",
+"index_refine",
+"false grains in the map"
+],
+[
+"Classifier",
+"low-index spot proposed",
+"min_score, max_index_sum",
+"hklclassifier/infer.py",
+"HKLClassifier.best_spots",
+"empty set A, or wrong indices"
+],
+[
+"Classifier",
+"grain accepted",
+"min_matched, min_matching_rate, min_significance",
+"hklclassifier/infer.py",
+"HKLClassifier.index_pattern",
+"chance matches on dense patterns"
+],
+[
+"Pairs",
+"pair accepted",
+"min_score, pair_tol, min_matches",
+"indexing_benchmark.py",
+"pair_candidates",
+"grains missed, or time lost on false pairs"
+],
+[
+"Sequence",
+"grain accepted and limits",
+"accept",
+"indexing_sequence.py",
+"_rejection",
+"grains of the wrong material"
+],
+[
+"Sequence",
+"limits of the numbers of grains",
+"max_grains, min_gain_indexed_spots",
+"indexing_sequence.py",
+"run_sequence",
+"too few, or spurious, grains"
+],
+[
+"Neighbours",
+"raw candidate, refined candidate",
+"check_angle_tol, check_min_matching_rate",
+"indexing_neighbours.py",
+"check_params",
+"wrong orientation propagated, or everything from scratch"
+],
+[
+"Unknown cell",
+"spots of the quadruplets",
+"nb_top, spots",
+"unknowncell.py",
+"index_unknown",
+"no commensurate quadruplet"
+],
+[
+"Post-processing",
+"map point shown",
+"MinimumNbIndexedSpots, LargestMeanPixelResidue",
+"indexing_batch.py",
+"quality_masks",
+"biased statistics"
+],
+[
+"Segmentation",
+"two points in the same grain",
+"threshold, symmetry",
+"orientationclustering.py",
+"cluster_matrices_with_connectivity",
+"grains merged or broken"
+],
+[
+"Segmentation",
+"cluster kept",
+"min_cluster_size",
+"orientationclustering.py",
+"create_cluster_result",
+"small grains lost"
+],
+[
+"Stage 2",
+"pair (grain, image) refined",
+"min_matches, min_rate, ang_tol",
+"cluster_strain_refinement.py",
+"refine_clusters_map",
+"very long runs, or grains incomplete"
+],
+[
+"Stage 2",
+"duplicate grain",
+"max_angle",
+"cluster_strain_refinement.py",
+"flag_duplicates",
+"same crystal counted twice"
+],
+[
+"Stage 2",
+"spot rejected",
+"k, max_removed, min_threshold_px",
+"spot_selection.py",
+"lmeds_rejection",
+"biased strain, or too few spots"
+],
+[
+"Screening of spots",
+"spot flagged",
+"min_resid, max_offset, min_snr, min_isolation",
+"spot_screening.py",
+"spot_flags",
+"overlapped spots in the strain"
+],
+[
+"Grain imaging",
+"constant spot",
+"constant_occupancy, min_coherence",
+"grainimaging.py",
+"spot_classes",
+"substrate spots in the grains"
+],
+[
+"Completion",
+"matrix accepted at an image",
+"min_nb_indexed, max_pixdev, max_misorientation, duplicate_angle",
+"grain_stacking.py",
+"load_map_grains",
+"footprints too large or with holes"
+],
+[
+"Stacking",
+"depth against footprints",
+"lam_depth, n_sweeps",
+"grain_stacking.py",
+"fit_stacking",
+"depth order not determined"
+],
+[
+"Wires",
+"dips of the shallowest sources",
+"outliers, min_dips",
+"Daxm/quickdaxm.py",
+"wires_from_envelope",
+"all depths shifted"
+],
+[
+"Quick DAXM",
+"spot analysed",
+"threshold, max_number, gap_margin",
+"Daxm/quickdaxm.py",
+"find_spots",
+"weak spots without depth"
+],
+[
+"Quick DAXM",
+"dip found",
+"low_fraction, min_edge_fraction, min_snr, min_signal",
+"Daxm/quickdaxm.py",
+"find_dips",
+"fluctuations taken as dips"
+],
+[
+"Quick DAXM",
+"wire of a dip",
+"max_mismatch",
+"Daxm/quickdaxm.py",
+"_assign_wire",
+"wrong wire: depth off by the spacing of the wires"
+],
+[
+"Grid",
+"depth layer",
+"bandwidth, min_spots, prominence",
+"Daxm/quickdaxm.py",
+"depth_layers",
+"grains mixed or split"
+],
+[
+"Grid",
+"observation kept",
+"min_spots, max_pixdev, overlap",
+"Daxm/grains3d.py",
+"clean_observations",
+"false grains of another material"
+],
+[
+"Grid",
+"same 3D grain",
+"threshold, max_distance",
+"Daxm/grains3d.py",
+"segment_grains",
+"grains merged or fragmented"
+],
+[
+"Grid",
+"voxel assigned",
+"max_distance, along_beam, smooth",
+"Daxm/grains3d.py",
+"voxelize",
+"interpolation beyond the data"
+],
+[
+"Spot clusters",
+"reflections of one crystal",
+"kind, threshold, min_reflections",
+"Daxm/spotclusters.py",
+"cluster_reflections",
+"crystals merged, or none found"
+],
+[
+"Reconstruction",
+"pixels of a spot",
+"blob_fraction, blob_min_signal",
+"Daxm/daxmrec.py",
+"spot_boxes",
+"spots truncated, or archipelagos merged"
+],
+[
+"Reconstruction",
+"depth not seen by the wires",
+"min_modulation",
+"Daxm/daxmrec.py",
+"_reconstruct_spot",
+"intensity piled up in the first bins"
+],
+[
+"Intensity depth",
+"pattern inferred, robustness",
+"min_spots, delta",
+"Daxm/intensity_depth.py",
+"infer",
+"depth dominated by a few spots"
+],
+[
+"Intensity depth",
+"spot counted as missing",
+"tolerance, gap_margin, border",
+"Daxm/intensity_depth.py",
+"missing_spots",
+"detection limit biased"
+],
+[
+"Intensity depth",
+"calibration",
+"f_scale, smooth, max_coating, fit_mu_scale",
+"Daxm/intensity_depth.py",
+"calibrate",
+"depth scale wrong"
+],
+[
+"Core sampling",
+"material searched at a depth",
+"depth_ranges",
+"Daxm/coresampling.py",
+"in_depth_range",
+"coating grains found in the bulk"
+]
+]

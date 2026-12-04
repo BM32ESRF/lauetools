@@ -1,0 +1,27 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_set [label="parameters cell\nCONFIG, BROWSE_CONFIGS, EXP_ID, SCAN_FILTER, SCAN_INDEX" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+d_c [label="CONFIG\ngiven?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_b [label="BROWSE_CONFIGS?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_menu [label="YamlBrowser\nmenu of the YAML files" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_tab [label="list_maps() / list_scans()\ntable of the BLISS scans" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_i [label="SCAN_INDEX\ngiven?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_pick [label="menu of the table" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_y [label="configs/*.yaml\nexist?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_make [label="make_configs()\nDETFILE 'auto' = last .det before the map" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_load [label="load_config() + check_config()\nunknown keys are errors" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_cfg [label="cfg of the map" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_set -> d_c;
+d_c -> p_load [label=" yes "];
+d_c -> d_b [label=" no "];
+d_b -> p_menu [label=" True "];
+p_menu -> p_load;
+d_b -> p_tab [label=" False "];
+p_tab -> d_i;
+d_i -> p_pick [label=" None "];
+d_i -> d_y [label=" given "];
+p_pick -> d_y;
+d_y -> p_load [label=" yes "];
+d_y -> p_make [label=" no "];
+p_make -> p_load -> o_cfg;
+}

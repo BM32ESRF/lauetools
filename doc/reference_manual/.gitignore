@@ -1,0 +1,6 @@
+/output/manual.fodt
+/output/page.html
+__pycache__/
+*.local.txt
+/output/deposit_*/
+*.local.json

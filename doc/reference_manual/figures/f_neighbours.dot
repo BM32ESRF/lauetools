@@ -1,0 +1,27 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_map [label="map points" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_seed [label="seeds: seed_grid, seed_step or\nseed_spacing, seed_images" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_scr [label="seeds indexed from scratch" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+s_ub [label="ub_store: UB per image\nand library" shape=cylinder fillcolor="#e9e3f5" color="#6b46c1"];
+p_next [label="next point, dispatch front or tiles" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_cand [label="candidates: points within radius,\nlibrary (library_size), reference_UBs\nat most max_candidates" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_raw [label="raw check: check_angle_tol,\ncheck_min_matching_rate" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_ref [label="refinement, same steps\nas from scratch" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_acc [label=">= min_nb_matches and\n>= min_matching_rate?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+d_def [label="attempts <\nfront_attempts?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_defer [label="deferred" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_fs [label="indexed from scratch\n(new orientation in library)" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_fit [label=".fit files" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_map -> p_seed -> p_scr -> s_ub -> p_next -> p_cand -> d_raw;
+d_raw -> p_ref [label=" pass "];
+d_raw -> p_cand [label=" fail, next candidate "];
+p_ref -> d_acc;
+d_acc -> o_fit [label=" yes "];
+o_fit -> s_ub;
+d_acc -> d_def [label=" no "];
+d_def -> p_defer [label=" yes "];
+p_defer -> p_next;
+d_def -> p_fs [label=" no "];
+p_fs -> o_fit;
+}
