@@ -113,3 +113,17 @@ $$L = \mathrm{mean} ( 1 - IoU_g ) + \lambda \; D( z_g , z_g^{spectral} )$$
 | `depth_max` | geometry | deeper grains are not seen |
 
 Results: `depth_slice()`, `stack_at()` (grains crossed by the beam entering at a point, with depth intervals), `top_grain_map()`, `stacking_table()`. `synthetic_stacking()` makes a known microstructure to test the whole chain on the geometry of the data: run it before trusting a result. Depths are approximate: kinematic intensities, attenuation tables, convex grains.
+
+# Intensities of compounds and depth of a twin boundary
+
+## Crystals with several elements
+
+`compound_intensity.py` extends the intensity model to cells with several elements, with the same terms as above: harmonics, spectrum S(E) of BM32 (detector, air), |F|² λ⁴ / sin²θ, polarisation and absorption along the inclined beam over the depths [z1, z2]. The structure factor is computed from the atoms of the cell (Cromer-Mann form factors, isotropic Debye-Waller); anomalous scattering and extinction are neglected. Attenuation tables come from `Daxm/material/data`; an element without a table takes that of its neighbour in the periodic table, scaled, with its own K edge (about 10 % error, edge energies exact). `ni2mnga_5m_atoms()` builds the 40 atoms of the 5M cell of the NiMnGa martensite from the austenite with a sinusoidal shuffle; the main reflections do not depend on the modulation, the satellites do. `calibrate_spectrum()` fits the spectrum on measured patterns.
+
+## Depth of the boundary between two variants (prototype)
+
+`twin_depth.py` estimates the depth of the interface between two variants seen in one pattern, from the intensities of their own spots. It is a differential method: far from the boundary, each variant fills the whole probed depth, and its patterns there give a *measured* reference intensity of each of its spots. At a point of the boundary the beam crosses the top variant down to the depth z of the interface, then the bottom one. For spot k with harmonics h,
+
+$$\ln I_k^{top} - \ln I_k^{ref} = s + \ln \sum_h w_{kh} \left(1 - e^{-a_{kh} z}\right), \qquad \ln I_k^{bottom} - \ln I_k^{ref} = s + \ln \sum_h w_{kh} \, e^{-a_{kh} z}$$
+
+with $a_{kh} = \mu(E_{kh}) (1/\sin(tilt) + 1/\cos(exit_k))$, w the fraction of each harmonic in the reference, and s a free scale. Structure factors, spectrum, polarisation and detector efficiency cancel: only the attenuation of the crystal and the exit geometry are needed. Spots not detected count through their detection probability. `fit_plane()` gives the 3D plane of a planar boundary from the depths along its trace on a map. Tested on simulated maps only.

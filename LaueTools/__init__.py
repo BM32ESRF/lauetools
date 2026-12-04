@@ -51,18 +51,26 @@ def _dbus_responsive_cached() -> bool:
     folder = env_dir = _os.environ.get('LAUETOOLS_USER_DIR', _os.path.join(_os.path.expanduser('~'), '.lauetools'))
     cache = _os.path.join(folder, 'dbus_check.json')
     key = '%s|%s' % (socket.gethostname(), _os.environ.get('DBUS_SESSION_BUS_ADDRESS', ''))
+    now = time.time()
+
+    def fresh(entry) -> bool:   # a damaged cache file must never stop the import of LaueTools
+        try:
+            return isinstance(entry, dict) and 0 <= now - float(entry.get('time', 0)) < 3600 * _DBUS_CACHE_HOURS
+        except (TypeError, ValueError):
+            return False
+
     try:
         with open(cache) as f:
             entries = json.load(f)
     except (OSError, ValueError):
         entries = {}
-    now = time.time()
+    if not isinstance(entries, dict):
+        entries = {}
     entry = entries.get(key)
-    if isinstance(entry, dict) and now - float(entry.get('time', 0)) < 3600 * _DBUS_CACHE_HOURS:
+    if fresh(entry):
         return bool(entry.get('responsive'))
     responsive = _dbus_session_responsive()
-    entries = {k: v for k, v in entries.items()
-               if isinstance(v, dict) and now - float(v.get('time', 0)) < 3600 * _DBUS_CACHE_HOURS}
+    entries = {k: v for k, v in entries.items() if fresh(v)}
     entries[key] = {'responsive': responsive, 'time': now}
     try:
         _os.makedirs(env_dir, exist_ok=True)

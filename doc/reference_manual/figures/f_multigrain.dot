@@ -1,0 +1,23 @@
+digraph G { rankdir=TB; nodesep=0.28; ranksep=0.32; 
+node [fontname="DejaVu Sans" fontsize=10 style=filled penwidth=1.1]; edge [fontname="DejaVu Sans" fontsize=9 color="#444444" arrowsize=0.7];
+i_cor [label=".cor file of the image\n(all the spots)" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+i_ref [label="candidates: screened grain-clusters,\nneighbours' matrices, laws" shape=parallelogram fillcolor="#dbe9f6" color="#2b6cb0"];
+p_cand [label="candidates closer than\nsame_candidate tested once" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_chance [label="chance level: random orientations\nnb_chance, nsigma" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_new [label="best candidate explains enough\nnew spots? min_new, tol_match" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_keep [label="keep the grain; spots within\ntol_exclusive are no longer new" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+d_max [label="max_grains reached?" shape=diamond fillcolor="#fdeecb" color="#b7791f" margin="0.02,0.02"];
+p_set [label="best_setting: pseudo-symmetric\nsettings, pseudo_tol" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_ex [label="exclusive refinement: blacklist of spots\nwithin tol_exclusive of another grain" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+p_lab [label="labels: label_angle, label_merge" shape=box style="filled,rounded" fillcolor="#f7f7f7" color="#555555"];
+o_fit [label="one .fit per grain (grain_###),\ngrains table, multigrain_refinement.json" shape=parallelogram fillcolor="#dff2e1" color="#2f855a"];
+i_cor -> p_chance;
+i_ref -> p_cand -> d_new;
+p_chance -> d_new;
+d_new -> p_keep [label=" yes "];
+p_keep -> d_max;
+d_max -> d_new [label=" no "];
+d_max -> p_set [label=" yes "];
+d_new -> p_set [label=" no "];
+p_set -> p_ex -> p_lab -> o_fit;
+}

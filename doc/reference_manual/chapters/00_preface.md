@@ -2,14 +2,15 @@
 
 ## Purpose and scope
 
-This manual describes LaueTools 3.3: the concepts, the conventions, the modules, the notebooks, the graphical interfaces, the workflows and the parameters that take decisions in them. It covers with most detail what is new in 2026:
+This manual describes LaueTools 3.3.0 (December 2026), distributed under the CeCILL-B licence: the concepts, the conventions, the modules, the notebooks, the graphical interfaces, the workflows and the parameters that take decisions in them. It covers with most detail what is new in 2026:
 
 - indexing: choice of the spots from which the orientation is searched, recognition of the Miller indices by a neural network, indexing from pairs of predicted indices, sequences of materials, indexing guided by the neighbouring map points, single pattern of an unknown cell;
 - post-processing of maps and segmentation into grains, with the exact rotations of every crystal system;
 - refinement of every grain-cluster on all the images of a map, with robust rejection of suspicious spots;
+- several grains of a known material in one pattern (twins, variants, grains sharing spots), found without removing spots and refined on their own spots;
 - quick DAXM: depth of the Laue spots without reconstruction of the images, grids of wire scans, 3D grains, and a 3D microstructure without indexing;
 - reconstruction of the scattered intensity as a function of depth around each spot;
-- inference of the depth of a grain from the intensities of its spots in one pattern, and 3D microstructures built with it.
+- inference of the depth of a grain from the intensities of its spots in one pattern, and 3D microstructures built with it; intensities of compounds and depth of a twin boundary.
 
 ## How to read it
 
@@ -21,7 +22,7 @@ Names in `this font` are written exactly as in the code, in the YAML files and i
 
 The chapters were written from the source code of the working tree with the assistance of an AI system (Claude, Anthropic), under the responsibility of the LaueTools maintainer. The module map, the parameter tables with the place where each parameter is used, the default values, the notebook settings, the function catalogue and the provenance table are extracted from the source by `doc/reference_manual/build_manual.py`, so they can be regenerated after any change of the code. The chapters on the graphical interfaces, the practical guide, the reliability and the uncertainties are those of the LaueTools user guide (written for version 3.2.22).
 
-> **Status of this version.** Draft for review by the authors. Performance figures are those recorded in the docstrings and release notes by the developers at the date given there; they were not measured again for this manual. They come from real experiments, whose names were removed. The program was not run to produce this manual.
+> **Status of this version.** Manual of release 3.3.0, to be reviewed by the authors. Performance figures are those recorded in the docstrings and release notes by the developers at the date given there; they were not measured again for this manual. They come from real experiments, whose names were removed. The program was not run to produce this manual. Changes of behaviour in 3.3.0: CeCILL-B licence; faster strain refinement by default (`LAUETOOLS_FAST_STRAIN_FIT=0` restores the former fit); `.fit` files of previous analyses protected; `elasticity.py` removed; no trained model of the hkl classifier is shipped (train one for your material and detector).
 
 # Introduction
 
@@ -49,12 +50,13 @@ At BM32 the beam contains photons from about 5 to 27 keV, the sample surface is 
 | Indexing | hkl of spots recognised from their gnomonic neighbourhood by a rotation-equivariant network; spots set A from it | `hklclassifier` | The hkl classifier |
 | Indexing | orientations from pairs of predicted hkl, refined, completed by a set A step; whole maps on GPU nodes | `indexing_pairs_refine` | Pairs, then refine |
 | Indexing | spots set A from zone lines and empty neighbourhood, no lattice parameter | `spotsproposal`, `unknowncell` | Choosing the central spots |
-| Indexing | unknown cell from one pattern (four spots) | `unknowncell` | Unknown cell |
+| Indexing | unknown cell from one pattern (four spots), intensity-aware score, measured `.cor` files | `unknowncell`, `unknowncell_score`, `unknowncell_cor` | Unknown cell |
 | Indexing | sequences of materials with limits per material | `indexing_sequence` | Sequences |
 | Indexing | matching rates of many matrices at once on the GPU, vectorised candidate matrices | `matchingrate_gpu`, `indexingAnglesLUT` | Matching rate |
 | Refinement | residues (dx, dy) with smooth Jacobian | `FitOrient` | Strain refinement |
 | Segmentation | exact rotations of any lattice | `orientationclustering` | Segmentation |
 | Segmentation | each grain-cluster refined on all the images | `cluster_strain_refinement` | Grain-cluster refinement |
+| Segmentation | several grains per pattern without spot removal, pseudo-symmetric settings, exclusive refinement; simulated test | `multigrain`, `multigrain_sim` | Several grains of a known material in one pattern |
 | Strain | spot choice, analytic four-spot strain, least median of squares with reclassification | `spot_selection`, `lmeds_gpu` | Spot selection |
 | Depth | quick DAXM checks and grids | `Daxm/quickdaxm`, `daxm_workflow` | Quick DAXM |
 | Depth | 3D grains, voxels, browsers | `Daxm/grains3d` | Grids and 3D grains |
@@ -62,6 +64,7 @@ At BM32 the beam contains photons from about 5 to 27 keV, the sample surface is 
 | Depth | reconstruction around the spots | `Daxm/daxmrec` | Depth reconstruction |
 | Depth | depth of a grain from its spot intensities, calibrated or self-calibrated | `Daxm/intensity_depth` | Depth from intensities |
 | Depth | completed grains, spectral and survival depths, convex 3D stacking | `grain_stacking` | Completing and stacking |
+| Depth | intensities of compounds; depth of a twin boundary (prototype) | `compound_intensity`, `twin_depth` | Intensities of compounds |
 | Depth | core samplings compared with maps | `Daxm/coresampling` | Core sampling |
 | Shapes | lattice rotations and slip systems from spot shapes | `spotshape_rotations` | Spot shapes |
 | Workflow | start from the table of scans, settings checks, reports | `map_workflow`, `reports` | Configuration; Running |

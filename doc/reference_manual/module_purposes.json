@@ -13,7 +13,7 @@
 "indexingImageMatching.py": "Indexing by image matching (Hough transform of gnomonic images, legacy)",
 "CrystalParameters.py": "Unit cell, B0, strain, stress, frames", "FitOrient.py": "Least squares refinement of the calibration, orientation and strain",
 "IOLaueTools.py": "Reading and writing of .dat, .cor, .fit, .det and other text files", "imageprocessing.py": "Image filters, background, local maxima, convolution",
-"fitfilereader.py": "Reading of series of .fit files (parsed_fitfileseries): arrays of maps", "elasticity.py": "Elastic constants, stress from strain",
+"fitfilereader.py": "Reading of series of .fit files (parsed_fitfileseries): arrays of maps",
 "FileSeries/Peak_Search.py": "Batch peak search GUI (legacy)", "FileSeries/Index_Refine.py": "Batch indexing GUI (legacy)", "FileSeries/multigrainFS.py": "Summary files and maps of indexed series (legacy)",
 "FileSeries/Build_Summary.py": "Summary of .fit files (legacy GUI)", "FileSeries/Plot_Maps2.py": "Maps from summary files (legacy GUI)",
 "Daxm/classes/wire.py": "Wire geometry: CircularWire, masking and transmission (L. Renversade)", "daxmgui.py": "Entry point of the legacy DAXM GUI"}

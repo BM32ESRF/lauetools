@@ -665,6 +665,29 @@ p_nn > o_rec
 o_rec > p_cmp
 o_rec > p_sl > o_ix
 ''')
+F('f_multigrain', 'Several grains per pattern without spot removal, refined on their own spots (multigrain)', '''
+i_cor: .cor file of the image|(all the spots)
+i_ref: candidates: screened grain-clusters,|neighbours' matrices, laws
+p_cand: candidates closer than|same_candidate tested once
+p_chance: chance level: random orientations|nb_chance, nsigma
+d_new: best candidate explains enough|new spots? min_new, tol_match
+p_keep: keep the grain; spots within|tol_exclusive are no longer new
+d_max: max_grains reached?
+p_set: best_setting: pseudo-symmetric|settings, pseudo_tol
+p_ex: exclusive refinement: blacklist of spots|within tol_exclusive of another grain
+p_lab: labels: label_angle, label_merge
+o_fit: one .fit per grain (grain_###),|grains table, multigrain_refinement.json
+''', '''
+i_cor > p_chance
+i_ref > p_cand > d_new
+p_chance > d_new
+d_new > p_keep / yes
+p_keep > d_max
+d_max > d_new / no
+d_max > p_set / yes
+d_new > p_set / no
+p_set > p_ex > p_lab > o_fit
+''')
 F('f_imaging', 'Grain imaging without indexing (grainimaging)', '''
 i_m: images of a map
 p_roi: ROIs: picked, most intense peaks, grid

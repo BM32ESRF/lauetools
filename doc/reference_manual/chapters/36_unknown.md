@@ -18,6 +18,12 @@ $$J = \frac{N_{matched}}{N_{predicted} + N_{observed} - N_{matched}}$$
 
 Nodes are chosen by energy, not by a list of indices, so that cells with very different edges (indices up to 60) are found.
 
+**Intensity-aware score** (`scoring='intensity'`, `unknowncell_score.IntensityScore`). A predicted node that is not seen costs little if it is expected to be weak, and a lot if it is expected to be strong. The structure is unknown, so the expected intensity of a node (spectrum and detector of BM32, λ⁴/sin²θ, polarisation, absorption, atomic factor, harmonics summed: `spotintensity`) is multiplied by a structure factor of unknown value with an exponential distribution (Wilson statistics). The probability of seeing the node is
+
+$$p = \epsilon \, \exp ( - t / I_0 )$$
+
+with t the detection threshold and ε the fraction of spots lost for other reasons. The score is the log-likelihood ratio of the observed directions (lattice plus uniform background against background only), maximised over the energy scale and the threshold. A supercell adds nodes as strong as the others and not seen, so it is penalised. Only the presence of the observed spots is used, not their intensities.
+
 ## Absolute scale
 
 In a zone, the spots of the first layer beside the zone line are separated from it by a clear gap, whose width gives the largest energy of the pattern:
@@ -37,8 +43,13 @@ with P the direct period along the zone axis and w the width of the gap. Setting
 | `nb_refined` | 600 | lattices refined |
 | `spots` | null | four spots chosen by the user |
 | `ranker` | `random cells` | network that ranks the spots, or `materials` |
+| `scoring` | `jaccard` | score of the lattices, or `intensity` |
 | `tol` of `conventional_cell` | 0.3° | two-fold axes (direct and reciprocal directions parallel) |
+
+## Measured patterns
+
+`unknowncell_cor.py` (notebook `indexation/13_unknown_cell_cor`) applies the same indexer to a measured `.cor` file. It uses the positions and intensities of the file and its detector geometry, or another calibrated geometry (top reflection). `index_cor()` can search several grains: each one among the spots not explained by the previous ones (`nb_grains`, `min_spots`). `spot_table()` lists the indexed spots, `materials_like()` the materials of LaueTools with the same lattice, and `stability()` how many runs on random subsets of the spots give the same lattice. A calibration error lowers the apparent symmetry.
 
 ## Limits
 
-One grain per pattern, an accurate calibration, spots sorted by decreasing intensity, top reflection. Validated on simulated patterns, and on measured images of one copper map (the lattice of the existing `.fit` files found for 99 of 100 images, 8 to 127 spots). It has not been validated on an independent unknown material. Notebook `12_unknown_cell_four_spots` is an interactive test.
+One grain per pattern, an accurate calibration, spots sorted by decreasing intensity, top reflection. Validated on simulated patterns, and on measured images of one copper map (the lattice of the existing `.fit` files found for 99 of 100 images, 8 to 127 spots). It has not been validated on an independent unknown material. Notebook `12_unknown_cell_four_spots` is an interactive test on simulated patterns, and notebook `13_unknown_cell_cor` the indexer on measured ones.

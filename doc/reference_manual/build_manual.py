@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 FIG = HERE / 'figures'
 OUT = HERE / 'output'
 OUT.mkdir(exist_ok=True); (FIG / 'eq').mkdir(exist_ok=True)
-TITLE = 'LaueTools 3.3 — Reference Manual'
+TITLE = 'LaueTools 3.3.0 — Reference Manual'
 SUB = 'Indexing, grain segmentation, strain refinement and depth-resolved analysis of Laue microdiffraction data: concepts, modules, notebooks, workflows and decision parameters'
 PROBLEMS = []
 KEYROWS = set()
@@ -54,7 +54,8 @@ def layer_of(rel):
     if rel in b:
         return 'Batch and workflow layer'
     a = {'orientationclustering.py', 'ipfmap.py', 'grain_stacking.py', 'grainimaging.py', 'spot_selection.py', 'spot_screening.py', 'unknowncell.py', 'unknowncell_gui.py',
-         'spotintensity.py', 'spotshape_rotations.py', 'spotsproposal.py', 'fitfilereader.py', 'elasticity.py', 'LaueDataResultsPlots.py', 'unitcellview.py', 'graingraph.py'}
+         'spotintensity.py', 'spotshape_rotations.py', 'spotsproposal.py', 'fitfilereader.py', 'unknowncell_cor.py', 'unknowncell_score.py',
+         'multigrain.py', 'multigrain_sim.py', 'multigrain_gui.py', 'compound_intensity.py', 'twin_depth.py', 'LaueDataResultsPlots.py', 'unitcellview.py', 'graingraph.py'}
     if rel in a:
         return 'Analysis layer'
     c = {'lauecore.py', 'LaueGeometry.py', 'CrystalParameters.py', 'indexingAnglesLUT.py', 'indexingSpotsSet.py', 'matchingrate.py', 'FitOrient.py', 'findorient.py',
@@ -280,11 +281,11 @@ def gen_api():
 
 PROV = [('Batch indexing', ['indexing_batch.py', 'indexing_sequence.py', 'indexing_neighbours.py', 'map_workflow.py']), ('Set A providers', ['spotsproposal.py']),
         ('hkl classifier, LaueNN-GPU', ['hklclassifier/model.py', 'hklclassifier/neighbourhood.py', 'hklclassifier/simulation.py', 'hklclassifier/infer.py', 'lauenngpu/models.py']),
-        ('Pairs, then refine', ['indexing_pairs_refine.py', 'indexing_benchmark.py']), ('GPU', ['matchingrate_gpu.py', 'lmeds_gpu.py']), ('Unknown cell', ['unknowncell.py', 'unknowncell_gui.py', 'spotintensity.py']),
-        ('Segmentation', ['orientationclustering.py']), ('Grain-cluster refinement', ['cluster_strain_refinement.py']), ('Spot selection', ['spot_selection.py', 'spot_screening.py']),
+        ('Pairs, then refine', ['indexing_pairs_refine.py', 'indexing_benchmark.py']), ('GPU', ['matchingrate_gpu.py', 'lmeds_gpu.py']), ('Unknown cell', ['unknowncell.py', 'unknowncell_gui.py', 'unknowncell_cor.py', 'unknowncell_score.py', 'spotintensity.py']),
+        ('Segmentation', ['orientationclustering.py']), ('Grain-cluster refinement', ['cluster_strain_refinement.py']), ('Several grains per pattern', ['multigrain.py', 'multigrain_sim.py', 'multigrain_gui.py']), ('Spot selection', ['spot_selection.py', 'spot_screening.py']),
         ('Grain completion and stacking', ['grain_stacking.py']), ('Grain imaging', ['grainimaging.py']), ('Spot shapes', ['spotshape_rotations.py']),
         ('Quick DAXM', ['Daxm/quickdaxm.py', 'daxm_workflow.py']), ('3D grains', ['Daxm/grains3d.py']), ('Spot clusters', ['Daxm/spotclusters.py']), ('Depth reconstruction', ['Daxm/daxmrec.py']),
-        ('Depth from intensities', ['Daxm/intensity_depth.py']), ('Core sampling, pillars', ['Daxm/coresampling.py', 'Daxm/pillarbrowsers.py']), ('Reports', ['reports.py'])]
+        ('Depth from intensities', ['Daxm/intensity_depth.py', 'compound_intensity.py', 'twin_depth.py']), ('Core sampling, pillars', ['Daxm/coresampling.py', 'Daxm/pillarbrowsers.py']), ('Reports', ['reports.py'])]
 
 
 def gen_prov():
@@ -347,7 +348,7 @@ def assemble():
     parts = [('Part I — Foundations', [chapter('00_preface'), chapter('10_concepts'), chapter('11_conventions')]),
              ('Part II — Architecture: maps of modules and notebooks', [chapter('20_architecture'), gen_modules(), gen_notebooks()]),
              ('Part III — Peak search, indexing and refinement', [chapter(n) for n in ('30_peaksearch', '31_indexing', '32_setA', '33_hklclassifier', '34_pairs', '35_sequence_neighbours', '36_unknown', '37_matching_refinement')]),
-             ('Part IV — Post-processing, segmentation, grains', [chapter('40_post'), chapter('41_imaging_shape')]),
+             ('Part IV — Post-processing, segmentation, grains', [chapter('40_post'), chapter('42_multigrain'), chapter('41_imaging_shape')]),
              ('Part V — Depth', [chapter('50_daxm'), chapter('51_intensity')]),
              ('Part VI — Practice', [chapter('60_running'), g['gui'], g['handling'], g['reliab'], g['uncert'], g['faq']]),
              ('Part VII — Parameters', [dec, gen_params(), gen_funcparams(), gen_notebook_settings()]),
@@ -588,9 +589,9 @@ def make_html(book, hits):
     return f'''<title>LaueTools Reference Manual</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>{css}</style>
-<header class="top"><button id="menu" type="button" aria-label="Contents" aria-expanded="false">Contents</button><strong>LaueTools 3.3 reference manual</strong><input id="q" type="search" placeholder="Find a section or a parameter" aria-label="Find"></header>
+<header class="top"><button id="menu" type="button" aria-label="Contents" aria-expanded="false">Contents</button><strong>LaueTools 3.3.0 reference manual</strong><input id="q" type="search" placeholder="Find a section or a parameter" aria-label="Find"></header>
 <div class="wrap"><nav id="toc" aria-label="Contents"><ol>{toc}</ol><div id="res" hidden></div></nav>
-<main><p class="kicker">Draft for review, {time.strftime("%d %B %Y")}</p><h1>{ESC(TITLE)}</h1><p class="sub">{ESC(SUB)}</p><p class="start">Start with {start}. <button id="pdf" type="button" hidden>Save the PDF</button> <span id="pdfmsg" role="status"></span></p>{body}</main></div>
+<main><p class="kicker">Release 3.3.0, {time.strftime("%d %B %Y")}</p><h1>{ESC(TITLE)}</h1><p class="sub">{ESC(SUB)}</p><p class="start">Start with {start}. <button id="pdf" type="button" hidden>Save the PDF</button> <span id="pdfmsg" role="status"></span></p>{body}</main></div>
 <script>{js}</script>'''
 
 

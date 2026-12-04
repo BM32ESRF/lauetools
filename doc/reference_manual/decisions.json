@@ -358,5 +358,37 @@
 "Daxm/coresampling.py",
 "in_depth_range",
 "coating grains found in the bulk"
+],
+[
+"Several grains per pattern",
+"candidate kept as a grain",
+"min_new, nsigma, tol_match",
+"multigrain.py",
+"detect_grains",
+"false grains on pseudo-equivalent orientations, or minor variants missed"
+],
+[
+"Several grains per pattern",
+"spot used in the refinement of a grain",
+"tol_exclusive",
+"multigrain.py",
+"refine_exclusive",
+"shared spots bias both strains, or too few spots left"
+],
+[
+"Several grains per pattern",
+"setting of a pseudo-symmetric grain",
+"check_settings, pseudo_tol",
+"multigrain.py",
+"references_from_clusters",
+"false strain of about 1e-2 instead of the right variant"
+],
+[
+"Unknown cell",
+"lattice preferred",
+"scoring",
+"unknowncell.py",
+"index_unknown",
+"supercells or cells with few predicted spots preferred"
 ]
 ]
