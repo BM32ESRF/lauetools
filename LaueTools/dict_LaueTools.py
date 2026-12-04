@@ -533,7 +533,7 @@ elif not(USE_MATERIALS_LIBRARY):
         "Al2O3_colombo": ['Al2O3_colombo', [4.788, 4.788, 13.032, 90, 90, 120], 'Al2O3'],
         "Al": ["Al", [4.05, 4.05, 4.05, 90, 90, 90], "fcc"],
         "Al2Cu": ["Al2Cu", [6.063, 6.063, 4.872, 90, 90, 90], "no"],
-        "Al3Ni": ["Al3Ni", [6.615, 7.3911, 4.8116, 90, 90, 90], "no"],  # SG 62  TODO add reflection rules
+        "Al3Ni": ["Al3Ni", [6.615, 7.3911, 4.8116, 90, 90, 90], "SG62"],  # SG 62 Pnma (standard setting a, b, c)
         "AlN": ["AlN", [3.11, 3.11, 4.98, 90.0, 90.0, 120.0], "wurtzite"],
         "Al13Fe4": ["Al13Fe4", [15.489, 8.0831, 12.476, 90.0, 107.72, 90.0], "SG12", ],  # SG12 monoclinic unique axis b cell choice 1 
         "Al6Fe": ["Al6Fe", [7.437, 6.492, 8.788, 90.0, 90.0, 90.0], "SG36", ],  # SG36 orthorhombic 
@@ -775,6 +775,10 @@ dict_Extinc = {
     'SG122':'SG122',
     'SG12':'SG12',
     'SG36':'SG36',
+    'SG53':'SG53',
+    'SG62':'SG62',      # Pnma, standard setting (Al3Ni)
+    'SG167':'SG167',
+    "l=2n": "l=2n",
     "martensite_verdier1":"martensite_verdier1",#OR14May26
 }
 
@@ -803,6 +807,10 @@ dict_Extinc_inv = {
     'SG122':'SG122',
     'SG12':'SG12',
     'SG36':'SG36',
+    'SG53':'SG53',
+    'SG62':'SG62',      # Pnma, standard setting (Al3Ni)
+    'SG167':'SG167',
+    "l=2n": "l=2n",
     "martensite_verdier1":"martensite_verdier1",#OR14May26
 }
 
@@ -898,6 +906,7 @@ dict_Stiffness = {"Ge": ["Ge", [126, 44, 67.7], "cubic"],
                   "Fe": ["Fe", [231.4, 134.7, 116.4], "cubic"],
                   "MgO": ["MgO", [297.0, 95.2, 155.7], "cubic"],
                   "UO2": ["UO2", [389.3, 118.7, 59.7], "cubic"],
+                  "Cr": ["Cr", [339.8, 58.6, 99.0], "cubic"],  # room temperature (Simmons & Wang)
                   # hexagonal: C11, C12, C13, C33, C44
                   "Ti": ["Ti", [162.4, 92.0, 69.0, 180.7, 46.7], "hexagonal"],
                   "Mg": ["Mg", [59.7, 26.2, 21.7, 61.7, 16.4], "hexagonal"],

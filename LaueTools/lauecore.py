@@ -277,6 +277,8 @@ def genHKL_np(listn, Extinc):
     if (not isinstance(nbelements, int)) or nbelements <= 0.0:
         raise ValueError("Needs (3,2) list of sorted integers")
 
+    if Extinc is None or isinstance(Extinc, bool):   # 'no' read as False by a YAML 1.1 parser
+        Extinc = "no"
     if Extinc not in list(dict_Extinc.values()):
         raise ValueError('Could not understand extinction code: " %s " ' % str(Extinc))
 
@@ -301,6 +303,8 @@ def parse_grainparameters(SingleCrystalParams):
         raise IndexError("List of input parameters for crystal Laue pattern simulation "
                             "has %d elements instead of 4 !" % len(SingleCrystalParams))
 
+    if Extinc is None or isinstance(Extinc, bool):   # 'no' read as False by a YAML 1.1 parser
+        Extinc = "no"
     if Extinc not in list(dict_Extinc.values()):
         raise ValueError("wrong code %s for extinction !" % Extinc)
     if np.array(Bmatrix).shape != (3, 3):
