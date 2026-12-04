@@ -44,3 +44,4 @@ LaueTools/GUI/__pycache__/AutoindexationGUI.cpython-36.pyc
 LaueTools/notebooks/pnCCD datacube readout and handling and tests.ipynb
 LaueTools/notebooks/test_backreflectiongeometry.ipynb
 LaueTools/notebooks/indexation/dev_*
+lauetools.egg-info/
