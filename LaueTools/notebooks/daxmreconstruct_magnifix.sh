@@ -25,4 +25,4 @@ conda activate /data/bm32/inhouse/SOFT/lauetoolsDEV
 
 which python
 echo 'launching python script for daxm reconstruction'
-python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/daxmreconstruct_compute.py --config /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/reconstruction/daxm_config.json --ncpus 144
+python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/daxmreconstruct_compute.py --config /data/visitor/{proposal}/bm32/{date}/PROCESSED_DATA/{sample}/{sample}_{dataset}/scan0001/reconstruction/daxm_config.json --ncpus 144

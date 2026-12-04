@@ -23,7 +23,7 @@ found in the notebook and in the files given as parameters (e.g. the YAML config
 by a YAML file::
 
     names:              # literal strings replaced first (longest first)
-      MH73: sample_A
+      MySample1: sample_A
       MgO_Fe_800: map_1
     patterns:           # python regular expressions, applied after names and before built-in patterns
       'myhost\\d+': '<host>'

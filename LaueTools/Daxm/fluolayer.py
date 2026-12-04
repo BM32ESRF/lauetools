@@ -11,7 +11,7 @@ out, i.e. on the pixel). It is the signal of the layer that passes the energy th
 of the layer partly above the threshold, beam scattered by the layer, secondary fluorescence...).
 
 Without it, the shallower signal of the layer pulls the fitted surface of the fluorescent material towards the
-surface (about 1.3 micron along the beam for Zr5 of a321217: 5 % of the signal from a ~24 microns Cr layer) and blurs
+surface (about 1.3 micron along the beam for a Zr sample of the tests: 5 % of the signal from a ~24 microns Cr layer) and blurs
 the edges of the dips.
 
 Variables: those of CalibFluo, plus 'ld' (thickness of the layer along the beam, mm, common) and 'fL' (one per

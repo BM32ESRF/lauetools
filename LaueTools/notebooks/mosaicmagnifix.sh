@@ -10,4 +10,4 @@ conda activate /data/bm32/inhouse/SOFT/lauetoolsDEV
 
 which python
 echo 'launching python script for mosaic'
-python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/mosaic_compute.py --config /data/visitor/blc17163/bm32/20260609/RAW_DATA/BaTiO3/BaTiO3_Map/scan0001/mosaic_config.json --ncpus 120
+python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/mosaic_compute.py --config /data/visitor/{proposal}/bm32/{date}/RAW_DATA/{sample}/{sample}_{dataset}/scan0001/mosaic_config.json --ncpus 120

@@ -1871,7 +1871,7 @@ def readoneimage_manycrops(filename, centers, boxsize, stackimageindex=-1, CCDLa
 
 
 
-TEMPLATE_H5_EIGER4MCDTE = "/data/visitor/blc17179/bm32/20260617/RAW_DATA/Ge/Ge_0001/scan0002/eiger4m_0000.h5"
+TEMPLATE_H5_EIGER4MCDTE = "/data/visitor/{proposal}/bm32/{date}/RAW_DATA/Ge/Ge_0001/scan0002/eiger4m_0000.h5"  # set the path of an EIGER file of your experiment
 def writeimage_singleh5(filename, data, templateh5filename=None, verbose=0):
     """for eiger 4m CdTe detector, single file=single array"""
     if templateh5filename is None:

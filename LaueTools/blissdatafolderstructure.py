@@ -52,10 +52,10 @@ def extract_path_up_to_2_subfolders_after_raw_data(full_path):
 
     Examples
     --------
-    >>> path = '/data/visitor/a321217/bm32/20260707/RAW_DATA/Zr5dimanche/Zr5dimanche_searchgrains/scan0001'
+    >>> path = '/data/visitor/myproposal/bm32/YYYYMMDD/RAW_DATA/sampleA/sampleA_map/scan0001'
     >>> result = extract_path_up_to_2_subfolders_after_raw_data(path)
     >>> print(result)
-    /data/visitor/a321217/bm32/20260707/RAW_DATA/Zr5dimanche/Zr5dimanche_searchgrains
+    /data/visitor/myproposal/bm32/YYYYMMDD/RAW_DATA/sampleA/sampleA_map
     
     >>> extract_path_up_to_2_subfolders_after_raw_data('/some/path/without/raw_data')  # doctest: +SKIP
     Traceback (most recent call last):
@@ -105,10 +105,10 @@ def getinfos_from_blisspath(fullpath, verbose=0):
         rd_idx = parts.index("RAW_DATA")
         if len(parts) < rd_idx + 4:
             raise ValueError(f'Expected .../RAW_DATA/samplename/datasetfolder/scanXXXX in {fullpath}')
-        expId = parts[rd_idx-3] if rd_idx >= 3 else None  # a321217
-        expDate = parts[rd_idx-1]  # 20260707
-        samplename = parts[rd_idx+1]  # Zr5dimanche
-        datasetfolder = parts[rd_idx+2]  # Zr5dimanche_searchgrains
+        expId = parts[rd_idx-3] if rd_idx >= 3 else None  # myproposal
+        expDate = parts[rd_idx-1]  # YYYYMMDD
+        samplename = parts[rd_idx+1]  # sampleA
+        datasetfolder = parts[rd_idx+2]  # sampleA_map
         if datasetfolder.startswith(samplename + '_'):
             datasetname = datasetfolder[len(samplename) + 1:]  # searchgrains
         else:
@@ -118,8 +118,8 @@ def getinfos_from_blisspath(fullpath, verbose=0):
         localh5path = str(Path(*parts[:rd_idx+3]) / f"{datasetfolder}.h5")
     else:
         # --- New format: /mnt/Local_data/{expID}/{samplename}_{dataset}/scan{scanindex} ---
-        expId = parts[3]  # {expID} (e.g., a321217)
-        datasetfolder = parts[4]  # {samplename}_{dataset} (e.g., Zr5dimanche_searchgrains)
+        expId = parts[3]  # {expID} (e.g., myproposal)
+        datasetfolder = parts[4]  # {samplename}_{dataset} (e.g., sampleA_map)
         # ambiguous if samplename contains '_'
         samplename, datasetname = datasetfolder.split('_', 1)
         scanindex = int(parts[5].replace('scan', ''))  # scan{scanindex} (e.g., scan0001 -> 1)

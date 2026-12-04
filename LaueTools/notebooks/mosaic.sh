@@ -10,4 +10,4 @@
 
                 which python
                 echo 'launching python script for mosaic'
-                python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/mosaic_compute.py --config /data/visitor/blc16859/bm32/20260210/RAW_DATA/NiTi_Heraud/NiTi_Heraud_map/scan0013/mosaic_config.json --ncpus 32
+                python /data/bm32/inhouse/LAUESCRIPTS/notebooks/LaueTools_script/mosaic_compute.py --config /data/visitor/{proposal}/bm32/{date}/RAW_DATA/{sample}/{sample}_{dataset}/scan0013/mosaic_config.json --ncpus 32

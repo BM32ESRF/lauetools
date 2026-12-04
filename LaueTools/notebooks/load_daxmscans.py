@@ -13,8 +13,8 @@ def load_scan(h5file, scan_index, slice_params):
 
 def main():
     # --- Parameters ---
-    h5file = '/data/visitor/a321217/bm32/20260707/RAW_DATA/CrZr/CrZr_fast_daxm_grid_1fileperscan/CrZr_fast_daxm_grid_1fileperscan.h5'
-    output_dir = '/data/visitor/a321217/bm32/20260707/PROCESSED_DATA/'
+    h5file = '/data/visitor/{proposal}/bm32/{date}/RAW_DATA/{sample}/{sample}_{dataset}/{sample}_{dataset}.h5'
+    output_dir = '/data/visitor/{proposal}/bm32/{date}/PROCESSED_DATA/'
     output_filename = 'loaddaxmscans_results.h5'
 
     X, Y = 620, 1767
