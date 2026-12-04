@@ -17,15 +17,6 @@ if sys.version_info>=(3,12):
 else:
     linalgnorm=np.linalg.linalg.norm
 
-try:
-    ELASTICITYMODULE = True
-    from . import elasticity as el
-#except (ImportError, ModuleNotFoundError):
-except (ImportError, ValueError):
-
-    print("elasticity.py module is missing. You may need it for very few usages")
-    ELASTICITYMODULE = False
-
 from . dict_LaueTools import dict_Materials, dict_Stiffness, dict_Extinc
 from . import generaltools as GT
 from . wyckpos_lauetools import testhklcond_generalrules_array

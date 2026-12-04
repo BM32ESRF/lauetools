@@ -20,7 +20,7 @@ authors = [
 ]
 description = "Distribution of LaueTools Package from github.com/BM32ESRF/Lauetools repository for pip"
 readme = "README.md"
-license = {text = "MIT"}
+license = {text = "CECILL-B"}  # CeCILL-B Free Software License Agreement (see LICENSE)
 requires-python = ">=3.9"
 dependencies = [
     "docutils>=0.3",
