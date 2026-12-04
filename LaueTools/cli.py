@@ -29,13 +29,16 @@ RESOURCES = {
     "notebooks": [("notebooks/quickstart", "notebooks/quickstart", ["*.ipynb", "*.md"]),
                   ("notebooks/peaksearch", "notebooks/peaksearch", ["*.ipynb", "*.md", "*.yaml"]),
                   ("notebooks/indexation", "notebooks/indexation", ["*.ipynb", "*.md", "*.yaml"]),
-                  ("notebooks/mosaicgrainimaging", "notebooks/mosaicgrainimaging", ["*.ipynb", "*.md"])],
+                  ("notebooks/mosaicgrainimaging", "notebooks/mosaicgrainimaging", ["*.ipynb", "*.md"]),
+                  ("notebooks/daxm", "notebooks/daxm", ["*.ipynb", "*.md", "*.yaml"]),
+                  ("notebooks/simulation", "notebooks/simulation", ["*.ipynb", "*.md"]),
+                  ("notebooks/spotshape", "notebooks/spotshape", ["*.ipynb", "*.md"])],
     "tutorials": [("notebooks", "tutorials", ["*.ipynb"])],
     "scripts": [("scripts", "scripts", ["*.py"])],
     "images": [("LaueImages", "LaueImages", ["small_example_*"])],
 }
 # files never copied (personal or temporary files)
-EXCLUDED = ["*.local.*", "Untitled*", "*_jsm.ipynb", "__init__.py"]
+EXCLUDED = ["*.local.*", "*.before_*.ipynb", "Untitled*", "*_jsm.ipynb", "__init__.py"]
 
 
 def _resource_files(src, patterns):

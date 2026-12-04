@@ -14,7 +14,7 @@ include = ["LaueTools*"]
 
 [project]
 name = "lauetools"
-version = "3.2.22"
+version = "3.3.0"
 authors = [
     {name = "J S Micha", email = "micha@esrf.fr"},
 ]
@@ -49,6 +49,7 @@ hdf5 = ["tables"]  # .hdf5 summary files (Build_Summary, Lauehdf5), EIGER stacke
 # notebooks: interactive figures (%matplotlib widget), export to HTML/PDF (lauetools-export-notebook)
 notebook = ["ipympl", "ipywidgets", "nbconvert>=6.0", "nbformat>=5.0"]
 webpdf = ["nbconvert[webpdf]>=7.0"]  # PDF with a headless Chromium (then once: playwright install chromium)
+ml = ["torch"]  # hkl neighbourhood classifier (LaueTools.hklclassifier: model, train, infer)
 all = ["lauetools[daxm,hdf5,notebook]"]
 
 [project.scripts]
@@ -77,6 +78,8 @@ Homepage = "https://github.com/BM32ESRF/lauetools"
 # Explicitly include only necessary files
 [tool.setuptools.package-data]
 LaueTools = [
+    "unknowncell_ranker.npz",  # ranking of the spots (unknowncell.py)
+    "unknowncell_ranker_materials.npz",
     "materials.yaml",  # materials library (see dict_LaueTools.Materials)
     "scripts/*",  # Include scripts
     "icons/*",     # Include icons (assuming they are small)
@@ -108,6 +111,11 @@ LaueTools = [
     # quickstart notebook (scans of the experiment -> grain maps)
     "notebooks/quickstart/*.ipynb",
     "notebooks/quickstart/*.md",
+    # simulation and spot-shape notebooks
+    "notebooks/simulation/*.ipynb",
+    "notebooks/simulation/*.md",
+    "notebooks/spotshape/*.ipynb",
+    "notebooks/spotshape/*.md",
 ]
 
 # Exclude all other heavy files
@@ -119,6 +127,7 @@ LaueTools = [
     "notebooks/*/*.local*.ipynb",
     "notebooks/Untitled*.ipynb",
     "notebooks/*/*_jsm.ipynb",
+    "notebooks/*/*.before_*.ipynb",   # backups of the notebooks before an update of their cells
     # notebooks kept out of the repository (see .gitignore): local tests and dev studies
     "notebooks/pnCCD*.ipynb",
     "notebooks/test_backreflectiongeometry.ipynb",

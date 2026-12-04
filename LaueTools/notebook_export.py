@@ -13,7 +13,7 @@ From the last cell of a notebook (save the notebook first: the export reads the 
 
 Dependencies: nbconvert, nbformat (pip install "lauetools[notebook]"); PDF: one of the methods below
 
-PDF methods ('auto': the first available): 'webpdf' (nbconvert with a headless Chromium, package playwright),
+PDF methods ('auto': the first available, then the next ones if it fails): 'webpdf' (nbconvert with a headless Chromium, package playwright),
 'latex' (nbconvert with xelatex), 'libreoffice' (soffice --headless: conversion of the HTML export, where the
 images are first resized to fit the page width, otherwise wide figures go outside the page)
 """
@@ -83,7 +83,7 @@ def available_pdf_methods() -> List[str]:
         methods.append('webpdf')
     except ImportError:
         pass
-    if shutil.which('xelatex'):
+    if shutil.which('xelatex') and shutil.which('pandoc'):   # nbconvert PDFExporter needs both
         methods.append('latex')
     if shutil.which('soffice') or shutil.which('libreoffice'):
         methods.append('libreoffice')
@@ -107,18 +107,7 @@ def _pdf_libreoffice(html: str, output: Path, maxwidth: int) -> Path:
     return output
 
 
-def export_pdf(nb, output: Path, method: str = 'auto', maxwidth: int = 640, html: Optional[str] = None) -> Path:
-    """PDF file of a notebook node with method 'auto', 'webpdf', 'latex' or 'libreoffice' (see module docstring).
-    html: HTML export of nb (libreoffice; default: exported here)"""
-    output = Path(output)
-    available = available_pdf_methods()
-    if method == 'auto':
-        if not available:
-            raise RuntimeError('no PDF method available: install playwright (pip install "nbconvert[webpdf]" and '
-                               'playwright install chromium), xelatex (TeX Live) or LibreOffice')
-        method = available[0]
-    elif method not in available:
-        raise RuntimeError(f"PDF method {method} not available here (available: {available or 'none'})")
+def _export_pdf_method(nb, output: Path, method: str, maxwidth: int, html: Optional[str]) -> Path:
     if method == 'libreoffice':
         if html is None:
             from nbconvert import HTMLExporter
@@ -132,6 +121,36 @@ def export_pdf(nb, output: Path, method: str = 'auto', maxwidth: int = 640, html
         body, _ = PDFExporter().from_notebook_node(nb)
     output.write_bytes(body)
     return output
+
+
+def _short_error(error: BaseException) -> str:
+    """one line of an exception (LaTeX errors: the first lines of the message only)"""
+    lines = [line for line in str(error).splitlines() if line.strip()]
+    return f"{type(error).__name__}: {lines[0] if lines else ''}"[:300]
+
+
+def export_pdf(nb, output: Path, method: str = 'auto', maxwidth: int = 640, html: Optional[str] = None) -> Path:
+    """PDF file of a notebook node with method 'auto', 'webpdf', 'latex' or 'libreoffice' (see module docstring).
+    'auto': the available methods in this order, the next one if a method fails (e.g. LaTeX error).
+    html: HTML export of nb (libreoffice; default: exported here)"""
+    output = Path(output)
+    available = available_pdf_methods()
+    if method != 'auto':
+        if method not in available:
+            raise RuntimeError(f"PDF method {method} not available here (available: {available or 'none'})")
+        return _export_pdf_method(nb, output, method, maxwidth, html)
+    if not available:
+        raise RuntimeError('no PDF method available: install playwright (pip install "nbconvert[webpdf]" and '
+                           'playwright install chromium), xelatex (TeX Live) or LibreOffice')
+    errors = []
+    for candidate in available:
+        try:
+            return _export_pdf_method(nb, output, candidate, maxwidth, html)
+        except Exception as error:   # e.g. LaTeX error, missing Chromium: next method
+            errors.append(f'{candidate}: {_short_error(error)}')
+            print(f'PDF method {candidate} failed ({_short_error(error)})'
+                  + (', trying the next method' if candidate != available[-1] else ''))
+    raise RuntimeError('PDF export failed with every method: ' + '; '.join(errors))
 
 
 def export_notebook(path, to=('html', 'pdf'), outdir=None, method: str = 'auto', maxwidth: int = 640,
@@ -151,7 +170,13 @@ def export_notebook(path, to=('html', 'pdf'), outdir=None, method: str = 'auto',
         target.write_text(html, encoding='utf-8')
         written.append(target)
     if 'pdf' in to:
-        written.append(export_pdf(nb, outdir / (path.stem + '.pdf'), method=method, maxwidth=maxwidth, html=html))
+        try:
+            written.append(export_pdf(nb, outdir / (path.stem + '.pdf'), method=method, maxwidth=maxwidth,
+                                      html=html))
+        except Exception:
+            for f in written:   # e.g. HTML written before the PDF failure
+                print(f'written: {f}')
+            raise
     return written
 
 
@@ -220,7 +245,14 @@ def export_this_notebook(to=('html', 'pdf'), outdir=None, method: str = 'auto', 
         print('  outputs of the cells run since then are not exported: save the notebook and run this cell again')
     if isinstance(to, str):
         to = (to,)
-    written = export_notebook(path, to=to, outdir=outdir, method=method, maxwidth=maxwidth)
+    try:
+        written = export_notebook(path, to=to, outdir=outdir, method=method, maxwidth=maxwidth)
+    except Exception as error:
+        # plain traceback: IPython cannot format the frames of nbconvert templates (Jinja, LaTeX) and would only
+        # show "Unexpected exception formatting exception"
+        import traceback
+        traceback.print_exc()
+        raise RuntimeError(f'export of {path.name} failed: {_short_error(error)}') from None
     for f in written:
         print(f'written: {f}')
     return written
