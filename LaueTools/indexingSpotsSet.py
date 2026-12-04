@@ -107,7 +107,10 @@ def parse_spots_set(spots) -> Union[List[int], None]:
 
 
 # values of dict_indexrefine['central spots indices'] to propose the spots of set A for each image
-SPOTS_PROPOSAL_METHODS = ('zones', 'triplets', 'zones+triplets')
+# 'hklclassifier': spots whose hkl class is recognised by a neural network (LaueTools.hklclassifier, needs torch
+# and a model trained for the material and detector, dict_indexrefine['proposal model'])
+# 'neighbours': zone lines and empty neighbourhood of the spots; 'intense+neighbours': with the most intense spots
+SPOTS_PROPOSAL_METHODS = ('zones', 'triplets', 'zones+triplets', 'neighbours', 'intense+neighbours', 'hklclassifier')
 
 
 def is_spots_proposal(spots) -> bool:
@@ -116,14 +119,18 @@ def is_spots_proposal(spots) -> bool:
 
 
 def propose_spots_setA(twotheta, chi, method: str, latticeparams=None, nb_spots: int = 10, tol_zones: float = 0.05,
-                       tol_triplets: float = 0.03, nb_probed: int = 200):
+                       tol_triplets: float = 0.03, nb_probed: int = 200, detector=None):
     """spots likely to have low Miller indices, proposed as spots set A (as in the Autoindexation GUI)
 
     method: 'zones' (spots at the intersections of the largest nb of zone axes, no lattice parameters needed),
         'triplets' (spots of the largest nb of recognised triplets of low indices directions of the unit cell
-        latticeparams) or 'zones+triplets' (spots proposed by both methods)
+        latticeparams), 'neighbours' (spots of the best zone lines and the emptiest neighbourhood, no lattice parameters
+        needed, see SPROP.rank_spots_by_neighbours()), or spots proposed by two methods: 'zones+triplets',
+        'intense+neighbours' (the nb_spots most intense spots = first ones, and 'neighbours')
     twotheta, chi: scattering angles (deg) of the spots to index; only the nb_probed first ones are considered
+        ('neighbours': all the spots are used as neighbours)
     nb_spots: nb of spots proposed by each method; tol_zones, tol_triplets: tolerances (deg), see spotsproposal
+    detector: for 'neighbours', dict(calib, pixelsize, framedim, kf_direction)
 
     Returns (sorted list of proposed spot indices, info dict {method: [(spot, score), ...] best first})
     """
@@ -139,9 +146,20 @@ def propose_spots_setA(twotheta, chi, method: str, latticeparams=None, nb_spots:
             if latticeparams is None:
                 raise ValueError("lattice parameters are needed to propose spots by 'triplets'")
             order, scores = SPROP.rank_spots_by_triplets(tth, chis, latticeparams, maxindex=2, tol=tol_triplets)
+        elif name == 'neighbours':
+            if detector is None:
+                raise ValueError("the detector geometry is needed to propose spots by 'neighbours'")
+            order, scores = SPROP.rank_spots_by_neighbours(twotheta, chi, SPROP.neighbours_detector(**detector),
+                                                           nb=nb_spots, nb_probed=nb_probed)
+            scores = np.round(scores, 2)
+        elif name == 'intense':
+            order, scores = np.arange(nb), np.ones(nb)
         else:
             raise ValueError(f"unknown method of spots proposal {name!r}: {SPOTS_PROPOSAL_METHODS}")
-        proposed = [(int(spot), int(scores[spot])) for spot in order[:int(nb_spots)] if scores[spot] > 0]
+        if name == 'neighbours':   # probabilities
+            proposed = [(int(spot), float(scores[spot])) for spot in order[:int(nb_spots)]]
+        else:
+            proposed = [(int(spot), int(scores[spot])) for spot in order[:int(nb_spots)] if scores[spot] > 0]
         info[name] = proposed
         merged.update(spot for spot, _ in proposed)
     return sorted(merged), info
@@ -378,18 +396,20 @@ class spotsset:
         
         self.key_material = key_material
 
-        #if key_material not in DictLT.dict_Materials.keys():
-        if self.key_material not in list(self.dict_Materials.keys()):
-            if addeddictmaterials is None:
-                if self.dictmaterials_index is None:
-                    raise ValueError(f'Unknown "key_material" and dictmaterials argument in indexSpotsSet() is None!')
-                else:
-                    self.dict_Materials = self.dictmaterials_index
-            else:
-                self.dict_Materials = addeddictmaterials
-            
-        else: # materials in default LaueTools dict
+        # dict holding key_material: addeddictmaterials, then the dictmaterials of indexSpotsSet() (user's materials,
+        # e.g. mymaterials of a configuration), then the default LaueTools dict.
+        # (formerly: a key found in the current self.dict_Materials reset it to the default dict -> KeyError for a
+        # user material when the same spotsset, or a copy of it, was indexed again, e.g. in indexing_sequence)
+        # dictmaterials_index exists only once indexSpotsSet() received a dictmaterials argument
+        for dictmat in (addeddictmaterials, getattr(self, 'dictmaterials_index', None)):
+            if dictmat is not None and key_material in dictmat:
+                self.dict_Materials = dictmat
+                return
+        if key_material in DictLT.dict_Materials:
             self.dict_Materials = DictLT.dict_Materials
+            return
+        raise ValueError(f'Unknown key_material "{key_material}": not in the default LaueTools dict of materials '
+                         'and not in the dictmaterials argument of indexSpotsSet()')
 
 
     def setEnergyBand(self, emin:float, emax:float, emax_matchringrate:float=None):
@@ -1656,13 +1676,22 @@ class spotsset:
                     if is_spots_proposal(dict_parameters["central spots indices"]):
                         # spots set A proposed from the spots of this image (zone axes intersections, triplets)
                         method = dict_parameters["central spots indices"]
-                        proposed, proposalinfo = propose_spots_setA(
-                            self.TwiceTheta_Chi_Int[0], self.TwiceTheta_Chi_Int[1], method,
-                            latticeparams=self.dict_Materials[key_material][1],
-                            nb_spots=dict_parameters.get('proposal nb spots', 10),
-                            tol_zones=dict_parameters.get('proposal zones tol', 0.05),
-                            tol_triplets=dict_parameters.get('proposal triplets tol', 0.03),
-                            nb_probed=dict_parameters.get('proposal nb probed', 200))
+                        if method.replace(' ', '').lower() == 'hklclassifier':
+                            # recomputed for each grain: proposed among the spots not yet indexed
+                            from .hklclassifier.proposal import propose_for_spotsset
+                            proposed, proposalinfo = propose_for_spotsset(self, dict_parameters, key_material,
+                                                                          emin, emax, n_LUT, verbose=verbose)
+                            proposed = sorted(proposed)
+                        else:
+                            proposed, proposalinfo = propose_spots_setA(
+                                self.TwiceTheta_Chi_Int[0], self.TwiceTheta_Chi_Int[1], method,
+                                latticeparams=self.dict_Materials[key_material][1],
+                                nb_spots=dict_parameters.get('proposal nb spots', 10),
+                                tol_zones=dict_parameters.get('proposal zones tol', 0.05),
+                                tol_triplets=dict_parameters.get('proposal triplets tol', 0.03),
+                                nb_probed=dict_parameters.get('proposal nb probed', 200),
+                                detector=dict(calib=self.detectorparameters[:5], pixelsize=self.pixelsize,
+                                              framedim=self.dim, kf_direction=self.kf_direction))
                         spotsproposal = {'method': method, 'spots': proposed, 'scores': proposalinfo,
                                          'fallback': len(proposed) < 2}
                         dict_spotssets = dict(dict_parameters)
@@ -4661,7 +4690,7 @@ def FindMatrices(dmat, tol=0.01):
 def mergesimilarmatrices(dmat):
 
     #    rr= rFindMatrices(dmat)  # this takes a while
-    #    '/home/micha/LaueProjects/CuVia/Carto'
+    #    '/home/{user}/LaueProjects/CuVia/Carto'
     f = open("dictsimilmat")
     matrix_sets_dict = pickle.load(f)
     f.close()
@@ -6414,7 +6443,7 @@ def readIndexRefineConfigFile(filename):
 
 if __name__ == "__main__":
 
-    MainFolder = '/home/micha/LaueProjects/SiSibulle_Lukas'
+    MainFolder = '/home/{user}/LaueProjects/SiSibulle_Lukas'
     print("MainFolder", MainFolder)
 
     #  fields like on the GUI   FileSeries/Index_Refine.py
@@ -6430,12 +6459,12 @@ if __name__ == "__main__":
     finalindex = 5
     stepindex = 1
 
-    filedet = '/home/micha/LaueProjects/SiSibulle_Lukas/calibSilukas.det'
+    filedet = '/home/{user}/LaueProjects/SiSibulle_Lukas/calibSilukas.det'
 
     guessedMatricesFile = None
     MinimumMatchingRate = 4
     fileirp = os.path.join(MainFolder, "SiSi.irp")
-    spottrackingfile = '/home/micha/LaueProjects/SiSibulle_Lukas/SiLukas_acceptedspots.cor'
+    spottrackingfile = '/home/{user}/LaueProjects/SiSibulle_Lukas/SiLukas_acceptedspots.cor'
 
     nb_cpus = 2
 

@@ -3,13 +3,17 @@ r"""
 Proposal of Laue spots likely to have low Miller indices, to be used as central spots (spots set A)
 of the indexation by recognition of angles between pairs of spots.
 
-Two rankings of the spots of a Laue pattern:
+Three rankings of the spots of a Laue pattern:
 
 - rank_spots_by_zones(): number of zone axes passing through each spot. In the gnomonic projection the spots
   of a zone axis are aligned: spots at the intersections of many lines have low indices.
   No lattice parameter is needed.
 - rank_spots_by_triplets(): number of triplets of spots whose 3 mutual angles are those of 3 directions of low
   indices of a given unit cell. Accurate lattice parameters and a small tolerance are needed.
+- rank_spots_by_neighbours(): probability of low indices from the zone lines through each spot and the empty
+  neighbourhood (5 deg) around it (small neural network trained on random cells, LaueTools.unknowncell). No lattice
+  parameter is needed. Trained on patterns of one grain: weak alone on very crowded patterns, see
+  the method 'intense+neighbours' of indexingSpotsSet.propose_spots_setA().
 
 Lauetools project
 """
@@ -153,3 +157,43 @@ def rank_spots_by_triplets(twotheta, chi, latticeparams, maxindex=2, tol=0.05, t
         if tik.any():
             counts += tik.sum(axis=1) + tik.sum(axis=0) + (mx * (mz @ my.T)).sum(axis=0)
     return np.argsort(-counts, kind='stable'), counts
+
+
+_DETECTORS = {}
+
+
+def neighbours_detector(calib, pixelsize, framedim, kf_direction='Z>0'):
+    """LaueTools.unknowncell.DetectorMap of a detector geometry (about 1 s, kept for the next calls)
+
+    :param calib: 5 calibration parameters; pixelsize (mm); framedim: (nb of rows, nb of columns)
+    """
+    from . import unknowncell as UC
+    if kf_direction != UC.KF_DIRECTION:
+        raise ValueError("proposal of spots by 'neighbours': only for the geometry kf_direction = '%s' (here '%s')"
+                         % (UC.KF_DIRECTION, kf_direction))
+    key = (tuple(round(float(v), 3) for v in calib[:5]), float(pixelsize), tuple(int(v) for v in framedim))
+    if key not in _DETECTORS:
+        if len(_DETECTORS) > 20:      # map with a calibration per image
+            _DETECTORS.clear()
+        _DETECTORS[key] = UC.DetectorMap(calib, pixelsize, framedim)
+    return _DETECTORS[key]
+
+
+def rank_spots_by_neighbours(twotheta, chi, detector, nb=None, nb_probed=300, max_per_zone=5):
+    """rank spots by their probability to have low indices (<= 2), see LaueTools.unknowncell.rank_spots()
+
+    :param twotheta, chi: scattering angles (deg) of ALL the spots (by decreasing intensity): all are neighbours
+    :param detector: see neighbours_detector()
+    :param nb: nb of spots returned (None: all), among the nb_probed first ones (300 at most)
+    :param max_per_zone: at most max_per_zone returned spots are on the same zone line
+
+    :return: spot indices (best first), probabilities of the spots probed (in the order of the input)
+    """
+    from . import LaueGeometry as LTGeo
+    from . import unknowncell as UC
+    q = np.asarray(LTGeo.from_twchi_to_qunit([np.asarray(twotheta, float), np.asarray(chi, float)]), float).T
+    if len(q) < 8:
+        return np.zeros(0, int), np.zeros(0)
+    order, proba = UC.rank_spots(q, detector)
+    order = [int(s) for s in order if s < int(nb_probed)]
+    return np.array(UC.choose_spots(q, order, len(order) if nb is None else int(nb), max_per_zone), int), proba

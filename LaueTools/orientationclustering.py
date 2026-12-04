@@ -35,6 +35,7 @@ Typical use in a notebook:
 
 JS Micha Sept 2026
 """
+import os
 import re
 import string
 from pathlib import Path
@@ -62,19 +63,76 @@ CUBIC_ROTATIONS = _OPSYM[np.isclose(np.linalg.det(_OPSYM), 1.0)]
 IDENTITY_OPS = np.eye(3)[np.newaxis]
 
 
-def get_symmetry_operators(symmetry: Union[None, str, np.ndarray] = 'cubic') -> np.ndarray:
+_MATERIAL_ROTATIONS: Dict[str, np.ndarray] = {}
+
+
+def material_rotations(material: str, dictmaterials=None) -> np.ndarray:
+    """exact proper rotations of the lattice of a material of the LaueTools materials dict (lattice_rotations():
+    any crystal structure: 24 cubic, 12 hexagonal, 8 tetragonal, 4 orthorhombic, 2 monoclinic ...); identity
+    (raw angles) for an unknown material"""
+    if dictmaterials is None and material in _MATERIAL_ROTATIONS:
+        return _MATERIAL_ROTATIONS[material]
+    dm = dictmaterials or DictLT.dict_Materials
+    if material not in dm:
+        return IDENTITY_OPS
+    ops = lattice_rotations(dm[material][1])
+    if dictmaterials is None:
+        _MATERIAL_ROTATIONS[material] = ops
+    return ops
+
+
+def get_symmetry_operators(symmetry: Union[None, str, np.ndarray, dict] = 'cubic',
+                           material: Optional[str] = None) -> np.ndarray:
     """return array (n, 3, 3) of proper rotations S such that UB and UB.S are equivalent
 
-    symmetry: 'cubic' (24 operators), None or 'none' (identity only), or an array of operators
+    symmetry: 'cubic' (24 operators), None or 'none' (identity only), 'auto' (rotations of the lattice of
+    material, material_rotations()), a material name of the LaueTools materials dict, {material: operators}
+    (several materials, see guess_symmetry()) or an array of operators
     """
+    if isinstance(symmetry, dict):
+        if material is not None:
+            return get_symmetry_operators(symmetry.get(material), material)
+        sets = list(symmetry.values())
+        if sets and all(np.shape(o) == np.shape(sets[0]) and np.allclose(o, sets[0]) for o in sets):
+            return get_symmetry_operators(sets[0])
+        raise ValueError('symmetry per material: give the material of the matrices (misorientation_sym())')
     if symmetry is None or (isinstance(symmetry, str) and symmetry.lower() == 'none'):
         return IDENTITY_OPS
     if isinstance(symmetry, str):
         if symmetry.lower() == 'cubic':
             return CUBIC_ROTATIONS
-        raise ValueError(f"Unknown symmetry '{symmetry}'. Use 'cubic', None or an array of operators")
+        if symmetry.lower() == 'auto' and material is not None:
+            return material_rotations(material)
+        if symmetry in DictLT.dict_Materials:
+            return material_rotations(symmetry)
+        raise ValueError(f"Unknown symmetry '{symmetry}'. Use 'cubic', None, 'auto' (with material), a material "
+                         "name, {material: operators} or an array of operators")
     ops = np.asarray(symmetry, dtype=float).reshape(-1, 3, 3)
     return ops
+
+
+def misorientation_sym(rotA: np.ndarray, rotB: np.ndarray, symmetry, materials=None) -> Tuple[np.ndarray, np.ndarray]:
+    """misorientation() with symmetry as in get_symmetry_operators() (operators of the material of each pair when
+    symmetry is {material: operators} or 'auto'). rotA: (3, 3) or (N, 3, 3), rotB (N, 3, 3), materials: (N,) or
+    one name. Returns (angles (N,) deg, S (N, 3, 3)): rotB[k].S[k] is the variant of rotB[k] closest to rotA[k]"""
+    rotB = np.asarray(rotB, dtype=float).reshape(-1, 3, 3)
+    n = len(rotB)
+    rotA = np.asarray(rotA, dtype=float).reshape(-1, 3, 3)
+    if len(rotA) == 1 and n != 1:
+        rotA = np.broadcast_to(rotA[0], (n, 3, 3))
+    per_material = isinstance(symmetry, dict) or (isinstance(symmetry, str) and symmetry.lower() == 'auto')
+    if per_material and materials is not None and n:
+        mats = np.broadcast_to(np.asarray(materials), (n,))
+        angles, S = np.zeros(n), np.zeros((n, 3, 3))
+        for m in np.unique(mats):
+            sel = mats == m
+            ops = get_symmetry_operators(symmetry, m)
+            a, b = misorientation(rotA[sel], rotB[sel], ops)
+            angles[sel], S[sel] = a, ops[b]
+        return angles, S
+    ops = get_symmetry_operators(symmetry)
+    a, b = misorientation(rotA, rotB, ops)
+    return a, ops[b]
 
 
 def orthonormalize(ub: np.ndarray) -> np.ndarray:
@@ -322,6 +380,9 @@ def read_fitfile_grains(fitfilename: Union[str, Path]) -> List[Dict[str, Any]]:
     grains = []
     current = None
     for i, line in enumerate(lines):
+        # every header starts with '#' or is 'UB matrix': skip the spot table rows at once (speed)
+        if line[:1] != '#' and not line.startswith("UB matrix"):
+            continue
         if line.startswith(("# Number of indexed spots", "#Number of indexed spots")):
             current = {'UB': None, 'material': '', 'pixdev': None, 'nb_indexed': 0, 'props': {}}
             grains.append(current)
@@ -352,6 +413,29 @@ def read_fitfile_grains(fitfilename: Union[str, Path]) -> List[Dict[str, Any]]:
     return [g for g in grains if g['UB'] is not None]
 
 
+def _read_fitfile_task(path: str):
+    """grains of one .fit file with their orthonormalised 'rotation', or the exception (worker of _read_fitfiles)"""
+    try:
+        grains = read_fitfile_grains(path)
+    except (OSError, ValueError, IndexError) as err:
+        return err
+    for g in grains:
+        g['rotation'] = orthonormalize(g['UB'])
+    return grains
+
+
+def _read_fitfiles(paths: List[str], nb_workers: Optional[int] = None) -> List[Any]:
+    """_read_fitfile_task of each path, in order; in parallel processes for many files (GPFS latency and parsing)"""
+    import multiprocessing as mp
+    if nb_workers is None:
+        nb_workers = min(32, len(os.sched_getaffinity(0))) if len(paths) > 500 else 1
+    if nb_workers <= 1 or len(paths) < 2 or mp.current_process().daemon:
+        return [_read_fitfile_task(p) for p in paths]
+    nb_workers = min(nb_workers, len(paths))
+    with mp.get_context('fork').Pool(nb_workers) as pool:
+        return pool.map(_read_fitfile_task, paths, chunksize=max(1, len(paths) // (8 * nb_workers)))
+
+
 @dataclass
 class UBMatrixAnalyzer:
     """collection of UB matrices of a 2D map read from a folder of .fit files
@@ -372,32 +456,37 @@ class UBMatrixAnalyzer:
     def __post_init__(self):
         self.input_dir = Path(self.input_dir)
 
-    def load_matrices(self, verbose: int = 0) -> int:
-        """load UB matrices of all .fit files. return nb of matrices"""
+    def load_matrices(self, verbose: int = 0, nb_workers: Optional[int] = None) -> int:
+        """load UB matrices of all .fit files. return nb of matrices.
+        nb_workers: processes reading the files (None: up to 32 when there are more than 500 files, 1: serial)"""
         pattern = re.compile(rf"{re.escape(self.prefix)}(\d+)(?:_g(\d+))?\.fit$")
         self.matrices = []
         nb_skipped = 0
         pattern_glob = f'{self.prefix}*.fit'
         if self.nbfiles_per_folder:
             pattern_glob = f'{self.subfolder_prefix}*/{pattern_glob}'
+        root = str(self.input_dir)
+        files = []
         for filepath in sorted(self.input_dir.glob(pattern_glob), key=lambda fp: fp.name):
             match = pattern.search(filepath.name)
             if match is None:
                 nb_skipped += 1
                 continue
-            image_index = int(match.group(1))
-            file_grain = int(match.group(2)) if match.group(2) is not None else None
-            try:
-                grains = read_fitfile_grains(filepath)
-            except (OSError, ValueError, IndexError) as err:
-                print(f"Error reading {filepath}: {err}")
+            files.append((str(filepath), int(match.group(1)),
+                          int(match.group(2)) if match.group(2) is not None else None))
+        for (path, image_index, file_grain), grains in zip(files, _read_fitfiles(
+                [f[0] for f in files], nb_workers)):
+            if isinstance(grains, Exception):
+                print(f"Error reading {path}: {grains}")
                 continue
+            rel = path[len(root) + 1:] if path.startswith(root + os.sep) else os.path.relpath(path, root)
             for k, grain in enumerate(grains):
                 self.matrices.append(UBMatrix(matrix=grain['UB'],
                                               image_index=image_index,
                                               # grain index from filename (_g1.fit) else order in file
                                               grain_index=file_grain if file_grain is not None else k,
-                                              filename=str(filepath.relative_to(self.input_dir)),
+                                              filename=rel,
+                                              rotation=grain['rotation'],
                                               material=grain['material'],
                                               source_grain=k,
                                               pixdev=grain['pixdev'],
@@ -645,8 +734,7 @@ def cluster_matrices_with_connectivity(analyzer: UBMatrixAnalyzer, threshold: fl
     mapdim = analyzer.check_mapdimension(mapdimension)
     subset = _select(analyzer, grain_index)
     pi, pj = neighbour_pairs(analyzer, mapdim, connectivity_type, subset=subset)
-    angles, _ = misorientation(analyzer.rotations[pi], analyzer.rotations[pj],
-                               get_symmetry_operators(symmetry))
+    angles, _ = misorientation_sym(analyzer.rotations[pi], analyzer.rotations[pj], symmetry, analyzer.materials[pj])
     keep = (angles < threshold) & (analyzer.materials[pi] == analyzer.materials[pj])
     labels = _components(len(analyzer.matrices), pi, pj, keep)
     mask = np.ones(len(labels), dtype=bool)
@@ -666,11 +754,10 @@ def cluster_matrices(analyzer: UBMatrixAnalyzer, threshold: float,
     subset = _select(analyzer, grain_index)
     rots = analyzer.rotations[subset]
     mats = analyzer.materials[subset]
-    symops = get_symmetry_operators(symmetry)
     pi, pj = [], []
     for k in range(len(subset) - 1):
         others = np.arange(k + 1, len(subset))
-        angles, _ = misorientation(np.broadcast_to(rots[k], (len(others), 3, 3)), rots[others], symops)
+        angles, _ = misorientation_sym(rots[k], rots[others], symmetry, mats[others])
         close = others[(angles < threshold) & (mats[others] == mats[k])]
         pi.extend([k] * len(close))
         pj.extend(close.tolist())
@@ -739,8 +826,7 @@ def check_symmetry_equivalents(analyzer: UBMatrixAnalyzer,
     same_mat = analyzer.materials[pi] == analyzer.materials[pj]
     pi, pj = pi[same_mat], pj[same_mat]
     raw, _ = misorientation(analyzer.rotations[pi], analyzer.rotations[pj], IDENTITY_OPS)
-    reduced, _ = misorientation(analyzer.rotations[pi], analyzer.rotations[pj],
-                                get_symmetry_operators(symmetry))
+    reduced, _ = misorientation_sym(analyzer.rotations[pi], analyzer.rotations[pj], symmetry, analyzer.materials[pj])
 
     sym_eq = np.flatnonzero((raw > angle_tol) & (reduced < angle_tol))
     same_img = analyzer.image_indices[pi] == analyzer.image_indices[pj]
@@ -791,13 +877,12 @@ def align_to_cluster_reference(result: ClusterResult, analyzer: UBMatrixAnalyzer
 
     useful before plotting matrix-derived quantities (Euler angles, raw element maps, ...)
     """
-    symops = get_symmetry_operators(result.symmetry)
     aligned = np.array([m.matrix for m in analyzer.matrices]).reshape(-1, 3, 3).copy()
     for stats in result.get_cluster_stats(analyzer, mapdimension):
         idx = np.array(stats.matrix_indices)
         ref = analyzer.rotations[stats.reference_matrix_index]
-        _, best = misorientation(np.broadcast_to(ref, (len(idx), 3, 3)), analyzer.rotations[idx], symops)
-        aligned[idx] = aligned[idx] @ symops[best]
+        _, S = misorientation_sym(ref, analyzer.rotations[idx], result.symmetry, analyzer.materials[idx])
+        aligned[idx] = aligned[idx] @ S
     return aligned
 
 
@@ -817,10 +902,9 @@ def compute_cluster_stats(cluster: Cluster, analyzer: UBMatrixAnalyzer,
     ref_idx = int(idx[k_ref])
     ref_rot = analyzer.rotations[ref_idx]
 
-    symops = get_symmetry_operators(symmetry)
-    angles, best = misorientation(np.broadcast_to(ref_rot, (len(idx), 3, 3)), analyzer.rotations[idx], symops)
+    angles, S = misorientation_sym(ref_rot, analyzer.rotations[idx], symmetry, analyzer.materials[idx])
     # mean orientation from symmetry-aligned rotations (valid for small spreads)
-    mean_orientation = orthonormalize(np.mean(analyzer.rotations[idx] @ symops[best], axis=0))
+    mean_orientation = orthonormalize(np.mean(analyzer.rotations[idx] @ S, axis=0))
 
     return ClusterStats(
         cluster_id=cluster.cluster_id,
@@ -924,20 +1008,67 @@ def get_reference_matrices(result: ClusterResult, analyzer: UBMatrixAnalyzer, mi
 # MAIN ENTRY POINT
 # =============================================================================
 
-def guess_symmetry(analyzer: UBMatrixAnalyzer, dictmaterials=None):
-    """'cubic' if all materials of the .fit files are cubic in LaueTools materials dict, else None"""
+def lattice_rotations(latticeparameters, tol: float = 1e-4) -> np.ndarray:
+    """proper rotations S (n, 3, 3) of the lattice in the frame of orthonormalize(UB) (q = UB.B0.hkl, B0 of
+    CrystalParameters.calc_B_RR(latticeparameters)): S = B0.M.inv(B0) with M integer (entries -1, 0, 1, the
+    reciprocal lattice onto itself) and S a rotation, so that UB and UB.S describe the same crystal (hkl -> M hkl).
+    Exact for any crystal system (holohedry of the lattice: 24 cubic, 12 hexagonal, 8 tetragonal, 4 orthorhombic,
+    2 monoclinic ...). NB: before 2026-11-26 the hexagonal operators were conjugated with orthonormalize(B0), a
+    15 deg rotation: the 2-fold axes perpendicular to c were wrong and two settings of the same Zr grain looked
+    30 deg apart (grain-clusters and duplicates doubled)"""
+    from itertools import product
     from . import CrystalParameters as CP
-    if dictmaterials is None:
-        dictmaterials = DictLT.dict_Materials
+    b0 = np.asarray(CP.calc_B_RR(latticeparameters), dtype=float)
+    b0inv = np.linalg.inv(b0)
+    mats = np.array(list(product((-1, 0, 1), repeat=9)), dtype=float).reshape(-1, 3, 3)
+    mats = mats[np.abs(np.linalg.det(mats) - 1) < 1e-9]        # proper, unimodular
+    s = np.einsum('ij,njk,kl->nil', b0, mats, b0inv)
+    ortho = np.abs(np.einsum('nki,nkj->nij', s, s) - np.eye(3)).max(axis=(1, 2)) < tol
+    ops = s[ortho]
+    ops[np.abs(ops) < 1e-12] = 0.
+    return ops
+
+
+def lattice_symmetry_operators(latticeparameters, laue_group: str = 'auto') -> np.ndarray:
+    """proper rotations of the Laue group of a lattice (any crystal system, e.g. hexagonal Zr) in the frame of
+    orthonormalize(UB), for UB = U.B with B of CrystalParameters.calc_B_RR(latticeparameters): pass the result as
+    symmetry= of the clustering functions. laue_group: 'auto' (ipfmap.guess_laue_group(), '6/mmm' for hexagonal
+    axes: give '-3m1' for trigonal crystals) or a key of ipfmap.LAUE_GROUPS"""
+    from . import CrystalParameters as CP
+    from . import ipfmap
+    if laue_group == 'auto':
+        return lattice_rotations(latticeparameters)
+    lg = laue_group
+    ops = ipfmap.LAUE_GROUPS[lg]['ops']
+    ops = ops[np.linalg.det(ops) > 0]
+    rot_b = orthonormalize(np.asarray(CP.calc_B_RR(latticeparameters), dtype=float))
+    return np.einsum('ji,njk,kl->nil', rot_b, ops, rot_b)
+
+
+def guess_symmetry(analyzer: UBMatrixAnalyzer, dictmaterials=None):
+    """symmetry of the materials of the .fit files: 'cubic' if all are cubic, else the exact rotations of the lattice
+    of each material (material_rotations(), any crystal structure): one array if all materials have the same
+    rotations, else {material: operators} (each matrix compared with the operators of its own material).
+    Unknown materials: raw angles (identity). NB: before 2026-11-26, non-cubic maps were segmented with raw angles
+    (two settings of the same hexagonal grain, e.g. Zr, made two grains)"""
+    from . import CrystalParameters as CP
+    dm = dictmaterials or DictLT.dict_Materials
     materials = sorted(set(analyzer.materials.tolist()))
+    unknown = [m for m in materials if m not in dm]
+    if unknown:
+        GT.printyellow(f"materials {unknown} unknown: raw angles for them")
     try:
-        cubic = [CP.hasCubicSymmetry(mat, dictmaterials) for mat in materials]
-    except KeyError as err:
-        GT.printyellow(f"material {err} unknown: symmetry not taken into account (raw angles)")
-        return None
-    symmetry = 'cubic' if cubic and all(cubic) else None
-    print(f"materials {materials} -> symmetry: {symmetry}")
-    return symmetry
+        if materials and not unknown and all(CP.hasCubicSymmetry(mat, dm) for mat in materials):
+            print(f"materials {materials} -> symmetry: cubic")
+            return 'cubic'
+    except KeyError:
+        pass
+    ops = {m: material_rotations(m, dictmaterials) for m in materials}
+    print(f"materials {materials} -> symmetry: " + ', '.join(f'{m} {len(o)} rotations' for m, o in ops.items()))
+    sets = list(ops.values())
+    if sets and all(np.shape(o) == np.shape(sets[0]) and np.allclose(o, sets[0]) for o in sets):
+        return sets[0]
+    return ops
 
 
 def analyze_ub_matrices(input_dir: Union[str, Path], threshold: float,
@@ -954,8 +1085,8 @@ def analyze_ub_matrices(input_dir: Union[str, Path], threshold: float,
     threshold: max misorientation (deg) between linked matrices
     mapdimension: (nrows, ncols) = (slow axis, fast axis) = invmapdims
     prefix: .fit file prefix, e.g. 'eiger4m_'
-    symmetry: 'cubic', None (raw angles), 'auto' (cubic if all materials are cubic, see guess_symmetry())
-              or array of symmetry operators
+    symmetry: 'cubic', None (raw angles), 'auto' (exact rotations of the lattice of each material, any crystal
+              structure, see guess_symmetry()), {material: operators} or array of symmetry operators
     grain_index: cluster only matrices of this grain index (from _g#.fit)
     grain_indices: list of grain indices, each clustered separately -> dict of results
     spatial_connectivity: if True link only same/neighbouring map points (recommended)
@@ -1096,14 +1227,13 @@ def compute_grod_map(result: ClusterResult, analyzer: UBMatrixAnalyzer, mapdimen
     cluster_id=k: only cluster k (all its points, also where it is not the primary grain),
                   vs its reference, chosen with reference (see cluster_reference_rotation())
     """
-    symops = get_symmetry_operators(result.symmetry)
     if cluster_id is not None:
         cmap = cluster_matrix_map(result, analyzer, cluster_id, mapdimension)
         grod = np.full(cmap.shape, np.nan)
         valid = cmap >= 0
         ref = cluster_reference_rotation(result, analyzer, cluster_id, reference, mapdimension)
-        grod[valid], _ = misorientation(np.broadcast_to(ref, (int(valid.sum()), 3, 3)),
-                                        analyzer.rotations[cmap[valid]], symops)
+        grod[valid], _ = misorientation_sym(ref, analyzer.rotations[cmap[valid]], result.symmetry,
+                                            analyzer.materials[cmap[valid]])
         return grod
 
     pmap = primary_matrix_map(analyzer, result, mapdimension)
@@ -1113,7 +1243,7 @@ def compute_grod_map(result: ClusterResult, analyzer: UBMatrixAnalyzer, mapdimen
     idx = pmap[valid]
     refs = np.array([analyzer.rotations[stats[c].reference_matrix_index]
                      for c in result.cluster_assignment[idx]]).reshape(-1, 3, 3)
-    grod[valid], _ = misorientation(refs, analyzer.rotations[idx], symops)
+    grod[valid], _ = misorientation_sym(refs, analyzer.rotations[idx], result.symmetry, analyzer.materials[idx])
     return grod
 
 
@@ -1139,7 +1269,6 @@ def compute_kam(analyzer: UBMatrixAnalyzer, result: Optional[ClusterResult] = No
         pmap = cluster_matrix_map(result, analyzer, cluster_id, (nrows, ncols))
     else:
         pmap = primary_matrix_map(analyzer, result, (nrows, ncols))
-    symops = get_symmetry_operators(symmetry)
     total = np.zeros((nrows, ncols))
     count = np.zeros((nrows, ncols))
     rows, cols = np.nonzero(pmap >= 0)
@@ -1153,7 +1282,7 @@ def compute_kam(analyzer: UBMatrixAnalyzer, result: Optional[ClusterResult] = No
             ok &= result.cluster_assignment[i0] == result.cluster_assignment[np.maximum(i1, 0)]
         ok &= analyzer.materials[i0] == analyzer.materials[np.maximum(i1, 0)]
         r0, c0, r1, c1, i0, i1 = r0[ok], c0[ok], r1[ok], c1[ok], i0[ok], i1[ok]
-        angles, _ = misorientation(analyzer.rotations[i0], analyzer.rotations[i1], symops)
+        angles, _ = misorientation_sym(analyzer.rotations[i0], analyzer.rotations[i1], symmetry, analyzer.materials[i1])
         small = angles <= max_angle
         # each pair contributes to both points
         np.add.at(total, (r0[small], c0[small]), angles[small])
@@ -1504,7 +1633,6 @@ def cluster_pairs_table(result: ClusterResult, analyzer: UBMatrixAnalyzer,
     if envelopes is None:
         envelopes = {cid: cluster_envelope(result, analyzer, cid, method, radius) for cid in cluster_ids}
     stats = result.get_cluster_stats_dict(analyzer)
-    symops = get_symmetry_operators(result.symmetry)
     is_cubic = isinstance(result.symmetry, str) and result.symmetry == 'cubic'
     struct = np.ones((3, 3), dtype=bool)
     rows = []
@@ -1518,7 +1646,8 @@ def cluster_pairs_table(result: ClusterResult, analyzer: UBMatrixAnalyzer,
             if overlap == 0 and contact == 0:
                 continue
             rot_a, rot_b = stats[ca].mean_orientation, stats[cb].mean_orientation
-            angle, axis = misorientation_axis(rot_a, rot_b, symops)
+            mat_b = analyzer.materials[stats[cb].matrix_indices[0]]
+            angle, axis = misorientation_axis(rot_a, rot_b, get_symmetry_operators(result.symmetry, mat_b))
             angle, axis = float(angle[0]), axis[0]
             kind = 'low-angle' if angle < low_angle else ('high-angle' if angle > high_angle else 'medium')
             dev3 = float(sigma3_deviation(rot_a, rot_b)[0]) if is_cubic else np.nan
@@ -2248,8 +2377,8 @@ def boundary_segments_misorientation(result: ClusterResult, analyzer: UBMatrixAn
             ia.append(pmap[r, c])
             ib.append(pmap[r + dr, c + dc])
     ia, ib = np.array(ia, dtype=int), np.array(ib, dtype=int)
-    angles = (misorientation(analyzer.rotations[ia], analyzer.rotations[ib],
-                             get_symmetry_operators(result.symmetry))[0] if len(ia) else np.zeros(0))
+    angles = (misorientation_sym(analyzer.rotations[ia], analyzer.rotations[ib], result.symmetry,
+                                 analyzer.materials[ib])[0] if len(ia) else np.zeros(0))
     is_cubic = isinstance(result.symmetry, str) and result.symmetry == 'cubic'
     dev3 = (sigma3_deviation(analyzer.rotations[ia], analyzer.rotations[ib]) if (is_cubic and len(ia))
             else np.full(len(ia), np.nan))

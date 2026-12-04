@@ -8,7 +8,8 @@ indexing grains of one material on the spots not yet indexed, with its own param
     sequence:
       strategy: ordered            # ordered | round_robin | best_of
       max_grains: 10               # max total nb of grains (all materials). null: no limit
-      max_grains_per_material: 5   # max nb of grains of each material (all steps of a material). null: no limit
+      max_grains_per_material: 5   # max nb of grains of each material (all steps of a material). null: no limit;
+                                   # or one value per material, e.g. {Cr: 3, Zr: 5} (a material not listed: no limit)
       min_gain_indexed_spots: 0    # stop when the indexed spots added are fewer (see strategies)
       best_of_criterion: nb_indexed   # best_of: nb_indexed or matching_rate
       folders_root: null           # .fit files in <folders_root>/fitfiles_<folder> (null: parent of output: fit_folder)
@@ -94,8 +95,13 @@ def check_sequence(cfg: dict) -> List[str]:
     if seq.get('best_of_criterion', 'nb_indexed') not in BEST_OF_CRITERIA:
         errors.append(f"sequence: best_of_criterion must be one of {BEST_OF_CRITERIA}")
     for key in ('max_grains', 'max_grains_per_material'):
-        if seq.get(key) is not None and (not isinstance(seq[key], int) or seq[key] < 1):
-            errors.append(f'sequence: {key} must be null or a positive integer, not {seq[key]!r}')
+        v = seq.get(key)
+        if key == 'max_grains_per_material' and isinstance(v, dict):
+            if not all(isinstance(n, int) and n >= 1 for n in v.values()):
+                errors.append(f'sequence: {key} values must be positive integers, not {v!r}')
+        elif v is not None and (not isinstance(v, int) or v < 1):
+            errors.append(f'sequence: {key} must be null, a positive integer'
+                          f'{" or {material: positive integer}" if key == "max_grains_per_material" else ""}, not {v!r}')
     steps = seq.get('steps') or []
     if not steps:
         errors.append('sequence: steps is empty')
@@ -304,6 +310,8 @@ def run_sequence(dataset, params, filecor: str, image_index: int):
         for f in folders.values():
             for old in (f.glob(f'{stem}_g*.fit') if f.exists() else []):
                 if pattern.fullmatch(old.name):
+                    from LaueTools import indexing_batch as IB
+                    IB.check_fit_delete(old)   # LAUETOOLS_FIT_DELETE_ROOTS: previous analyses are protected
                     old.unlink()
 
     LUT_main, dataset.LUT = dataset.LUT, None   # LUTs are given to IndexSpotsSet (not copied with the trials)
@@ -316,10 +324,13 @@ def run_sequence(dataset, params, filecor: str, image_index: int):
     def total():
         return len(state['records'])
 
+    def cap_of(material):   # max nb of grains of material (None: no limit)
+        return max_per_mat.get(material) if isinstance(max_per_mat, dict) else max_per_mat
+
     def quota(k):
         st = steps[k]
         return (count_step[k] < st['nbGrainstoFind']
-                and (max_per_mat is None or count_material.get(st['key_material'], 0) < max_per_mat)
+                and (cap_of(st['key_material']) is None or count_material.get(st['key_material'], 0) < cap_of(st['key_material']))
                 and (max_grains is None or total() < max_grains))
 
     def note(k, decision, cand=None):

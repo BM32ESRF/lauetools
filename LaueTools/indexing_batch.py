@@ -12,7 +12,7 @@ Used by the notebooks of LaueTools/notebooks/indexation/:
 Typical use::
 
     import LaueTools.indexing_batch as IB
-    cfg = IB.load_config('configs/a321220_MgO.yaml')
+    cfg = IB.load_config('configs/my_experiment.yaml')
     IB.check_config(cfg)
     params = IB.params_from_config(cfg)
     res = IB.index_refine(IB.corfile_path(cfg, 1300), params)          # test on 1 image
@@ -31,10 +31,12 @@ Map conventions (as in all LaueTools notebooks):
 import copy
 import os
 import pickle
+import re
 import time
 import datetime
 import dataclasses
 import shutil
+import subprocess
 import multiprocessing
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -135,8 +137,16 @@ DEFAULT_CONFIG = {
             # spots set A (int n means range(n)). CAUTION max(A) <= MAXINDEXPROBED
             # or 'zones', 'triplets', 'zones+triplets': set A proposed for each image (spots likely to have low
             # Miller indices, see ISS.propose_spots_setA()); then set B = set A if 'spots set B' is None
+            # or 'neighbours', 'intense+neighbours': low indices recognised from the zone lines and the empty
+            # neighbourhood of the spots (no lattice parameters), alone or with the most intense spots
+            # or 'hklclassifier': set A = spots whose hkl class is recognised by a neural network (needs torch and
+            # 'proposal model'), proposed again among the spots not yet indexed for each grain; use nlutmax 3 or 4
             'central spots indices': 10,
-            'proposal nb spots': 10,       # nb of spots proposed by each method
+            'proposal nb spots': 10,       # nb of spots proposed by each method (hklclassifier: 20-30)
+            'proposal model': None,        # hklclassifier: .pt model file (null: env. LAUETOOLS_HKLCLASSIFIER_MODEL)
+            'proposal min score': 0.4,     # hklclassifier: min confidence (0.4: ~99% right hkl class)
+            'proposal max index sum': 10,  # hklclassifier: max |h|+|k|+|l| of the proposed spots
+            'proposal device': None,       # hklclassifier: null (cuda if available), 'cuda' or 'cpu'
             'proposal zones tol': 0.05,    # deg, max distance of a spot to a zone axis (0.03 - 0.08)
             'proposal triplets tol': 0.03,  # deg, tolerance on the angles of a triplet (accurate lattice parameters)
             'proposal nb probed': 200,     # proposal among the first (most intense) spots
@@ -195,7 +205,7 @@ DEFAULT_CONFIG = {
         'MinimumNbIndexedSpots': 20,   # mask map points with less indexed spots
         'LargestMeanPixelResidue': 0.6,  # mask map points with larger mean pixel deviation
         'reference_image_index': None,   # for misorientation maps
-        'symmetry': 'auto',             # 'cubic', None (raw angles) or 'auto' (segmentation, misorientation)
+        'symmetry': 'auto',             # 'auto' (exact rotations of each material, any structure), 'cubic', None (raw angles)
         'laue_group': 'auto',           # IPF colors: 'auto' (from lattice parameters), 'm-3m', '6/mmm', '-3m1', '4/mmm', 'mmm'
     },
     'ub_matrices': {},   # named UB matrices {name: 3x3 list}, usable in run: usepreviousUB
@@ -261,6 +271,10 @@ def _spots_set_change(name: str, value):
     return _compact_indices(ISS.parse_spots_set(value))
 
 
+# strings that a YAML 1.1 parser (yaml.safe_load) reads as booleans or null when written unquoted (ruamel: YAML 1.2)
+_YAML11_AMBIGUOUS = {'y', 'n', 'yes', 'no', 'on', 'off', 'true', 'false', 'null', '~'}
+
+
 def load_config(configfile: Union[str, Path], overrides: Optional[dict] = None) -> dict:
     """read a YAML configuration file and complete it with default values
 
@@ -279,11 +293,18 @@ def load_config(configfile: Union[str, Path], overrides: Optional[dict] = None) 
     if overrides:
         _deep_update(cfg, _rename_former_keys(copy.deepcopy(overrides)))
     cfg['configfile'] = configfile
+    for value in (cfg.get('material', {}).get('mymaterials') or {}).values():   # extinction 'no' written unquoted
+        if isinstance(value, list) and len(value) > 2 and (value[2] is None or isinstance(value[2], bool)):
+            value[2] = 'no'
 
     for section, key in _PATH_KEYS:
         cfg[section][key] = _resolve_path(cfg[section][key], configfile.parent)
+    GT.relocate_config_paths(cfg, _PATH_KEYS, configfile)   # file written on another computer (data copied)
     if cfg['output']['results_folder'] is None:
         cfg['output']['results_folder'] = cfg['output']['fit_folder']
+    dir_ = cfg['indexing']['dict_indexrefine']
+    if isinstance(dir_.get('proposal model'), str):   # hklclassifier model file
+        dir_['proposal model'] = str(_resolve_path(dir_['proposal model'], configfile.parent))
 
     mapdims = cfg['scan']['mapdims']
     if mapdims is not None:
@@ -411,7 +432,22 @@ def check_config(cfg: dict, verbose: bool = True) -> bool:
                       "Add it in mymaterials: {key: [key, [a, b, c, alpha, beta, gamma], extinction]}")
 
     dir_ = cfg['indexing']['dict_indexrefine']
-    if ISS.is_spots_proposal(dir_['central spots indices']):
+    if ISS.is_spots_proposal(dir_['central spots indices']) and \
+            dir_['central spots indices'].replace(' ', '').lower() == 'hklclassifier':
+        import importlib.util   # torch not imported here: cuda must not be initialised before the workers fork
+        if importlib.util.find_spec('torch') is None:
+            errors.append("indexing: 'central spots indices' hklclassifier needs pytorch (pip install lauetools[ml])")
+        model = dir_.get('proposal model') or os.environ.get('LAUETOOLS_HKLCLASSIFIER_MODEL')
+        if not model or not Path(model).is_file():
+            errors.append(f"indexing: hklclassifier model file not found: 'proposal model' = {model}")
+        if int(dir_['nlutmax']) > 4:
+            warnings.append(f"indexing: nlutmax = {dir_['nlutmax']} with hklclassifier: use 3 or 4 (the proposed spots "
+                            "have low indices, a larger LUT only costs time)")
+        if verbose:
+            print(f"spots set A proposed for each grain of each image by the hkl classifier {model} "
+                  f"({dir_.get('proposal nb spots', 10)} spots max, score >= {dir_.get('proposal min score', 0.4)})"
+                  + ('; set B = set A' if dir_.get('spots set B') is None else ''))
+    elif ISS.is_spots_proposal(dir_['central spots indices']):
         if verbose:
             print(f"spots set A proposed for each image by '{dir_['central spots indices']}' "
                   f"({dir_.get('proposal nb spots', 10)} spots per method among the "
@@ -667,6 +703,7 @@ def _write_config(source: Union[str, Path], newfile: Union[str, Path], changes: 
     try:
         from ruamel.yaml import YAML
         from ruamel.yaml.comments import CommentedMap, CommentedSeq
+        from ruamel.yaml.scalarstring import SingleQuotedScalarString
         ryaml = YAML()
         ryaml.preserve_quotes = True
         ryaml.width = 200
@@ -684,6 +721,8 @@ def _write_config(source: Union[str, Path], newfile: Union[str, Path], changes: 
                 for k, v in value.items():
                     cmap[k] = to_yaml(v)
                 return cmap
+            if isinstance(value, str) and value.lower() in _YAML11_AMBIGUOUS:   # e.g. extinction 'no'
+                return SingleQuotedScalarString(value)   # else read back as a boolean by yaml.safe_load
             return value
         newsection = CommentedMap
     except ImportError:
@@ -814,7 +853,7 @@ def save_config(cfg: dict, newfile: Union[str, Path], params: Optional['IndexRef
     `changes`: other parameters given by their name, as in new_config() (e.g. test_image_index=1300).
 
     Example, after a successful test on 1 image:
-        cfg = IB.save_config(cfg, 'configs/a321220_MgO_2grains.yaml', params=params_test)
+        cfg = IB.save_config(cfg, 'configs/my_experiment_2grains.yaml', params=params_test)
 
     Parameters of cfg changed in memory (e.g. icfg['indexing']['e_max'] = 27 in a notebook) are written too.
 
@@ -1173,6 +1212,33 @@ def params_from_config(cfg: dict, build_LUT: bool = True, **kwargs) -> IndexRefi
     return params
 
 
+
+# --------------------------------------------------------------------------------------
+#  protection of the .fit files of previous analyses
+# --------------------------------------------------------------------------------------
+FIT_DELETE_ROOTS_ENV = 'LAUETOOLS_FIT_DELETE_ROOTS'
+
+
+def check_fit_delete(path: Union[str, Path]):
+    """raise PermissionError if the .fit file path may not be deleted: when the environment variable
+    LAUETOOLS_FIT_DELETE_ROOTS is set (folders separated by ':'), .fit files can be deleted (replaced by a new
+    analysis of the image) only under these folders, so that the results of previous analyses elsewhere (e.g. the
+    fitfiles_* folders of a map) are never deleted. Not set: no restriction (usual re-indexing)"""
+    roots = os.environ.get(FIT_DELETE_ROOTS_ENV)
+    if not roots:
+        return
+    p = Path(path).resolve()
+    for r in roots.split(':'):
+        if r and (p == Path(r).resolve() or Path(r).resolve() in p.parents):
+            return
+    raise PermissionError(f'{path}: .fit file of a previous analysis, not deleted ({FIT_DELETE_ROOTS_ENV}={roots}): '
+                          'write the results in a new folder')
+
+
+def protect_fit_files(*allowed_roots: Union[str, Path]):
+    """from now on (this process and the processes it starts), .fit files can be deleted only under allowed_roots"""
+    os.environ[FIT_DELETE_ROOTS_ENV] = ':'.join(str(Path(r).resolve()) for r in allowed_roots)
+
 def index_refine(filename: Union[str, Path], params: IndexRefineParams) -> list:
     """index and refine Laue spots of a .cor file. Write .fit file(s) in params.fit_folder (or in its subfolder,
     see IndexRefineParams.fitfile_folder())
@@ -1335,6 +1401,7 @@ def index_refine(filename: Union[str, Path], params: IndexRefineParams) -> list:
                     rejected.append(grain)
     if rejected:   # grains failing the criteria: .fit files removed, results dropped
         for grain in rejected:
+            check_fit_delete(fitfolder / f'{filecor[:-4]}_g{grain}.fit')
             (fitfolder / f'{filecor[:-4]}_g{grain}.fit').unlink(missing_ok=True)
             dataset.dict_grain_matrix[grain] = None
             dataset.dict_grain_matching_rate[grain] = [0, 0.]
@@ -1631,6 +1698,119 @@ def fitfile_path(cfg: dict, imageindex: int, grainindex: int = 0, fit_folder: Op
     return folder / f"{scan['prefix']}{imageindex:0{scan['nbdigits']}d}_g{grainindex}.fit"
 
 
+def _count_fitfiles(folder: Path) -> int:
+    """nb of .fit files in folder and in its subfolders (one level, layout of fit_subfolders)"""
+    n = 0
+    try:
+        with os.scandir(folder) as it:
+            for e in it:
+                if e.name.endswith('.fit'):
+                    n += 1
+                elif e.is_dir():
+                    with os.scandir(e.path) as it2:
+                        n += sum(1 for e2 in it2 if e2.name.endswith('.fit'))
+    except OSError:
+        pass
+    return n
+
+
+def fit_folder_candidates(cfg: dict, configfile: Optional[Union[str, Path]] = None) -> List[dict]:
+    """folders of .fit files of a map: fit_folder of the configuration, the fitfiles_* folders next to it, in the
+    map folder (<map>/configs/indexing.yaml) and one level below (e.g. pairs_refine_v2, sequence_*).
+    Returns dicts 'folder', 'material' (from fitfiles_<material>[_refined]), 'kind' ('refined': grain-cluster
+    refinement on all the images, cluster_strain_refinement.write_refined_fitfiles(); 'indexing'; 'previous':
+    archived), 'nb_fit', 'modified', best first: refined (fitfiles_<material>_refined[_v<n>], the newest first),
+    indexing, previous, then the most .fit files"""
+    own = Path(cfg['output']['fit_folder'])
+    roots = {own.parent}
+    cf = configfile or cfg.get('configfile')
+    if cf:
+        p = Path(cf).resolve().parent
+        roots.add(p.parent if p.name == 'configs' else p)
+    dirs = {own} if own.is_dir() else set()
+    for r in list(roots):
+        # one level below: e.g. pairs_refine_v2, sequence_*; not the copies of hardware benchmarks (hwbench_*)
+        for d in ([r] + [s for s in r.iterdir() if s.is_dir()
+                         and not s.name.startswith(('fitfiles', '.', 'hwbench')) and not s.name.endswith('_jobs')]
+                  if r.is_dir() else []):
+            try:
+                dirs.update(s for s in d.iterdir() if s.is_dir() and s.name.startswith('fitfiles'))
+            except OSError:
+                continue
+    rows, seen = [], set()
+    for d in sorted(dirs, key=lambda x: len(str(x))):
+        key = d.resolve()
+        if key in seen:   # same folder through a link (/data/visitor -> /gpfs/...)
+            continue
+        seen.add(key)
+        n = _count_fitfiles(d)
+        if not n:
+            continue
+        name = d.name
+        kind = ('previous' if '_previous_' in name else 'refined' if re.search(r'_refined(_v\d+)?$', name)
+                else 'indexing')
+        mm = re.match(r'fitfiles_(.+?)(?:_refined(?:_v\d+)?)?(?:_previous_.*)?$', name)
+        rows.append({'folder': str(d), 'material': mm.group(1) if mm else '', 'kind': kind, 'nb_fit': n,
+                     'modified': time.strftime('%Y-%m-%d %H:%M', time.localtime(d.stat().st_mtime))})
+    order = {'refined': 0, 'indexing': 1, 'previous': 2}
+    # refined: the newest first (fitfiles_<material>_refined_v3 written after fitfiles_<material>_refined)
+    rows = sorted(rows, key=lambda r: r['modified'], reverse=True)
+    return sorted(rows, key=lambda r: (order[r['kind']], 0 if r['kind'] == 'refined' else -r['nb_fit'],
+                                       '' if r['kind'] == 'refined' else r['folder']))
+
+
+def default_fit_folder(cfg: dict, fit_folder: Optional[Union[str, Path]] = None, material: Optional[str] = None,
+                       prefer_refined: bool = True, configfile: Optional[Union[str, Path]] = None,
+                       verbose: bool = True) -> Path:
+    """folder of .fit files shown by the notebooks: fit_folder if given, else the grain-cluster refinement of the
+    map (fitfiles_<material>_refined, all the grains of each image refined, g0 = dominant grain; material default:
+    key_material of the configuration, else the refined folder with the most files), else the fit_folder of the
+    configuration. If it has no .fit file, the other folders of .fit files of the map are proposed (printed) and
+    the best one is used. verbose: table of the candidates (fit_folder_candidates())"""
+    if fit_folder:
+        return Path(fit_folder)
+    cands = fit_folder_candidates(cfg, configfile)
+    material = material or cfg['material']['key_material']
+    own = Path(cfg['output']['fit_folder'])
+    chosen, why = None, ''
+    if own.resolve() in {Path(c['folder']).resolve() for c in cands}:
+        own = next(Path(c['folder']) for c in cands if Path(c['folder']).resolve() == own.resolve())
+    if prefer_refined:
+        refined = [c for c in cands if c['kind'] == 'refined']
+        same = [c for c in refined if c['material'] == material]
+        if same or refined:
+            chosen = Path((same or refined)[0]['folder'])
+            why = 'grain-cluster refinement on all the images (g0 = dominant grain)'
+    if chosen is None and _count_fitfiles(own):
+        chosen, why = own, 'fit_folder of the configuration'
+    if chosen is None and cands:
+        chosen, why = Path(cands[0]['folder']), f'fit_folder of the configuration ({own}) has no .fit file'
+    if chosen is None:
+        chosen, why = own, 'no .fit file found for this map'
+    if verbose:
+        print(f'.fit files: {chosen}\n  ({why})')
+        others = [c for c in cands if Path(c['folder']).resolve() != chosen.resolve()]
+        if others:
+            print('  other folders of .fit files of this map (FIT_FOLDER = one of them):')
+            for c in others[:10]:
+                print(f"    {c['kind']:<9s} {c['material']:<10s} {c['nb_fit']:>7d} files  {c['modified']}  {c['folder']}")
+            if len(others) > 10:
+                print(f'    ... {len(others) - 10} more: IB.fit_folder_candidates(cfg)')
+    return chosen
+
+
+def max_grain_index(fit_folder: Union[str, Path]) -> int:
+    """largest grain index k of the _g<k>.fit files of a folder (and of its subfolders), -1 if none"""
+    best = -1
+    pat = re.compile(r'_g(\d+)\.fit$')
+    for root, _, files in os.walk(fit_folder):
+        for f in files:
+            mm = pat.search(f)
+            if mm:
+                best = max(best, int(mm.group(1)))
+    return best
+
+
 def _corfiles(cfg: dict) -> List[Path]:
     """prefix####.cor files of cor_folder (or of its subfolders), sorted by image index"""
     scan = cfg['scan']
@@ -1822,6 +2002,10 @@ def grain_refinement_tasks(result, analyzer, cluster_ids: Optional[List[int]] = 
                         with envelope_radius): holes where the grain was missed or not the primary grain
             'box': all map points of a box centred on the cluster barycenter, of half size box_halfsize
                    (int, or (half size fast axis, half size slow axis)) in map steps
+            'map': ALL the map points (the orientation of the grain is tested on every image of the map, to
+                   complete exhaustively the set of images of the grain: points where it was missed, not among
+                   the nbGrainstoFind first grains, or buried under other grains). Starting matrices
+                   (start='local'): UB matrix of the grain at the nearest point of the grain, then its reference
     dilate: + map points within `dilate` map steps of the region (grain borders)
     start: 'local': UB matrix of the cluster at this point (or at the nearest point of the cluster),
                     then the cluster reference matrix if the first one does not match
@@ -1837,8 +2021,8 @@ def grain_refinement_tasks(result, analyzer, cluster_ids: Optional[List[int]] = 
 
     if start not in ('local', 'reference'):
         raise ValueError("start must be 'local' or 'reference'")
-    if region not in ('points', 'envelope', 'box'):
-        raise ValueError("region must be 'points', 'envelope' or 'box'")
+    if region not in ('points', 'envelope', 'box', 'map'):
+        raise ValueError("region must be 'points', 'envelope', 'box' or 'map'")
     nrows, ncols = analyzer.check_mapdimension(result.mapdimension)
     stats = result.get_cluster_stats_dict(analyzer, (nrows, ncols))
     if cluster_ids is None:
@@ -1866,6 +2050,8 @@ def grain_refinement_tasks(result, analyzer, cluster_ids: Optional[List[int]] = 
         if region == 'envelope':
             mask |= OC.cluster_envelope(result, analyzer, cid, radius=envelope_radius,
                                         mapdimension=(nrows, ncols))['mask']
+        elif region == 'map':
+            mask[:] = True
         elif region == 'box':
             half_fast, half_slow = (box_halfsize, box_halfsize) if np.ndim(box_halfsize) == 0 else box_halfsize
             row0, col0 = (int(round(v)) for v in stats[cid].mean_position)
@@ -1912,7 +2098,9 @@ def _grain_task_list(cfg: dict, tasks: Dict[int, Dict[int, list]], output_folder
 
 def _grain_params(params: IndexRefineParams) -> IndexRefineParams:
     """parameters of refine_grains(): check orientation and refine only (1 grain per .fit file)"""
-    params = dataclasses.replace(params, skipindexing=True, nbGrainstoFind=1, starting_grainindex=0,
+    # sequence=None: one grain of one material per task (a sequence of steps of the configuration, e.g. Cr then Zr,
+    # would index again the image from scratch and write in the fit folders of the steps)
+    params = dataclasses.replace(params, skipindexing=True, nbGrainstoFind=1, starting_grainindex=0, sequence=None,
                                  ignorefitfileresults=True, writefitfile=True, useinternalmultiprocessing=False,
                                  outputlistindices=False, verbosefilename=False)
     if params.LUT is None:
@@ -1974,7 +2162,7 @@ def run_grain_tasks(alltasks: list, params: IndexRefineParams, nb_cpus: Optional
 def refine_grains(cfg: dict, tasks: Dict[int, Dict[int, list]], params: IndexRefineParams,
                   output_folder: Union[str, Path], nb_cpus: Optional[int] = None, folder_prefix: str = 'grain_',
                   cor_folders: Optional[Dict[int, Union[str, Path]]] = None, result=None,
-                  progress_interval: float = 0.1) -> Dict[int, list]:
+                  progress_interval: float = 0.1, extra: Optional[dict] = None) -> Dict[int, list]:
     """refine again each grain at its images with its own UB matrices (check orientation and refine only,
     no indexing from scratch), in this jupyter session. Same work on the cluster: prepare_slurm_grain_job()
 
@@ -1987,12 +2175,14 @@ def refine_grains(cfg: dict, tasks: Dict[int, Dict[int, list]], params: IndexRef
     cor_folders: {cluster_id: folder of .cor files} replacing the cor_folder of cfg for these grains
             (e.g. .cor files restricted to selected spots, see grain_spots_selection())
     result: ClusterResult of the segmentation (optional, information written in grain_refinement.yaml)
+    extra: other information written in grain_refinement.yaml (e.g. reference matrices of the grains)
 
     Returns {cluster_id: list of results of index_refine()}. Settings are saved in <output_folder>/grain_refinement.yaml
     """
     output_folder = Path(output_folder).expanduser()
     params = _grain_params(params)
-    _write_grain_info(cfg, tasks, params, output_folder, folder_prefix, result=result, cor_folders=cor_folders)
+    _write_grain_info(cfg, tasks, params, output_folder, folder_prefix, result=result, cor_folders=cor_folders,
+                      extra=extra)
     alltasks = _grain_task_list(cfg, tasks, output_folder, folder_prefix, cor_folders)
     results = run_grain_tasks(alltasks, params, nb_cpus=nb_cpus, progress_interval=progress_interval)
     print_grain_refinement(results)
@@ -2005,7 +2195,8 @@ def prepare_slurm_grain_job(cfg: dict, tasks: Dict[int, Dict[int, list]], params
                             machine: str = 'magnifix', nb_cpus: int = 192, time: str = '01:00:00',
                             mem_per_cpu: str = '2000M', nchunks: int = 1, job_name: Optional[str] = None,
                             jobs_folder: Optional[Union[str, Path]] = None, env_setup: Optional[List[str]] = None,
-                            python: Optional[str] = None, mail_user: Optional[str] = None) -> dict:
+                            python: Optional[str] = None, mail_user: Optional[str] = None,
+                            extra: Optional[dict] = None) -> dict:
     """write a slurm job folder doing refine_grains() on the cluster (same arguments + slurm resources as
     prepare_slurm_job()). Submit with submit_slurm_job(job), follow with slurm_job_status(job), and read the
     results with load_slurm_grain_results(job)
@@ -2021,7 +2212,7 @@ def prepare_slurm_grain_job(cfg: dict, tasks: Dict[int, Dict[int, list]], params
     jobdir = _new_jobdir(Path(jobs_folder) if jobs_folder else output_folder.parent / 'slurm_jobs', job_name)
 
     _write_grain_info(cfg, tasks, params_job, output_folder, folder_prefix, result=result, cor_folders=cor_folders,
-                      extra={'slurm_job': str(jobdir)})
+                      extra={**(extra or {}), 'slurm_job': str(jobdir)})
     with open(jobdir / 'job_params.pickle', 'wb') as f:
         pickle.dump({'cfg': cfg, 'params': params_job, 'grain_tasks': alltasks}, f)
     with open(jobdir / 'job_params.txt', 'w') as f:
@@ -2652,7 +2843,15 @@ SLURM_MACHINES = {
     'hpc7': {'partition': 'nice', 'constraint': 'hpc7', 'cpus': 96},
     'hpc8': {'partition': 'nice', 'constraint': 'hpc8', 'cpus': 96},
     'nice': {'partition': 'nice', 'constraint': None, 'cpus': 96},
+    # GPU nodes of the partition magnifix (sinfo -p magnifix -o "%P %G %D %c %N"), shared between jobs (not whole
+    # nodes): frcrg-gpu5h200-01 (2 x H200 141 GB, 64 cpus), frcrg-gpu5l40s-01 (4 x L40S 48 GB, 64 cpus).
+    # 'gres': GPUs asked by each job (--gres); 'cpus': max cpus per job (default: the cpus of the node / its GPUs)
+    'magnifix-h200': {'partition': 'magnifix', 'constraint': None, 'cpus': 64, 'default_cpus': 32,
+                      'gres': 'gpu:nvidia_h200:1'},
+    'magnifix-l40s': {'partition': 'magnifix', 'constraint': None, 'cpus': 64, 'default_cpus': 16,
+                      'gres': 'gpu:nvidia_l40s:1'},
 }
+GPU_MACHINES = tuple(m for m, v in SLURM_MACHINES.items() if v.get('gres'))
 PRIORITY_MACHINE = 'magnifix'         # used when more than FALLBACK_MAX_CPUS cpus are asked
 FALLBACK_MACHINES = ('hpc6', 'hpc7', 'hpc8')
 FALLBACK_MAX_CPUS = 96
@@ -2669,8 +2868,18 @@ def _mem_to_mb(mem: str) -> float:
     return float(mem[:-1]) * factor if factor else float(mem)
 
 
+SLURM_COMMANDS = ('sbatch', 'squeue', 'sacct', 'sinfo', 'scancel')
+
+
 def _run(cmd: List[str], timeout: float = 30):
+    """run a command; a SLURM command not available on this machine (e.g. a beamline workstation) is run through ssh on the
+    submit host of workflowlauncher (LAUETOOLS_SLURM_SUBMIT_HOST)"""
+    import shutil
     import subprocess
+    if cmd and cmd[0] in SLURM_COMMANDS and not shutil.which(cmd[0]):
+        from LaueTools.scripts import workflowlauncher as WL
+        cmd = WL._slurm_command(cmd)
+        timeout = max(timeout, 60)
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
 
@@ -2678,16 +2887,23 @@ def slurm_idle_cpus(machine: str) -> Optional[int]:
     """largest nb of idle cpus on one node of a machine (see SLURM_MACHINES). None if sinfo is not available"""
     mach = SLURM_MACHINES[machine]
     try:
-        out = _run(['sinfo', '-h', '-N', '-p', mach['partition'], '-o', '%N|%f|%C|%T']).stdout
-    except (FileNotFoundError, OSError):
+        res = _run(['sinfo', '-h', '-N', '-p', mach['partition'], '-o', '%N|%f|%C|%T|%G'])
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired):
         return None
+    if res.returncode != 0:   # e.g. ssh to the submit host not possible
+        return None
+    out = res.stdout
     best = 0
     for line in out.splitlines():
         try:
-            node, features, cpus, state = line.split('|')
+            node, features, cpus, state, gres = line.split('|')
         except ValueError:
             continue
         if mach['constraint'] and mach['constraint'] not in features.split(','):
+            continue
+        # GPU machine: only the nodes with its type of GPU; cpu machine: not the GPU nodes
+        gpu_type = mach['gres'].rsplit(':', 1)[0] if mach.get('gres') else None
+        if (gpu_type and gpu_type not in gres) or (not gpu_type and 'gpu' in gres.lower()):
             continue
         if any(bad in state for bad in ('down', 'drain', 'fail', 'maint', 'reserved')):
             continue
@@ -2737,8 +2953,9 @@ def _check_slurm_resources(machine: str, nb_cpus: int, mem_per_cpu: str, nchunks
                        f"{mach['cpus']}")
         nb_cpus = mach['cpus']
     elif nb_cpus > mach['cpus']:
-        GT.printyellow(f"{machine} has {mach['cpus']} cpus per node: nb_cpus set to {mach['cpus']}")
-        nb_cpus = mach['cpus']
+        ncpu = mach.get('default_cpus', mach['cpus'])   # GPU node: its share of cpus per GPU
+        GT.printyellow(f"{machine} has {mach['cpus']} cpus per node: nb_cpus set to {ncpu}")
+        nb_cpus = ncpu
 
     if _mem_to_mb(mem_per_cpu) < MIN_MEM_PER_CPU_MB:
         GT.printyellow(f'mem_per_cpu={mem_per_cpu} is too small (worker processes would be OOM killed and the job '
@@ -2778,6 +2995,8 @@ def _write_slurm_script(jobdir: Path, module: str, job_name: str, machine: str, 
              f"#SBATCH --partition={mach['partition']}"]
     if mach['constraint']:
         lines.append(f"#SBATCH --constraint={mach['constraint']}")
+    if mach.get('gres'):
+        lines.append(f"#SBATCH --gres={mach['gres']}")
     lines += ['#SBATCH --nodes=1',
               '#SBATCH --ntasks=1',
               f'#SBATCH --cpus-per-task={nb_cpus}',
@@ -2918,6 +3137,60 @@ def slurm_job_status(job: Union[dict, str, Path], nblines: int = 3):
             print(f'{logfile.name}: {done}/{total} images ({100 * int(done) / int(total):.0f}%)')
         last = [line for line in text.replace('\r', '\n').splitlines() if line.strip()][-nblines:]
         print('    ' + '\n    '.join(last))
+
+
+SLURM_FINAL_STATES = ('COMPLETED', 'CANCELLED', 'FAILED', 'TIMEOUT', 'OUT_OF_MEMORY', 'NODE_FAIL', 'PREEMPTED',
+                      'BOOT_FAIL', 'DEADLINE')
+
+
+def wait_slurm_job(job: Union[dict, str, Path], poll: float = 30., verbose: bool = True) -> Optional[str]:
+    """wait for the end of the job(s) of prepare_slurm_job() / submit_slurm_job() (all the chunks of a job array):
+    the job id is no longer in squeue. Returns the final state (sacct, e.g. 'COMPLETED', 'FAILED', 'TIMEOUT'), None
+    if the job was not submitted"""
+    job = load_slurm_job(job)
+    job_id = job.get('job_id')
+    if not job_id:
+        GT.printyellow('job not submitted (no job id)')
+        return None
+    t0 = time.time()
+    last = None
+    failures = 0
+    while True:
+        try:
+            res = _run(['squeue', '-h', '-j', str(job_id), '-o', '%T'])
+            states = sorted(set(res.stdout.split())) if res.returncode == 0 else None
+            if res.returncode != 0 and 'invalid job id' in (res.stderr or '').lower():
+                states = []   # job no longer known by SLURM (ended or cancelled some time ago)
+        except Exception:
+            states = None
+        if states == []:
+            break
+        if states is None:   # squeue failed: the job may be over (sacct knows it)
+            failures += 1
+            if failures >= 3:
+                try:
+                    out = _run(['sacct', '-X', '-n', '-j', str(job_id), '-o', 'State%20']).stdout.split()
+                except Exception:
+                    out = []
+                if out and all(s.rstrip('+') in SLURM_FINAL_STATES for s in out):
+                    break
+        else:
+            failures = 0
+        if verbose and states and states != last:
+            print(f"job {job_id} ({Path(job['jobdir']).name}): {', '.join(states)} after {time.time() - t0:.0f} s",
+                  flush=True)
+            last = states
+        time.sleep(poll)
+    try:
+        out = _run(['sacct', '-X', '-n', '-j', str(job_id), '-o', 'State%20']).stdout.split()
+    except Exception:
+        out = []
+    state = ','.join(sorted(set(s.rstrip('+') for s in out))) or 'unknown'
+    parts = len(list(Path(job['jobdir']).glob('allresults_part*.pickle')))
+    message = (f"job {job_id} ended: {state} after {time.time() - t0:.0f} s, {parts}/{job['nchunks']} result "
+               f"file(s) (logs: {job['jobdir']}/logs)")
+    (GT.printgreen if state == 'COMPLETED' and parts >= job['nchunks'] else GT.printyellow)(message)
+    return state
 
 
 def load_slurm_results(job: Union[dict, str, Path]) -> Optional[list]:

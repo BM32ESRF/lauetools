@@ -3736,3 +3736,99 @@ def buildrandomrois(n, maxnbpixels=2015):
     
     n: number of position"""
     return np.random.randint(maxnbpixels,size=(n,2))
+
+
+# --------------------------------------------------------------------------------------
+#  PATHS OF CONFIGURATION FILES WRITTEN ON ANOTHER COMPUTER (data copied or moved)
+# --------------------------------------------------------------------------------------
+EXPERIMENT_DATA_FOLDERS = ('RAW_DATA', 'PROCESSED_DATA')
+_RELOCATION_PRINTED = set()   # (configfile, old prefix): message printed once
+
+
+def experiment_root(path) -> Union[Path, None]:
+    """folder of an experiment containing RAW_DATA and PROCESSED_DATA (e.g. /data/visitor/<proposal>/bm32/<date>)
+    of a path inside one of them (last RAW_DATA or PROCESSED_DATA of the path), None if the path is not in one"""
+    parts = Path(path).parts
+    for k in range(len(parts) - 1, 0, -1):
+        if parts[k] in EXPERIMENT_DATA_FOLDERS:
+            return Path(*parts[:k])
+    return None
+
+
+def _env_path_map() -> List[Tuple[Path, Path]]:
+    """LAUETOOLS_PATH_MAP='/data/visitor=/home/{user}/data;/old=/new': prefixes of paths replaced when missing"""
+    pairs = []
+    for item in os.environ.get('LAUETOOLS_PATH_MAP', '').split(';'):
+        if '=' in item:
+            old, new = item.split('=', 1)
+            if old.strip() and new.strip():
+                pairs.append((Path(old.strip()), Path(os.path.expanduser(new.strip()))))
+    return pairs
+
+
+def path_relocation(paths, configfile) -> List[Tuple[Path, Path]]:
+    """(old prefix, new prefix) of the paths of a configuration file written on another computer, or before the data
+    were moved: the configuration file is in an experiment (<root>/PROCESSED_DATA/... or RAW_DATA/...) and its
+    stored absolute paths are in an experiment folder that does not exist here, e.g. written at the ESRF with
+    /data/visitor/{proposal}/bm32/{date}/... and read in /home/{user}/data/{proposal}/bm32/{date}/PROCESSED_DATA/...:
+    old prefix /data/visitor, new prefix /home/{user}/data (same end of the experiment folder, so that paths of other
+    sessions of the experiment, e.g. a calibration of another date, are also found). Then LAUETOOLS_PATH_MAP"""
+    mapping = []
+    local_root = experiment_root(Path(configfile).resolve().parent)
+    if local_root is not None:
+        best = None
+        for p in paths:
+            if p in (None, '') or not Path(str(p)).is_absolute() or os.path.exists(str(p)):
+                continue
+            root = experiment_root(p)
+            if root is None or os.path.exists(root) or root == local_root:
+                continue
+            a, b = root.parts[::-1], local_root.parts[::-1]
+            n = 0
+            while n < min(len(a), len(b)) - 1 and a[n] == b[n]:
+                n += 1
+            if best is None or n > best[0]:
+                best = (n, root)
+        if best is not None:
+            n, root = best
+            mapping.append((Path(*root.parts[:len(root.parts) - n]), Path(*local_root.parts[:len(local_root.parts) - n]))
+                           if n else (root, local_root))
+    return mapping + _env_path_map()
+
+
+def relocate_path(path, mapping):
+    """path with the prefix of mapping (path_relocation()) replaced, if the path does not exist; else unchanged"""
+    if path in (None, '') or not mapping:
+        return path
+    ppath = Path(str(path))
+    if not ppath.is_absolute() or os.path.exists(ppath):
+        return path
+    for old, new in mapping:
+        try:
+            rest = ppath.relative_to(old)
+        except ValueError:
+            continue
+        newpath = new / rest
+        return newpath if isinstance(path, Path) else str(newpath)
+    return path
+
+
+def relocate_config_paths(cfg: dict, path_keys, configfile, verbose: bool = True) -> dict:
+    """paths (cfg[section][key] for path_keys) of a configuration written on another computer (or before the data
+    were moved) replaced by the same paths in the experiment of the configuration file (see path_relocation())"""
+    values = [cfg.get(section, {}).get(key) for section, key in path_keys if isinstance(cfg.get(section), dict)]
+    mapping = path_relocation(values, configfile)
+    if not mapping:
+        return cfg
+    changed = False
+    for section, key in path_keys:
+        if isinstance(cfg.get(section), dict) and key in cfg[section]:
+            new = relocate_path(cfg[section][key], mapping)
+            changed |= new is not cfg[section][key] and str(new) != str(cfg[section][key])
+            cfg[section][key] = new
+    if changed and verbose:
+        for old, new in mapping:
+            if (str(configfile), str(old)) not in _RELOCATION_PRINTED:
+                _RELOCATION_PRINTED.add((str(configfile), str(old)))
+                printyellow(f'paths of {Path(configfile).name} in {old} (not found here) read in {new}')
+    return cfg
