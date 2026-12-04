@@ -65,10 +65,8 @@ else:
 
     import wx.adv as wxadv
 
-from LaueTools.indexingImageMatching import ComputeGnomon_2
 from LaueTools.indexingSpotsSet import spotsset
 from LaueTools.lauecore import SimulateResult
-from LaueTools.graingraph import give_bestclique
 from LaueTools.LaueGeometry import Compute_data2thetachi
 from LaueTools.GUI.LaueSimulatorGUI import parametric_Grain_Dialog3
 
@@ -371,6 +369,18 @@ class LaueToolsGUImainframe(wx.Frame):
                 item = SimulationMenu.Append(_id, label, helpText)
                 self.Bind(wx.EVT_MENU, handler, item)
 
+        PeakShapeMenu = wx.Menu()
+        for _id, label, helpText, handler in [
+            (wx.ID_ANY, "&Rotations && Slip Systems from Spot Shapes",
+                "Open a Laue pattern image and a .fit file (UB, material): simulation of rotation-induced spot "
+                "elongations, recognition of rotation axes and slip systems from the 2D spot shapes",
+                self.OnSpotShapeRotations)]:
+            if _id is None:
+                PeakShapeMenu.AppendSeparator()
+            else:
+                item = PeakShapeMenu.Append(_id, label, helpText)
+                self.Bind(wx.EVT_MENU, handler, item)
+
         HelpMenu = wx.Menu()
         for _id, label, helpText, handler in [
             (5051, "&Tutorial", "Tutorial", self.OnTutorial),
@@ -396,6 +406,7 @@ class LaueToolsGUImainframe(wx.Frame):
         # menuBar.Append(RefinementMenu, '&Refinement')
         # menuBar.Append(FileSequenceMenu, '&Sequence')
         menuBar.Append(SimulationMenu, "&Simulation")
+        menuBar.Append(PeakShapeMenu, "&PeakShape")
         # menuBar.Append(DefaultParametersMenu, '&Parameters')
         menuBar.Append(HelpMenu, "&Help")
         menuBar.Append(QuitMenu, "&Quit")
@@ -1550,6 +1561,20 @@ class LaueToolsGUImainframe(wx.Frame):
         self.DataSet.writecorFile_unindexedSpots(corfilename=filename, dirname=self.dirname)
 
     # --- ---------------- Simulation Functions
+    def OnSpotShapeRotations(self, _):
+        """open the peak shape analysis board (image + .fit file): simulation of rotation-induced spot shapes,
+        rotation axes and slip systems (GUI/SpotShapeRotationsGUI.py)"""
+        from LaueTools.GUI.SpotShapeRotationsGUI import open_spotshape_gui
+        imagefile = None
+        if self.imgfilename and self.imgdirname:
+            f = os.path.join(self.imgdirname, self.imgfilename)
+            if os.path.isfile(f):
+                imagefile = f
+        detector = {"calib": list(self.defaultParam)[:5], "pixelsize": self.pixelsize,
+                    "framedim": self.framedim, "CCDLabel": self.CCDLabel, "kf_direction": self.kf_direction}
+        open_spotshape_gui(self, imagefile=imagefile, detector=detector,
+                           key_material=self.key_material, autoload=False)
+
     def onParametricLaueSimulator(self, _):
         """
         Method launching polycrystal simulation Board
@@ -1732,6 +1757,7 @@ class LaueToolsGUImainframe(wx.Frame):
         dataselected = createselecteddata((self.data_theta * 2, self.data_chi, self.data_I),
                                                 np.arange(len(self.data_theta)),
                                                 len(self.data_theta))[0]
+        from LaueTools.indexingImageMatching import ComputeGnomon_2   # imported when needed (faster start)
         self.data_gnomonx, self.data_gnomony = ComputeGnomon_2(dataselected)
 
     def select_exp_spots(self):
@@ -2277,7 +2303,7 @@ class CliquesFindingBoard(wx.Frame):
 
     def OnLoadAnglesFile(self, _):
         """ load specific lut angles """
-        # lutfolder = '/home/micha/LaueToolsPy3/LaueTools/'
+        # lutfolder = '/home/{user}/LaueToolsPy3/LaueTools/'
         # lutfilename = 'sortedanglesCubic_nLut_5_angles_18_60.angles'
         # LUTfilename = os.path.join(lutfolder,lutfilename)
 
@@ -2322,6 +2348,7 @@ class CliquesFindingBoard(wx.Frame):
 
         fullpath = os.path.join(self.parent.dirnamepklist, self.parent.DataPlot_filename,)
 
+        from LaueTools.graingraph import give_bestclique   # imported when needed (networkx: faster start)
         res_cliques = give_bestclique(fullpath, nbmax_probed, ang_tol,
                                                     nodes=Nodes, col_Int=-1,
                                                     LUTfilename=self.LUTfilename,

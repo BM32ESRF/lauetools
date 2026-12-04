@@ -520,6 +520,10 @@ class Plot_RefineFrame(wx.Frame):
         self.btnstoreUBmat = wx.Button(self.panel, -1, "Store UBMat")
         self.btnstoreUBmat.Bind(wx.EVT_BUTTON, self.OnStoreMatrix)
 
+        self.btnpeakshape = wx.Button(self.panel, -1, "Peak Shapes")
+        self.btnpeakshape.Bind(wx.EVT_BUTTON, self.OnPeakShapeAnalysis)
+        self.last_fitfile = None  # last .fit file written by "Save Results"
+
         self.use_forfit1 = wx.RadioButton(self.panel, -1, "", style=wx.RB_GROUP)
         self.use_forfit2 = wx.RadioButton(self.panel, -1, "")
         self.use_forfit3 = wx.RadioButton(self.panel, -1, "")
@@ -623,6 +627,10 @@ class Plot_RefineFrame(wx.Frame):
 
         self.btnstoreUBmat.SetToolTipString("Store in LaueToolsGUI software the current refined "
         "orientation matrix.")
+
+        self.btnpeakshape.SetToolTipString("Peak shape analysis of this grain: open the image and the current "
+        "(refined) orientation matrix in the board of simulation of rotation-induced spot shapes and "
+        "recognition of rotation axes and slip systems.")
 
         self.pointButton5.SetToolTipString('Accept the current (refined) model to index the spots. '
         'Within "angular tolerance" each exp. spot will get the hkl of the nearest simulated '
@@ -769,6 +777,7 @@ class Plot_RefineFrame(wx.Frame):
         finalbtnSizer.Add(self.btnstoreUBmat, 0, wx.ALL)
         finalbtnSizer.Add(self.svbutton, 0, wx.ALL)
         finalbtnSizer.Add(self.pointButton5, 0, wx.ALL)  # validate matching
+        finalbtnSizer.Add(self.btnpeakshape, 0, wx.ALL)
 
         hbox = wx.BoxSizer(wx.HORIZONTAL)
         hbox.Add(self.txt1, 0, wx.ALL)
@@ -2902,8 +2911,50 @@ class Plot_RefineFrame(wx.Frame):
                             columnsname=columnsname,
                             dict_matrices=dict_matrices,
                             modulecaller="PlotRefineGUI.py")
+        self.last_fitfile = fullpath
+        self.last_fitfile_UB = np.array(self.UBmat, dtype=float)
 
         wx.MessageBox("Fit results saved in %s" % fullpath, "INFO")
+
+    def OnPeakShapeAnalysis(self, _):
+        """open the peak shape analysis board (GUI/SpotShapeRotationsGUI.py) preset with the image, the current
+        orientation matrix (and the last saved .fit file), the material and the detector of this window"""
+        from .SpotShapeRotationsGUI import open_spotshape_gui
+        from .. import spotshape_rotations as SR
+
+        peaklist = os.path.join(self.dirname or "", self.DataPlot_filename or "")
+        fitfile = getattr(self, "last_fitfile", None)
+        if fitfile is not None and not os.path.isfile(fitfile):
+            fitfile = None
+        # image: loaded in this window, else the one of the main window, else guessed from the peak list name
+        imagefile = getattr(self, "fullpathimagefile", None)
+        if not imagefile or not os.path.isfile(str(imagefile)):
+            imagefile = None
+            mf = self.mainframe
+            if getattr(mf, "imgfilename", None) and getattr(mf, "imgdirname", None):
+                f = os.path.join(mf.imgdirname, mf.imgfilename)
+                if os.path.isfile(f) and (os.path.splitext(os.path.basename(f))[0]
+                                          == os.path.splitext(os.path.basename(peaklist))[0]):
+                    imagefile = f
+        if imagefile is None:
+            imagefile = SR.guess_image_file(fitfile or peaklist, peaklist)
+        image = None
+        if imagefile is None and self.ImageArrayInit is not None:
+            image = self.ImageArrayInit
+        try:
+            emin, emax = float(self.SimulParam[1]), float(self.SimulParam[2])
+        except (TypeError, IndexError, ValueError):
+            emin, emax = 5.0, 27.0
+        detector = {"calib": list(self.CCDcalib)[:5], "pixelsize": self.pixelsize, "framedim": self.framedim,
+                    "CCDLabel": self.CCDLabel, "kf_direction": self.kf_direction}
+        # the .fit file is used for its UB only if it holds the current UB
+        UB = np.array(self.UBmat, dtype=float)
+        if fitfile is not None and not np.allclose(getattr(self, "last_fitfile_UB", np.zeros((3, 3))), UB):
+            fitfile = None
+        if imagefile is None and image is None:
+            wx.MessageBox("Image of %s not found: choose it in the peak shape board" % peaklist, "INFO")
+        open_spotshape_gui(self, imagefile=imagefile, fitfile=fitfile, UB=UB, key_material=self.key_material,
+                           detector=detector, image=image, emin=emin, emax=emax)
 
     def Simulate_Pattern(self):
         """
