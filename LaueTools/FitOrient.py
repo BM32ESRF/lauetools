@@ -12,6 +12,7 @@ https://gitlab.esrf.fr/micha/lauetools/
 __author__ = "Jean-Sebastien Micha, CRG-IF BM32 @ ESRF"
 
 
+import os
 from scipy.optimize import leastsq, least_squares
 import numpy as np
 
@@ -941,6 +942,42 @@ def error_function_strain_with_two_orientations(param_strain, DATA_Q, allparamet
         return distanceterm
 
 
+# Fast strain + orientation refinement (default; LAUETOOLS_FAST_STRAIN_FIT=0: as before).
+# error_function_on_demand_strain() returns the distances sqrt(dx**2 + dy**2): its jacobian is singular at
+# zero distance and leastsq (finite differences) needs ~3000 evaluations to converge. The residues (dx, dy) give the
+# same objective sum(w**2 * (dx**2 + dy**2)) with a smooth jacobian: ~40 evaluations, equal or lower objective.
+FAST_STRAIN_FIT = os.environ.get('LAUETOOLS_FAST_STRAIN_FIT', '1') == '1'
+
+
+def _strain_orient_matrix(p, initrot):
+    """deltamat . initrot . strain matrix of the 8 parameters of fit_on_demand_strain (5 strain + 3 angles in deg)"""
+    a1, a2, a3 = p[5] * DEG, p[6] * DEG, p[7] * DEG
+    c1, s1, c2, s2, c3, s3 = np.cos(a1), np.sin(a1), np.cos(a2), np.sin(a2), np.cos(a3), np.sin(a3)
+    m1 = np.array([[c1, 0, s1], [0, 1, 0], [-s1, 0, c1]])
+    m2 = np.array([[1, 0, 0], [0, c2, s2], [0, -s2, c2]])
+    m3 = np.array([[c3, -s3, 0], [s3, c3, 0], [0, 0, 1]])
+    V = np.array([[1.0, p[2], p[3]], [0, p[0], p[4]], [0, 0, p[1]]])
+    return m3 @ m2 @ m1 @ initrot @ V
+
+
+def _fast_strain_residues(miller, allparameters, nspots, pixX, pixY, initrot, Bmat, pixelsize, weights,
+                          kf_direction, depth):
+    """residues (dx, dy) * weight / sum(weights) in pixel for the 8 parameters of fit_on_demand_strain"""
+    BH = np.asarray(Bmat, dtype=np.float64) @ np.take(np.asarray(miller, dtype=np.float64), nspots, axis=0).T
+    initrot = np.asarray(initrot, dtype=np.float64)
+    calib = [float(v) for v in allparameters[:5]]
+    pixX = np.asarray(pixX, dtype=np.float64)
+    pixY = np.asarray(pixY, dtype=np.float64) - depth / 1000. / pixelsize / np.sin(40. * DEG)
+    w = 1. if weights is None else np.asarray(weights, dtype=np.float64) / np.sum(weights)
+
+    def residues(p):
+        q = _strain_orient_matrix(p, initrot) @ BH
+        twthe, chi = F2TC.from_qunit_to_twchi(q / np.sqrt(np.sum(q ** 2, axis=0)))
+        X, Y = F2TC.calc_xycam_from2thetachi(twthe, chi, calib, pixelsize=pixelsize, kf_direction=kf_direction)[:2]
+        return np.concatenate(((X - pixX) * w, (Y - pixY) * w))
+    return residues
+
+
 def fit_on_demand_strain(starting_param, miller, allparameters,
                         _error_function_on_demand_strain, arr_indexvaryingparameters,
                         nspots, pixX, pixY,
@@ -1014,7 +1051,13 @@ def fit_on_demand_strain(starting_param, miller, allparameters,
                                                     depth)
 
     # LEASTSQUARE
-    res = leastsq(_error_function_on_demand_strain,
+    if (FAST_STRAIN_FIT and _error_function_on_demand_strain is error_function_on_demand_strain
+            and list(arr_indexvaryingparameters) == list(range(5, 13)) and kf_direction in ('Z>0', 'X>0', 'X<0')):
+        res = leastsq(_fast_strain_residues(miller, allparameters, nspots, pixX, pixY, initrot, Bmat, pixelsize,
+                                            weights, kf_direction, depth),
+                      param_strain_0, maxfev=5000, full_output=1, xtol=1.0e-11, epsfcn=0.0, **kwd)
+    else:
+        res = leastsq(_error_function_on_demand_strain,
                     param_strain_0,
                     args=(miller, allparameters, arr_indexvaryingparameters, nspots, pixX, pixY),
                     maxfev=5000,
