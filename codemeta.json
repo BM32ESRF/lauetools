@@ -10,7 +10,6 @@
                 "type": "Organization",
                 "name": "UMR SyMMES CNRS/CEA-Grenoble/IRIG"
             },
-            "email": "micha@esrf.fr",
             "familyName": "MICHA",
             "givenName": "Jean-Sébastien"
         },
@@ -25,7 +24,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "odile.robach@esrf.fr",
             "familyName": "Robach",
             "givenName": "Odile"
         },
@@ -36,7 +34,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "samuel.tardif@cea.fr",
             "familyName": "Tardif",
             "givenName": "Samuel"
         }
@@ -50,7 +47,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "loic.renversade@gmail.com",
             "familyName": "Renversade",
             "givenName": "Loïc"
         },
@@ -61,7 +57,6 @@
                 "type": "Organization",
                 "name": "Université Grenoble Alpes, CEA-Grenoble/IRIG/MEM"
             },
-            "email": "rpurushottam@xnovotech.com",
             "familyName": "Purushottam Raj Purohit",
             "givenName": "Ravi Raj Purohit"
         },
@@ -72,7 +67,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "fanny.grennerat@gmail.com",
             "familyName": "Grennerat",
             "givenName": "Fanny"
         },
@@ -83,7 +77,6 @@
                 "type": "Organization",
                 "name": "Max Planck Institut für Eisenforschung, Düsseldorf"
             },
-            "email": "jeanbaptiste.molin@gmail.com",
             "familyName": "Molin",
             "givenName": "Jean-Baptiste"
         },
@@ -94,7 +87,6 @@
                 "type": "Organization",
                 "name": "ENSAM, PIMM, Paris"
             },
-            "email": "jean-baptiste.marijon@ensam.eu",
             "familyName": "Marijon",
             "givenName": "Jean-Baptiste"
         },
@@ -105,7 +97,6 @@
                 "type": "Organization",
                 "name": "KIT, IAM-MMI, Karlsruhe"
             },
-            "email": "robin.freville@kit.edu",
             "familyName": "Fréville",
             "givenName": "Robin"
         },
@@ -116,7 +107,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "Sergio.bongiorno@cea.fr",
             "familyName": "Bongiorno",
             "givenName": "Sergio"
         },
@@ -127,7 +117,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "beatriz.degoesfoschiani@cea.fr",
             "familyName": "De Goes Foschiani",
             "givenName": "Beatriz"
         },
@@ -138,7 +127,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "robin.richard@cea.fr",
             "familyName": "Richard",
             "givenName": "Robin"
         },
@@ -149,7 +137,6 @@
                 "type": "Organization",
                 "name": "CEA-Grenoble/IRIG/MEM/NRX"
             },
-            "email": "clement.ribart@cea.fr",
             "familyName": "Ribart",
             "givenName": "Clément"
         }
@@ -157,7 +144,7 @@
     "dateCreated": "2009-09-01",
     "dateModified": "2026-12-01",
     "datePublished": "2010-01-01",
-    "description": "LaueTools handles data from X-ray Laue microdiffraction",
+    "description": "LaueTools for X-ray Laue microdiffraction data analysis (reduction, visualisation, postprocessing",
     "keywords": [
         "X-ray scattering",
         "Laue diffraction",
@@ -165,6 +152,12 @@
         "microstructure",
         "crystal orientation",
         "crystal strain",
+        "stress",
+        "fluorescence",
+        "depth resolution",
+        "2D mapping",
+        "3D mapping",
+        "grain mapping",
         "crystallography",
         "crystal lattice parameters"
     ],
