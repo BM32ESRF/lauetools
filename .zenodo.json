@@ -1,0 +1,90 @@
+{
+  "title": "LaueTools",
+  "upload_type": "software",
+  "version": "3.3.0",
+  "license": "CECILL-B",
+  "access_right": "open",
+  "language": "eng",
+  "description": "<p>LaueTools: analysis of X-ray Laue microdiffraction data. New in version 3.3: indexation of crowded multigrain patterns from pairs of spots with recognised hkl (neural networks, GPU matching rates); spots set A from zone lines and neighbourhoods; unknown cell from a single pattern; refinement of each grain on all the images of a map with rejection of suspicious spots; depth of grains inferred from the intensities of Laue spots and 3D stacking; quick DAXM of grids and 3D grains; reconstruction of the scattered intensity versus depth around the spots; lattice rotation axes from spot shapes.</p>",
+  "creators": [
+    {
+      "name": "Micha, Jean-Sébastien",
+      "affiliation": "UMR SyMMES CNRS/CEA-Grenoble/IRIG",
+      "orcid": "0000-0002-2027-8283"
+    },
+    {
+      "name": "Robach, Odile",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "orcid": "0000-0003-2738-7279"
+    },
+    {
+      "name": "Tardif, Samuel",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "orcid": "0000-0002-1786-8581"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Renversade, Loïc",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    },
+    {
+      "name": "Purushottam Raj Purohit, Ravi",
+      "affiliation": "Université Grenoble Alpes, CEA-Grenoble/IRIG/MEM",
+      "orcid": "0000-0002-1232-6716",
+      "type": "Other"
+    },
+    {
+      "name": "Grennerat, Fanny",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    },
+    {
+      "name": "Ribart, Clément",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    },
+    {
+      "name": "Richard, Robin",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    },
+    {
+      "name": "Molin, Jean-Baptiste",
+      "affiliation": "Max Planck Institut für Eisenforschung, Düsseldorf",
+      "type": "Other"
+    },
+    {
+      "name": "Marijon, Jean-Baptiste",
+      "affiliation": "ENSAM, PIMM, Paris",
+      "type": "Other"
+    },
+    {
+      "name": "Fréville, Robin",
+      "affiliation": "KIT, IAM-MMI, Karlsruhe",
+      "orcid": "0000-0001-8882-2153",
+      "type": "Other"
+    },
+    {
+      "name": "Bongiorno, Sergio",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    },
+    {
+      "name": "De Goes Foschiani, Beatriz",
+      "affiliation": "CEA-Grenoble/IRIG/MEM/NRX",
+      "type": "Other"
+    }
+  ],
+  "keywords": [
+    "X-ray scattering",
+    "Laue diffraction",
+    "Laue microscopy",
+    "microstructure",
+    "crystal orientation",
+    "crystal strain",
+    "crystallography",
+    "crystal lattice parameters"
+  ]
+}
