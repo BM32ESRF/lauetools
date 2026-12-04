@@ -130,6 +130,28 @@
             "email": "beatriz.degoesfoschiani@cea.fr",
             "familyName": "De Goes Foschiani",
             "givenName": "Beatriz"
+        },
+        {
+            "id": "_:contributor_9",
+            "type": "Person",
+            "affiliation": {
+                "type": "Organization",
+                "name": "CEA-Grenoble/IRIG/MEM/NRX"
+            },
+            "email": "robin.richard@cea.fr",
+            "familyName": "Richard",
+            "givenName": "Robin"
+        },
+        {
+            "id": "_:contributor_10",
+            "type": "Person",
+            "affiliation": {
+                "type": "Organization",
+                "name": "CEA-Grenoble/IRIG/MEM/NRX"
+            },
+            "email": "clement.ribart@cea.fr",
+            "familyName": "Ribart",
+            "givenName": "Clément"
         }
     ],
     "dateCreated": "2009-09-01",
@@ -146,7 +168,7 @@
         "crystallography",
         "crystal lattice parameters"
     ],
-    "license": "https://spdx.org/licenses/MIT",
+    "license": "https://spdx.org/licenses/CECILL-B",
     "name": "LaueTools",
     "operatingSystem": [
         "Linux",
