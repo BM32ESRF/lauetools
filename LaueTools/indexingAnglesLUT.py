@@ -755,6 +755,67 @@ def internal_ncpus() -> int:
     return max(1, min(ncpus - 1, INTERNAL_MAX_CPUS))
 
 
+# matching rates of the candidate matrices of getOrientMatrices() on a GPU (matchingrate_gpu, same counts as
+# matchingrate.Angular_residues_np): 'auto' = on a GPU if torch finds one and a central spot has at least
+# MR_GPU_MIN_MATRICES matrices (otherwise cpu); 'cpu' = always on the cpus; 'cuda', 'cuda:1' = this GPU (same minimum).
+# Set by set_matching_rate_device() or the environment variable LAUETOOLS_MR_DEVICE (inherited by worker processes)
+MR_DEVICE_DEFAULT = 'auto'
+MR_DEVICE = os.environ.get('LAUETOOLS_MR_DEVICE') or MR_DEVICE_DEFAULT
+MR_GPU_MIN_MATRICES = int(os.environ.get('LAUETOOLS_MR_GPU_MIN', 50))
+_MR_GPU_STATE = {'auto': None, 'failed': False}
+
+
+def set_matching_rate_device(device=None):
+    """matching rates of getOrientMatrices(): 'auto' (GPU if any, for >= MR_GPU_MIN_MATRICES matrices), 'cpu' (or
+    None), 'cuda', 'cuda:0'...; also sets LAUETOOLS_MR_DEVICE for the processes started afterwards"""
+    global MR_DEVICE
+    MR_DEVICE = device or 'cpu'
+    os.environ['LAUETOOLS_MR_DEVICE'] = MR_DEVICE
+    _MR_GPU_STATE['failed'] = False
+
+
+def matching_rate_device(nb_matrices: int = 10 ** 9):
+    """device of the matching rates of nb_matrices candidate matrices ('cuda'...) or None (cpu)"""
+    if MR_DEVICE in (None, '', 'cpu') or _MR_GPU_STATE['failed'] or nb_matrices < MR_GPU_MIN_MATRICES:
+        return None
+    if MR_DEVICE == 'auto':
+        if _MR_GPU_STATE['auto'] is None:
+            try:
+                import torch
+                _MR_GPU_STATE['auto'] = 'cuda' if torch.cuda.is_available() else ''
+            except Exception:
+                _MR_GPU_STATE['auto'] = ''
+        return _MR_GPU_STATE['auto'] or None
+    return MR_DEVICE
+
+
+def _matching_rates_gpu(matrices, twiceTheta_exp, Chi_exp, MR_tol_angle, key_material, energy_max,
+                        detectorparameters, dictmaterials, ResolutionAngstrom, fastmode=True, maxnbspots=10000):
+    """(nb_close, nb_theo, mean, max, std of the close residues) of all matrices on the GPU, or None (cpu then): no
+    GPU device (matching_rate_device()), ResolutionAngstrom, kf_direction other than Z>0, or a GPU error (e.g. out of
+    memory: then cpu for the rest of this process)"""
+    device = matching_rate_device(len(matrices))
+    if device is None or ResolutionAngstrom:
+        return None
+    if detectorparameters is not None and detectorparameters.get('kf_direction', 'Z>0') != 'Z>0':
+        return None
+    try:
+        from . import matchingrate_gpu as MRG
+        g = MRG.get(key_material, 5, energy_max, detectorparameters, dictmaterials, device)
+        return g.count(np.asarray(matrices, float), np.asarray(twiceTheta_exp, float), np.asarray(Chi_exp, float),
+                       ang_tol=MR_tol_angle, maxnbspots=maxnbspots, fastmode=fastmode, stats=True)
+    except Exception as exc:   # GPU missing / out of memory / CUDA in a forked process: cpu from now on
+        _MR_GPU_STATE['failed'] = True
+        print(f'matching rates on {device} failed ({type(exc).__name__}: {str(exc)[:120]}): cpu from now on '
+              f'in this process (pid {os.getpid()})')
+        try:
+            import torch
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
+        return None
+
+
 def request_stop():
     """ask the running getOrientMatrices() / getOrientMatrices_fromTwoSets() to stop (from another thread): they
     return the solutions found so far; the multiprocessing pool of matching rates is terminated"""
@@ -1156,6 +1217,111 @@ def UBs_from_twospotsdistance(spot_index_1, spot_index_2, angle_tol_LUT, exp_ang
     return (matrix_list, pairplanes, pairspots), LUT
 
 
+# candidate matrices of Loop_on_PlanesPairs_and_Get_Matrices() computed by arrays (numpy, same matrices in the same
+# order as the loop of FindO.OrientMatrix_from_2hkl() calls): environment variable LAUETOOLS_VECTORIZED_MATRICES
+# ('1' / '0') or set_vectorized_matrices()
+VECTORIZED_MATRICES = os.environ.get('LAUETOOLS_VECTORIZED_MATRICES', '1') == '1'
+
+
+def set_vectorized_matrices(flag: bool = True):
+    """candidate matrices of the angles LUT indexing by arrays (True) or by the loop of single matrices (False);
+    also sets LAUETOOLS_VECTORIZED_MATRICES for the processes started afterwards"""
+    global VECTORIZED_MATRICES
+    VECTORIZED_MATRICES = bool(flag)
+    os.environ['LAUETOOLS_VECTORIZED_MATRICES'] = '1' if flag else '0'
+
+
+def _unit_q(tth, chi):
+    """unit q vectors (N, 3) from 2theta, chi (deg), as LaueGeometry.unit_q(frame='lauetools')"""
+    th, ch = np.asarray(tth, float) * DEG / 2., np.asarray(chi, float) * DEG
+    q = np.stack([-np.sin(th), np.cos(th) * np.sin(ch), np.cos(th) * np.cos(ch)], -1)
+    return q / np.sqrt(np.sum(q * q, -1, keepdims=True))
+
+
+def orient_matrices_from_2hkl(H1, H2, coord1, coords2, B):
+    """FindO.OrientMatrix_from_2hkl(H1[i], coord1, H2[i], coords2[i], B) for all i at once: (N, 3, 3)"""
+    H1, H2 = np.asarray(H1, float), np.asarray(H2, float)
+    G1, G2 = H1 @ np.asarray(B, float).T, H2 @ np.asarray(B, float).T
+    G3 = np.cross(G1, G2)
+    with np.errstate(invalid='ignore', divide='ignore'):
+        P = np.stack([G1 / np.linalg.norm(G1, axis=-1, keepdims=True), G2 / np.linalg.norm(G2, axis=-1, keepdims=True),
+                      G3 / np.linalg.norm(G3, axis=-1, keepdims=True)], 1)          # rows G1, G2, G3 (normalised)
+        coords2 = np.asarray(coords2, float).reshape(-1, 2)
+        q1 = np.broadcast_to(_unit_q(coord1[0], coord1[1]), (len(P), 3))
+        q2 = _unit_q(coords2[:, 0], coords2[:, 1])
+        q3 = np.cross(q1, q2)
+        q3 = q3 / np.sqrt(np.sum(q3 * q3, -1, keepdims=True))
+
+        def construct(q3v):   # constructMat_new / constructMat: rows = normalised solutions of P x = (q1, q2, q3)_c
+            q3v = q3v / np.sqrt(np.sum(q3v * q3v, -1, keepdims=True))
+            rhs = np.stack([q1, q2, q3v], 1)                  # rhs[:, i, c] = component c of q_i
+            ok = np.isfinite(P).all((1, 2)) & np.isfinite(rhs).all((1, 2))
+            sol = np.full(P.shape, np.nan)
+            if ok.any():
+                sol[ok] = np.linalg.solve(P[ok], rhs[ok])     # sol[:, :, c] = line c of the matrix
+            M = np.transpose(sol, (0, 2, 1))
+            return M / np.sqrt(np.sum(M * M, -1, keepdims=True))
+
+        M = construct(q3)
+        good = np.isfinite(M).all((1, 2))
+        ev = np.full((len(M), 3), np.nan, complex)
+        ev[good] = np.linalg.eigvals(M[good])
+        n_one = np.sum(np.abs(np.real(ev) - 1.) < 0.05, -1)   # GT.find_closest([1.], real(ev), 0.05) accepted
+        other = ~np.isin(n_one, (1, 3))
+        if other.any():
+            M[other] = construct(-q3)[other]
+    return M
+
+
+def _loop_planepairs_vectorized(PP_list, spot_index, coord1, coords, B, excludespotspairs):
+    """Loop_on_PlanesPairs_and_Get_Matrices() by arrays: same matrices, plane pairs, spot pairs, order, and the same
+    update of excludespotspairs"""
+    seen = {tuple(p) for p in excludespotspairs}
+    H1, H2, S2 = [], [], []
+    for PP in PP_list:
+        if STOP_REQUEST.is_set():
+            break
+        hkls, spotindex_2, _ = PP
+        if (spotindex_2, spot_index) in seen or (spot_index, spotindex_2) in seen or spotindex_2 == spot_index:
+            continue
+        excludespotspairs.append([spotindex_2, spot_index])
+        excludespotspairs.append([spot_index, spotindex_2])
+        seen.update({(spotindex_2, spot_index), (spot_index, spotindex_2)})
+        hk = np.asarray(hkls)
+        H1.append(hk[:, 0])
+        H2.append(hk[:, 1])
+        S2.append(np.full(len(hk), spotindex_2))
+    if not H1:
+        return [], [], []
+    H1, H2, S2 = np.concatenate(H1), np.concatenate(H2), np.concatenate(S2)
+    keep = np.sum(np.abs(np.cross(H1, H2)), -1) >= 0.00000001          # not parallel planes
+    H1, H2, S2 = H1[keep], H2[keep], S2[keep]
+    if len(H1) == 0:
+        return [], [], []
+    c2 = np.asarray(coords, float)[S2]
+    M1 = orient_matrices_from_2hkl(H1, H2, coord1, c2, B)
+    M2 = orient_matrices_from_2hkl(H2, H1, coord1, c2, B)
+    with np.errstate(invalid='ignore'):
+        d1, d2 = np.linalg.det(M1), np.linalg.det(M2)
+        dots = np.abs(np.stack([np.einsum('ki,ki->k', M1[:, :, 0], M1[:, :, 1]), np.einsum('ki,ki->k', M1[:, :, 0], M1[:, :, 2]),
+                                np.einsum('ki,ki->k', M1[:, :, 1], M1[:, :, 2])], -1))
+        norms = np.abs(np.einsum('kij,kij->kj', M1, M1))
+        ortho = np.all((dots < 0.05) & (np.abs(norms - 1) < 0.05), -1)   # CP.is_ubmatrix_distorted_orthogonal_rotation
+        ok1 = (d1 > 0) & ortho
+        ok2 = ~(d2 < 0)   # as the loop (a nan determinant is not < 0)
+    matrix_list, pairplanes, pairspots = [], [], []
+    for i in range(len(H1)):
+        if ok1[i]:
+            matrix_list.append(M1[i])
+            pairplanes.append([H1[i], H2[i]])
+            pairspots.append([spot_index, int(S2[i])])
+        if ok2[i]:
+            matrix_list.append(M2[i])
+            pairplanes.append([H2[i], H1[i]])
+            pairspots.append([spot_index, int(S2[i])])
+    return matrix_list, pairplanes, pairspots
+
+
 def Loop_on_PlanesPairs_and_Get_Matrices(PP_list, spot_index, coord1, coords, B,
                                                     verbose=0, single_coords_2=False,
                                                     excludespotspairs=None):
@@ -1177,6 +1343,9 @@ def Loop_on_PlanesPairs_and_Get_Matrices(PP_list, spot_index, coord1, coords, B,
 
     if excludespotspairs is None:
         excludespotspairs = [[0, 0]]
+    if VECTORIZED_MATRICES and verbose <= 1 and not single_coords_2 and \
+            all(np.ndim(PP[0]) == 3 for PP in PP_list):
+        return _loop_planepairs_vectorized(PP_list, spot_index, coord1, coords, B, excludespotspairs)
 
     if verbose>0:
         print(f"In Loop_on_PlanesPairs_and_Get_Matrices()  --- verboselevel={verbose} ---  ")
@@ -2427,7 +2596,15 @@ def getOrientMatrices(spot_index_central: Union[Iterable[int], int],
             print(f"For spot {spot_index_central} nb matrices  = len(list_orient_matrix)", nb_ub_matrices)
 
         # multiprocessing way to compute matching figures
-        if nb_ub_matrices>1250 and useparallelcomputing:  # empirical value to use multiple cpus
+        # all the matrices at once on the GPU if any (matching_rate_device()), same figures as Angular_residues_np
+        # (None: cpu, one by one or with a pool of processes)
+        gpu_mr = _matching_rates_gpu(list_orient_matrix, twiceTheta_exp, Chi_exp, MR_tol_angle, key_material,
+                                     energy_max, detectorparameters, dictmaterials, ResolutionAngstrom,
+                                     # as the cpu path these matrices would take: pool (crudeMReval,
+                                     # maxnbspots_MReval) or loop (defaults of Angular_residues_np)
+                                     **({'fastmode': crudeMReval, 'maxnbspots': maxnbspots_MReval}
+                                        if (nb_ub_matrices > 1250 and useparallelcomputing) else {}))
+        if gpu_mr is None and nb_ub_matrices > 1250 and useparallelcomputing:  # empirical value to use multiple cpus
             
             args = zip(list_orient_matrix,
                     itertools.repeat(twiceTheta_exp),
@@ -2511,21 +2688,26 @@ def getOrientMatrices(spot_index_central: Union[Iterable[int], int],
             for mat_ind in list(range(nb_ub_matrices)):
                 if STOP_REQUEST.is_set():   # stop requested (request_stop())
                     break
-                # compute matching (indexation) rate
-                AngRes = matchingrate.Angular_residues_np(list_orient_matrix[mat_ind],
-                                                            twiceTheta_exp,
-                                                            Chi_exp,
-                                                            key_material=key_material,
-                                                            emax=energy_max,
-                                                            ResolutionAngstrom=ResolutionAngstrom,
-                                                            ang_tol=MR_tol_angle,
-                                                            detectorparameters=detectorparameters,
-                                                            dictmaterials=dictmaterials)
-
-                if AngRes is None:
-                    continue
-
-                (allres, _, nbclose, nballres, mean_residue, max_residue) = AngRes
+                if gpu_mr is not None:
+                    if gpu_mr[1][mat_ind] == 0:   # no spot on the detector (Angular_residues_np: None)
+                        continue
+                    allres = None
+                    nbclose, nballres = int(gpu_mr[0][mat_ind]), int(gpu_mr[1][mat_ind])
+                    mean_residue, max_residue = float(gpu_mr[2][mat_ind]), float(gpu_mr[3][mat_ind])
+                else:
+                    # compute matching (indexation) rate
+                    AngRes = matchingrate.Angular_residues_np(list_orient_matrix[mat_ind],
+                                                              twiceTheta_exp,
+                                                              Chi_exp,
+                                                              key_material=key_material,
+                                                              emax=energy_max,
+                                                              ResolutionAngstrom=ResolutionAngstrom,
+                                                              ang_tol=MR_tol_angle,
+                                                              detectorparameters=detectorparameters,
+                                                              dictmaterials=dictmaterials)
+                    if AngRes is None:
+                        continue
+                    (allres, _, nbclose, nballres, mean_residue, max_residue) = AngRes
                 if nbclose > max_nbclose:
                     max_nbclose = nbclose
                 if nballres < min_nballres:
@@ -2534,7 +2716,8 @@ def getOrientMatrices(spot_index_central: Union[Iterable[int], int],
                     max_nballres = nballres
                 # store matching rate  if it is high
                 if nbclose >= Minimum_Nb_Matches:
-                    std_closematch = np.std(allres[allres < MR_tol_angle])
+                    std_closematch = (float(gpu_mr[4][mat_ind]) if gpu_mr is not None
+                                      else np.std(allres[allres < MR_tol_angle]))
                     if verbosedetails>1 or verbose>0:
                         print("%d        %d       %d       %.3f      %.3f       %.3f        %.3f"
                             % (mat_ind, nbclose, nballres, std_closematch, mean_residue,
