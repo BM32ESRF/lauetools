@@ -1,0 +1,67 @@
+name: Documentation
+
+# Builds the Sphinx documentation (doc/) as Read the Docs does: reference manual chapters, notebooks READMEs,
+# API pages generated from the docstrings (doc/api_gen.py). The HTML is kept as an artifact for 14 days, the
+# warnings and the docstring coverage are shown in the summary of the run. Read the Docs publishes from its own
+# build (.readthedocs.yaml); this workflow checks that the build works before a merge or a release.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'doc/**'
+      - 'LaueTools/**.py'
+      - 'LaueTools/notebooks/*/README.md'
+      - 'pyproject.toml'
+      - '.readthedocs.yaml'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'doc/**'
+      - 'LaueTools/**.py'
+      - 'LaueTools/notebooks/*/README.md'
+      - 'pyproject.toml'
+      - '.readthedocs.yaml'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+  workflow_call:
+
+jobs:
+  build-docs:
+    name: Build the documentation (Sphinx)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: doc/requirements.txt
+      - name: Install the documentation requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r doc/requirements.txt
+      - name: Build HTML
+        run: |
+          sphinx-build -b html -j auto --keep-going -w doc/_build/warnings.log doc doc/_build/html
+      - name: Summary (warnings, docstring coverage)
+        if: always()
+        run: |
+          {
+            echo "## Documentation build"
+            if [ -f doc/_build/warnings.log ]; then
+              echo "Warnings: $(grep -c 'WARNING\|ERROR' doc/_build/warnings.log || true)"
+              echo '```'
+              grep 'WARNING\|ERROR' doc/_build/warnings.log | sed "s|$GITHUB_WORKSPACE/||" | head -50 || true
+              echo '```'
+            fi
+            echo "## Docstring coverage"
+            python doc/api_gen.py --coverage
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: lauetools-docs-html
+          path: doc/_build/html
+          retention-days: 14

@@ -1,4 +1,4 @@
-name: Lint, test, and publish (PyPI)
+name: Lint, test, documentation, and publish (PyPI)
 
 on:
   release:
@@ -32,6 +32,11 @@ jobs:
       - name: Lint with flake8
         run: |
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+  docs:
+    name: Build the documentation
+    # same build as Read the Docs (see docs.yml); informative: does not block the upload to PyPI
+    uses: ./.github/workflows/docs.yml
 
   build-n-publish-pypi:
     name: Build and publish Python 🐍 distributions 📦 to PyPI

@@ -1,51 +1,52 @@
 .. _GUIs:
 
-#####################################
-Graphical User Interfaces
-#####################################
+##########################
+Graphical user interfaces
+##########################
 
-LaueTools provides two types of GUI:
+The GUIs (wxPython) are the way to understand one pattern and to choose parameters; maps are analysed with
+the notebooks. The main window (command ``lauetools``) opens the boards below.
 
-    - GUI with graphical interaction when handling data
+.. figure:: reference_manual/figures/f_gui.svg
+   :width: 100%
 
-    - GUI used as input file parameters for batch processing
+   Main GUI: boards and the files they read and write.
 
-Interactive Graphical User Interfaces
-******************************************
+.. list-table::
+   :header-rows: 1
+   :widths: 30 25 45
 
-The main steps of analysis are Laue peaks search, Laue Pattern indexation and unit Cell Refinement. Detector geometry calibration (DetectorCalibrationBoard) and Laue Pattern of Polycrystals (LaueSimulatorGUI) are also available.
+   * - Board
+     - Module
+     - Use
+   * - image viewer and peak search
+     - :mod:`LaueTools.GUI.PeakSearchGUI`
+     - display, filters, peak search and fits, ROIs, mosaic and monitor over a series of images
+   * - detector calibration
+     - :mod:`LaueTools.GUI.DetectorCalibration`
+     - fit of distance, centre and tilts on a reference crystal; ``.det`` file
+   * - automatic indexing
+     - :mod:`LaueTools.GUI.AutoindexationGUI`
+     - indexing of one pattern from the angles between spot pairs
+   * - manual indexing
+     - :mod:`LaueTools.GUI.ManualIndexFrame`
+     - indexing by picked pairs of spots
+   * - refinement
+     - :mod:`LaueTools.GUI.PlotRefineGUI`
+     - links between simulated and measured spots, fit of orientation and strain; ``.fit`` file
+   * - simulation
+     - :mod:`LaueTools.GUI.LaueSimulatorGUI`
+     - patterns of several grains, with strain, twins, transformations
+   * - materials, matrices
+     - :mod:`LaueTools.GUI.MaterialsEditor`, :mod:`LaueTools.GUI.MatrixEditor`
+     - lattice parameters and extinctions, orientation matrices
+   * - spot shapes
+     - :mod:`LaueTools.GUI.SpotShapeRotationsGUI`
+     - lattice rotations and slip systems from the shapes of the spots
 
-Peak Search (PeaksearchGUI)
-----------------------------------
+The chapter *Graphical interfaces* of the :doc:`reference_manual/index` describes each board.
 
 .. toctree::
-    PeakSearchGUI.rst
+   :maxdepth: 1
 
-Indexation (LaueToolsGUI) classical angular distance LUT
----------------------------------------
-
-Crystal unit cell refinement (LaueToolsGUI)
----------------------------------------------------
-
-Detector Geometry Calibration (DetectorCalibrationBoard)
------------------------------------------------------------------
-
-Laue pattern simulation of assembly of crystals (LaueSimulatorGUI)
----------------------------------------------------------------------------
-
-Batch Processing Graphical User Interfaces
-******************************************
-
-
-Peak Search (FileSeries.Peak_Search)
----------------------------------------
-
-Indexing and Unit Cell Refinement (FileSeries.Index_Refine)
----------------------------------------------------
-
-Summary of all refined data (FileSeries.Build_Summary)
------------------------------------------------------------------
-
-Plot of Quantities in Summary file (FileSeries.Plot_Map2)
----------------------------------------------------------------------------
-
+   PeakSearchGUI

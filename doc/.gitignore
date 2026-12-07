@@ -1,2 +1,4 @@
 build/
 _build/
+# API pages written by api_gen.py at each build
+api/

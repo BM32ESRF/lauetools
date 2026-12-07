@@ -8,7 +8,7 @@ refinement**
 This Notebook is a part of Tutorials on LaueTools Suite. Author:J.-S. Micha Date: July 2019
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code:: ipython3
+.. code:: python
 
     %matplotlib inline
     
@@ -52,17 +52,17 @@ IndexingTwinsSeries)
 Let's take a simple example of a single Laue Pattern. From the peak search we get 83 spots
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. code:: ipython3
+.. code:: python
 
     folder= '../Examples/Ge/'
     datfilename='Ge0001.dat'
 
-.. code:: ipython3
+.. code:: python
 
     key_material='Ge'
     emin, emax= 5,23
 
-.. code:: ipython3
+.. code:: python
 
     # detector geometry and parameters as read from Ge0001.det
     calibration_parameters = [69.179, 1050.81, 1115.59, 0.104, -0.273]
@@ -90,7 +90,7 @@ Let's take a simple example of a single Laue Pattern. From the peak search we ge
 Compute scattering angles from spots pixel positions and detector geometry. Write a .cor file from .dat including these new infos
                                                                                                                                  
 
-.. code:: ipython3
+.. code:: python
 
     F2TC.convert2corfile(datfilename,
                              calibration_parameters,
@@ -112,7 +112,7 @@ Compute scattering angles from spots pixel positions and detector geometry. Writ
 Create an instance of the class spotset. Initialize spots properties to data contained in .cor file
                                                                                                    
 
-.. code:: ipython3
+.. code:: python
 
     DataSet = ISS.spotsset()
     
@@ -137,7 +137,7 @@ Create an instance of the class spotset. Initialize spots properties to data con
 Class methods and attributes rely on a dictionnary of spots properties. key = exprimental spot index, val = spots properties
                                                                                                                             
 
-.. code:: ipython3
+.. code:: python
 
     [DataSet.indexed_spots_dict[k] for k in range(10)]
 
@@ -159,7 +159,7 @@ Class methods and attributes rely on a dictionnary of spots properties. key = ex
 
 
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.getUnIndexedSpotsallData()[:3]
 
@@ -177,7 +177,7 @@ Class methods and attributes rely on a dictionnary of spots properties. key = ex
 
 
 
-.. code:: ipython3
+.. code:: python
 
     dict_loop = {'MATCHINGRATE_THRESHOLD_IAL': 100,
                        'MATCHINGRATE_ANGLE_TOL': 0.2,
@@ -206,7 +206,7 @@ Class methods and attributes rely on a dictionnary of spots properties. key = ex
 Normally we read all spots data from a .cor file
 ''''''''''''''''''''''''''''''''''''''''''''''''
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.importdatafromfile(fullpathcorfile)
     DataSet.emin
@@ -230,7 +230,7 @@ Normally we read all spots data from a .cor file
 but we can import a custom list of spots. For example, starting from spots a the previous .cor file
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-.. code:: ipython3
+.. code:: python
 
     Gespots = RWASCII.readfile_cor(fullpathcorfile)[0]
 
@@ -241,7 +241,7 @@ but we can import a custom list of spots. For example, starting from spots a the
     CCD Detector parameters read from .cor file
 
 
-.. code:: ipython3
+.. code:: python
 
     # 2theta chi X, Y Intensity of the first 7 spots
     Gespots[:7,:5]
@@ -268,7 +268,7 @@ but we can import a custom list of spots. For example, starting from spots a the
 
 
 
-.. code:: ipython3
+.. code:: python
 
     tth,chi,X,Y,I=Gespots[:,:5].T
     exp_data_all=np.array([tth,chi,I,X,Y])
@@ -283,7 +283,7 @@ but we can import a custom list of spots. For example, starting from spots a the
 
 
 
-.. code:: ipython3
+.. code:: python
 
     #select some exp spots from absolute index   (6,0,2,30,9,8,20,10,5,1,7,14)
     tth_e,chi_e,X_e,Y_e,I_e = (np.take(Gespots[:,:5],(6,0,2,30,9,8,20,10,5,1,7,14),axis=0)).T
@@ -292,7 +292,7 @@ but we can import a custom list of spots. For example, starting from spots a the
 spots data must be imported as an array of 5 elements: 2theta, chi, Intensity, pixelX, pixelY
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.importdata(exp_data)
     DataSet.detectorparameters = calibration_parameters
@@ -333,7 +333,7 @@ for indexation
 if use\_file = 1, reimport data from file and reset also spots
 properties dictionary (i.e. with status unindexed)
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.IndexSpotsSet(fullpathcorfile, key_material, emin, emax, dict_loop, None,
                              use_file=0, # if 1, reimport data from file and reset also spots properties dictionary
@@ -940,7 +940,7 @@ properties dictionary (i.e. with status unindexed)
     Leaving Index and Refine procedures...
 
 
-.. code:: ipython3
+.. code:: python
 
     index_grain_retrieve=0
     print("number of indexed spots", len(DataSet.getallIndexedSpotsallData()[index_grain_retrieve]))
@@ -954,7 +954,7 @@ properties dictionary (i.e. with status unindexed)
 Results of indexation can be found in attributes or through methods
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-.. code:: ipython3
+.. code:: python
 
     spotsdata=DataSet.getSummaryallData()
     print("first 2 indexed spots properties\n")
@@ -977,7 +977,7 @@ Results of indexation can be found in attributes or through methods
        3.000000000000000e+00  9.031851548397370e+00]]
 
 
-.. code:: ipython3
+.. code:: python
 
     print('#grain  : [Npairs = Nb pairs with tolerance angle %.4f, 100*Npairs/Ndirections theo.]'%dict_loop['list matching tol angles'][-1])
     DataSet.dict_grain_matching_rate
@@ -997,7 +997,7 @@ Results of indexation can be found in attributes or through methods
 
 
 
-.. code:: ipython3
+.. code:: python
 
     print("#grain  : deviatoric strain")
     DataSet.dict_grain_devstrain
@@ -1018,7 +1018,7 @@ Results of indexation can be found in attributes or through methods
 
 
 
-.. code:: ipython3
+.. code:: python
 
     #RefinedUB= DataSet.dict_grain_matrix
     print("#grain  : refined UB matrix")
@@ -1042,7 +1042,7 @@ Results of indexation can be found in attributes or through methods
 
 
 
-.. code:: ipython3
+.. code:: python
 
     print([DataSet.indexed_spots_dict[k] for k in range(10)])
 

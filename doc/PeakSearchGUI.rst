@@ -175,12 +175,7 @@ Parameters to choose the fitting model or no fit and to reject or not the fittin
 Module functions
 ===================
 
-The next documentation comes from the docstring in the header of function or class definition.
-
-PeakSearchGUI.py (PeakSearchBoard)
--------------------------------------
-.. automodule:: LaueTools.GUI.PeakSearchGUI
-   :members:
+The functions and classes of the board are documented in :mod:`LaueTools.GUI.PeakSearchGUI`.
 
 ..
    Fit 2d array Modules

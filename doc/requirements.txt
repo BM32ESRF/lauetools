@@ -1,18 +1,19 @@
-# Sphinx and documentation dependencies
-sphinx>=4.0
-sphinx-rtd-theme
-recommonmark
+# Documentation build (Read the Docs, GitHub Actions): pip install -r doc/requirements.txt
+sphinx>=7.2,<9
+sphinx-rtd-theme>=2.0
+myst-parser>=2.0
 
-# Project dependencies (from root requirements.txt)
-fabio
-h5py
-imageio
-matplotlib
-networkx
+# imported by the modules documented with autodoc (GUI, GPU and other optional packages are mocked in conf.py)
 numpy
-scikit-image
 scipy
-tqdm
-attrdict
-pyperclip
+matplotlib
+pandas
+PyYAML
+h5py
+scikit-image
 astropy
+fabio
+networkx
+tqdm
+numba
+Pillow

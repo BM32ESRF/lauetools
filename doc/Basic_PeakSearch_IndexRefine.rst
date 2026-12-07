@@ -22,7 +22,7 @@ Setting absolute path to LaueTools Modules if Lauetools has not been
 installed with pip. It is assumed that this notebook is located in a
 subfolder (normally Notebooks)
 
-.. code:: ipython3
+.. code:: python
 
     LaueToolsCode_Folder = '..'
     import sys,os
@@ -36,7 +36,7 @@ subfolder (normally Notebooks)
     abspathLaueTools /home/micha/LaueToolsPy3/LaueTools
 
 
-.. code:: ipython3
+.. code:: python
 
     import LaueTools
     LaueTools.__file__
@@ -50,7 +50,7 @@ subfolder (normally Notebooks)
 
 
 
-.. code:: ipython3
+.. code:: python
 
     #%matplotlib inline
     %matplotlib notebook
@@ -90,7 +90,7 @@ subfolder (normally Notebooks)
 Considering single image analysis (that belong to the LaueTools
 distribution)
 
-.. code:: ipython3
+.. code:: python
 
     t0 = time.time()
     LaueToolsExamplesFolder = os.path.join(LaueToolsCode_Folder,'Examples')
@@ -108,7 +108,7 @@ Considering analysis of one image in dataset
 images with index. Then, splitting imagefilename allows to loop over
 images: prefix+index.extension
 
-.. code:: ipython3
+.. code:: python
 
     %%script false
     # just to show (cell not executed)
@@ -129,7 +129,7 @@ Function ``readCCDimage()`` returns ``dataimage`` as a 2D numpy array
 with the proper dimensions and orientation given by ``framedim`` and the
 geometrical transformations labelled by ``fliprot``
 
-.. code:: ipython3
+.. code:: python
 
     print('Displaying %s\n'%imagefilename)
     dataimage, framedim, fliprot = RMCCD.readCCDimage(imagefilename,dirname=imagefolder,CCDLabel='MARCCD165')
@@ -180,7 +180,7 @@ no different data array is provided with the argument
 step, Peaksearch results can be purged from peaks already present in a
 file as an optional argument ``Remove_BlackListedPeaks_fromfile``.
 
-.. code:: ipython3
+.. code:: python
 
     import os
     ti1= time.time()
@@ -257,7 +257,7 @@ peak\_inclination, Xdev, Ydev, peak\_bkg, Ipixmax,
 
 Spots are sorted by intensity (according to the 2D gaussian fit)
 
-.. code:: ipython3
+.. code:: python
 
     peaklist=res[0]
     print('Digital Spots properties for the 5 most intense spots')
@@ -293,7 +293,7 @@ Spots are sorted by intensity (according to the 2D gaussian fit)
        2.000000000000000e+02]]
 
 
-.. code:: ipython3
+.. code:: python
 
     print('X, Y pixel refinement positions for the first 5 spots')
     peaklist[:5,:2]
@@ -318,7 +318,7 @@ Spots are sorted by intensity (according to the 2D gaussian fit)
 
 *add markers to image*
 
-.. code:: ipython3
+.. code:: python
 
     if len(peaklist)<=1: raise ValueError
     
@@ -374,7 +374,7 @@ Spots are sorted by intensity (according to the 2D gaussian fit)
 **List of peaks props is written in a file with extension .dat, here the
 variable is ``datfilename``**
 
-.. code:: ipython3
+.. code:: python
 
     if imageindex is not None:
         peaklistprefix=prefixfilename+'cor_%04d'%imageindex
@@ -405,7 +405,7 @@ geometry calibration parameters
 
 Either you fill manually the dict of parameters or you read a file .det
 
-.. code:: ipython3
+.. code:: python
 
     # detector geometry and parameters as read from Geblanc0000.det
     calibration_parameters = [70.775, 941.74, 1082.57, 0.631, -0.681]
@@ -439,7 +439,7 @@ Only list of spots with scattering angles can be indexed. In LaueTools
 addition 2theta and chi scattering angles, and .fit file in addition
 indexed results properties (such as h, k, l, energy, grain index ...)
 
-.. code:: ipython3
+.. code:: python
 
     import LaueTools.LaueGeometry as LTGeo
     LTGeo.convert2corfile(datfilename,
@@ -465,7 +465,7 @@ indexed results properties (such as h, k, l, energy, grain index ...)
 create instance of an objet spotsset class
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. code:: ipython3
+.. code:: python
 
     import LaueTools.indexingSpotsSet as ISS
     DataSet = ISS.spotsset()
@@ -493,7 +493,7 @@ create instance of an objet spotsset class
 
 
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.getUnIndexedSpotsallData()[:3]
 
@@ -516,7 +516,7 @@ create instance of an objet spotsset class
 All materials are listed in dict\_LaueTools.py in dict\_Materials. You
 can edit/modify the module (then a restart of the kernel is necessary)
 
-.. code:: ipython3
+.. code:: python
 
     emin=5
     # emax can be lowered for large unit cell indexation (but greater than BM32 highest energy is meaningless)
@@ -557,7 +557,7 @@ can edit/modify the module (then a restart of the kernel is necessary)
 solution found elsewhere or sometimes ago. Then fill ``previousResults``
 as shown below**
 
-.. code:: ipython3
+.. code:: python
 
     #CheckFirstThisMatrix=np.array([[-0.44486058225058 ,  0.098996190230096 ,-0.897868909077371],[-0.883970521873963,0.1130536332378 , 0.462465547362675],
     # [ 0.143878606007886, 0.993706753289519 , 0.035064809225047]])
@@ -577,7 +577,7 @@ as shown below**
     - set_central_spots_hkl: imposed miller indices [h,k,l] of central spots (set A of spots)  else : None
     ...
 
-.. code:: ipython3
+.. code:: python
 
     t0 =time.time()
     
@@ -1214,7 +1214,7 @@ as shown below**
     File : ../LaueImages/Ge_blanc_0000Notebook_g0.fit written in /home/micha/LaueToolsPy3/LaueTools/notebooks
 
 
-.. code:: ipython3
+.. code:: python
 
     print('Indexation time %.3f second(s) \n\n'%tf)
     print('Spots properties of the 10 first spots that have been indexed (sorted by intensity)')
@@ -1275,7 +1275,7 @@ DataSet is an object with many attributes and methods related to spots
 properties (indexed or not, belonging to grains counted from zero). By
 press Tab key after having typed DataSet. can show you infos about spots
 
-.. code:: ipython3
+.. code:: python
 
     DataSet.B0matrix
 

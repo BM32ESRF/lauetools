@@ -1,73 +1,59 @@
-############################
+###############
 Getting started
-############################
+###############
 
-=================================================
-Launch Graphical User Interfaces of LaueTools
-=================================================
+Commands
+========
 
-- When installed with "pip install lauetools" then the follwing executables are available
+``pip install lauetools`` installs these commands:
 
-lauetools    (main GUI)
-plotmeshGUI  (hdf5 viewer specialized for Laue experiments)
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
 
---------------------
+   * - Command
+     - What it starts
+   * - ``lauetools``
+     - main GUI: open images and peak lists, calibrate the detector, index and refine, simulate
+   * - ``lauetools-copy``, ``lauetools-copy-gui``
+     - copy the notebooks, tutorials, scripts and example images to a folder
+   * - ``lauetools-materials``, ``lauetools-copy-materials``, ``lauetools-add-material``
+     - edit, copy or extend the list of materials (``materials.yaml``)
+   * - ``lauetools-export-notebook``
+     - export a notebook run to HTML or PDF
+   * - ``plotmeshGUI``, ``show2DmapGUI``
+     - viewers of hdf5 scan files and of mosaic / monitor results
+   * - ``peaksearch``, ``indexrefine``, ``buildsummary``, ``plotmap``, ``mapanalyzer``
+     - batch GUIs of the ``FileSeries`` folder (former way to analyse maps; the notebooks replace them)
+   * - ``daxmgui``
+     - GUI of depth-resolved Laue microdiffraction (DAXM)
 
-- peaksearch   (batch analysis input GUI)
-- indexrefine   (batch analysis input GUI)
-- buildsummary  (batch analysis input GUI)
-- plotmap    (batch analysis input GUI)
-- mapanalyzer   (batch analysis input GUI)
+A GUI can also be started from Python: ``python -m LaueTools.GUI.mainGUI``, or ``start()`` of its module.
 
---------------------------
+First analysis of a map
+=======================
 
-- daxmgui   (DAXM   3D Laue GUI)
+1. Copy the notebooks: ``lauetools-copy -d my_folder``.
+2. Open ``notebooks/quickstart/laue_maps_quickstart.ipynb`` in Jupyter and fill in the settings cell
+   (experiment folder, material, calibration file).
+3. Run the cells: choice of the map, peak search, indexing, maps of quality and orientation, grains.
 
---------------------------
+The other notebooks (:doc:`notebooks/index`) expose all the parameters of each step; :doc:`workflows`
+explains how the steps fit together.
 
-- start Lauetools GUIs from command line :
+LaueTools as a library
+======================
 
-To deal with relative import, the package name ‘LaueTools’ must be specified to the python interpreter as following
+Every module can be imported; the usual aliases are kept in the code and in the notebooks:
 
-	Examples:
+.. code-block:: python
 
-	- python -m LaueTools.LaueToolsGUI
+    from LaueTools import IOimagefile as IOimage, readmccd as RMCCD, IOLaueTools as IOLT
 
-	- python -m LaueTools.GUI.LaueSimulatorGUI
+    image, dims, _ = IOimage.readCCDimage('myimage.tif', CCDLabel='sCMOS')       # 2D array of intensities
+    peaklist, _, _ = RMCCD.PeakSearch('myimage.tif', CCDLabel='sCMOS',
+                                      IntensityThreshold=500, PixelNearRadius=10)  # one row per peak
+    fit = IOLT.readfitfile_multigrains('myimage_g0.fit', readmore=True)           # results of indexing
 
-	- python -m LaueTools.GUI.PeaksearchGUI
-
-The first main GUI, LaueToolsGUI can open also the two last GUIs (LaueSimulatorGUI, PeaksearchGUI) 
-
-There are additional basic GUIs for batch processing located in FileSeries folder:
-
-	- python -m LaueTools.FileSeries.Peak_Search
-	- python -m LaueTools.FileSeries.Index_Refine
-	- python -m LaueTools.FileSeries.Build_summary
-	- python -m LaueTools.FileSeries.Plot_Maps2
-
-- within interactive python (say, ipython -i), GUI can be started thanks to a start() function:
-
-	- In [1] : import LaueTools.LaueToolsGUI as LTGUI
-
-	- In [2] : LTGUI.start()
-
-.. note::
-	in the LaueTools folder :
-
-	- neither > python LaueToolsGUI
-
-	- nor in >ipython -i :  > run LaueToolsGUI  will work…
-
-Use LaueTools module as a library
-**************************************
-
-With pip installation, LaueTools package will be included to python packages. Therefore any module will be callable as the following:
- 
-	-In [1] : import LaueTools.readmccd as rmccd
-
-	-In [2] : rmccd.readCCDimage(‘myimage.tif’)
-
-In jupyter-notebook, it is also simple in the same manner:
-
-	.. image:: ./images/notebook0.jpg
+Batch modules (:mod:`~LaueTools.peaksearch_batch`, :mod:`~LaueTools.indexing_batch`, ...) work on whole
+folders from a YAML configuration; see :doc:`workflows`. Every function is documented in :doc:`api/index`.
