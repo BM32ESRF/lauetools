@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use LaueTools, please cite it as below."
 type: software
 title: LaueTools
-version: 3.3.2
+version: 3.3.3
 abstract: >-
   Analysis of X-ray Laue microdiffraction data: peak search, calibration, simulation, indexation and strain
   refinement, maps of orientation, strain and grains, depth-resolved Laue microdiffraction (DAXM).
