@@ -1724,7 +1724,7 @@ class ROISelection(ScrolledPagePanel):
             'Select with mouse a rectangle: Accept with "q", delete with "d"')
     
     def onstartcollectrois(self,_):
-        folder, filename = '/home/{user}/LaueProjects/MapSn', 'SnsurfscanBig_1382.mccd'
+        folder, filename = '/home/{user}/my_project/MapSn', 'SnsurfscanBig_1382.mccd'
         listimages= np.arange(0,1383)   # 41 images/line and aborted
         nbimagesperline = 41
         import pickle

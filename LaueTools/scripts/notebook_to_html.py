@@ -34,7 +34,7 @@ Typical use (in notebooks/indexation/)::
 
     python -m LaueTools.scripts.notebook_to_html 1_index_refine.ipynb --anonymize
     python -m LaueTools.scripts.notebook_to_html 2_postprocess_maps.ipynb 3_segmentation_grains.ipynb \\
-        --anonymize --execute -p CONFIG=configs/a321220_MgO.yaml
+        --anonymize --execute -p CONFIG=configs/my_experiment.yaml
 
 the .html files are written next to the notebooks (or in --output-dir)
 

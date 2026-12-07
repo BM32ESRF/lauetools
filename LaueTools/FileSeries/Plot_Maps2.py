@@ -242,7 +242,7 @@ initialparameters["Map shape"] = (31, 41)  # (nb lines, nb images per line)
 
 initialparameters["(stepX, stepY) microns"] = (1.0, 1.0)
 
-MainFolder = "/home/micha/LaueProjects/LeBaudy"
+MainFolder = "/home/user/my_project"
 initialparameters["Map Summary File"] = os.path.join(
     MainFolder, "mappos1__SUMMARY_0_to_1425_add_columns.dat")
 initialparameters["File xyz"] = os.path.join(MainFolder, "mappos1__xy_0_to_1425.dat")
@@ -263,7 +263,7 @@ MainFolder = os.path.join(LaueToolsProjectFolder, "Examples", "UO2")
 initialparameters["Map Summary File"] = os.path.join(MainFolder, "UO2_SUMMARY_0_to_609.dat")
 initialparameters["File xyz"] = os.path.join(MainFolder, "xy_0_609.dat")
 
-# MainFolder = '/home/micha/LaueProjects/LeBaudy'
+# MainFolder = '/home/user/my_project'
 # initialparameters['Map Summary File'] = os.path.join(MainFolder,
 #                                            'mappos1__SUMMARY_0_to_1425_add_columns.dat')
 # initialparameters['File xyz'] = os.path.join(MainFolder, 'mappos1__xy_0_to_1425.dat')

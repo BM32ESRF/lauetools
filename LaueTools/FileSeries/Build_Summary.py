@@ -582,7 +582,7 @@ if 0:
     
 if 1:
 
-    MainFolder = os.path.join('/mnt/multipath-shares/data/projects/mapgrainxl/blc15488/bm32/20240601/RAW_DATA/ech15/ech15_map2Dexpo0p1sec/scan0001', "img_CORfiles")
+    MainFolder = os.path.join('/data/visitor/myproposal/bm32/YYYYMMDD/RAW_DATA/sample/sample_map2D/scan0001', "img_CORfiles")
     #print("MainFolder in Build_Summary", MainFolder)
 
     initialparameters["IndexRefine PeakList Folder"] = os.path.join(MainFolder, "fitfilesJSM")

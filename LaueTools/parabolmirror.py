@@ -250,7 +250,7 @@ P_Ima.AxisMove=0
 A = [P_Obj, Prism_SolObj, M4,  M5, P_Ima]
 configuracion_1 = Kos.Setup()
 
-# file = ["/home/micha/anaconda3/lib/python3.6/site-packages/KrakenOS/Cat/metalforXrays.AGF"]
+# file = ["/home/user/anaconda3/lib/python3.6/site-packages/KrakenOS/Cat/metalforXrays.AGF"]
 # configuracion_1.Load (file)
 
 Espejo = Kos.system(A, configuracion_1)

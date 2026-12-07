@@ -302,7 +302,7 @@ pos_voigt = [0, 4, 8, 5, 2, 1]
 
 
 def build_hdf5( filename_dictRes, dirname_dictRes=None, output_hdf5_filename="dict_Res.h5",
-                    output_dirname="/home/micha/LaueProjects/Ni_joint",
+                    output_dirname="/home/user/my_project",
                     imagefilename_prefix="TSVCU",  # for title only in metadata
                     max_nb_grains=2,  # maximum number of grains per image
                     nb_of_spots_per_image=200,  # estimation for optimization in data access
@@ -1005,12 +1005,12 @@ def Add_allspotsSummary_from_fitfiles(Summary_HDF5_filename, prefix_fitfiles, fi
 
 
 def build_hdf5_fromSummaryFile(
-    Summaryfilename="/home/micha/LaueTools/UO2_20_90_serree__SUMMARY_0_to_609_add_columns.dat",
+    Summaryfilename="/home/user/my_project/map_SUMMARY.dat",
     Summarydirname=None,
-    Dict_Res_filename="/home/micha/LaueProjects/UO2_raq1ter/fitfiles_test/UO2_20_90_serree__dict_0000_0010",
+    Dict_Res_filename="/home/user/my_project/fitfiles_test/map_dict_0000_0010",
     dirname_Dict_Res=None,
     output_hdf5_filename="dict_Res.h5",
-    output_dirname="/home/micha/LaueProjects/Ni_joint",
+    output_dirname="/home/user/my_project",
     imagefilename_prefix="TSVCU",  # for title only in metadata
     max_nb_grains=2,  # maximum number of grains per image
     nb_of_spots_per_image=200,  # estimation for optimization in data access
@@ -1238,9 +1238,9 @@ class Ask:
         return eval(self.wholequery)[0]
 
 
-FOLDER_IMAGE_PATHNAME = "/home/micha/LaueProjects/CuVia/Carto"
-FOLDER_PEAKLIST_PATHNAME = "/home/micha/LaueProjects/CuVia/Carto"
-FOLDER_PEAKLISTCOR_PATHNAME = "/home/micha/LaueProjects/CuVia/Carto"
+FOLDER_IMAGE_PATHNAME = "/home/user/my_project/Carto"
+FOLDER_PEAKLIST_PATHNAME = "/home/user/my_project/Carto"
+FOLDER_PEAKLISTCOR_PATHNAME = "/home/user/my_project/Carto"
 PREFIXFILENAME_IMAGE = "TSVCU_"
 PREFIXFILENAME_PEAKLIST = "TSVCU_"
 PREFIXFILENAME_PEAKLISTCOR = "TSVCU_"

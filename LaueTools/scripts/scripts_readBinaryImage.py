@@ -1318,7 +1318,7 @@ def test_edf_onepix(filename="test_0072.edf"):
     return dataimage
 
 
-def test_peaksearch(filenameindex=23, dirname="/home/micha/LaueProjects/AxelUO2", mp=1):
+def test_peaksearch(filenameindex=23, dirname="/home/user/my_project/UO2", mp=1):
     """
     peaksearch function to be called for testing multiprocessing
     """
@@ -1361,7 +1361,7 @@ def test_peaksearch(filenameindex=23, dirname="/home/micha/LaueProjects/AxelUO2"
 
 
 def test_readSCMOS_crop_fast():
-    folder = "/home/micha/LaueProjects/testscmos/25Oct/raw"
+    folder = "/home/user/my_project/sCMOS/raw"
     filename = "scan_vg3_0001.tif"
     fullpathfilename = os.path.join(folder, filename)
     filesize = os.path.getsize(fullpathfilename)
@@ -1457,7 +1457,7 @@ def test_readSCMOS_crop_fast():
 
 def test_EIGER4Munstacked_fast():
     # test EIGER4Munstacked
-    folder = "/home/micha/LaueProjects/TarikSadat_hdf5"
+    folder = "/home/user/my_project/hdf5"
     filename = "Si_reference_y3_2_224_data_000001_scan_1234_0008.unstacked"
     fullpathfilename = os.path.join(folder, filename)
     filesize = os.path.getsize(fullpathfilename)
@@ -1556,7 +1556,7 @@ def test_EIGER4Munstacked_fast():
 
 # ----------                    MAIN  and tryouts            -----------------
 
-#     folder = '/home/micha/LaueProjects/testscmos/25Oct/raw'
+#     folder = '/home/user/my_project/sCMOS/raw'
 #     filename = 'scan_vg3_0001.tif'
 #     fullpathfilename = os.path.join(folder,filename)
 #     filesize = os.path.getsize(fullpathfilename)
@@ -1566,7 +1566,7 @@ def test_EIGER4Munstacked_fast():
 #     print 'offsetheader',offsetheader
 
 
-folder = "/home/micha/LaueProjects/testscmos/GeMar"
+folder = "/home/user/my_project/sCMOS/Ge"
 filename = "Gestd_0001.mccd"
 fullpathfilename = os.path.join(folder, filename)
 filesize = os.path.getsize(fullpathfilename)
@@ -1680,7 +1680,7 @@ if 0:
 if 0:
     import pylab as p
 
-    dirname = "/home/micha/LaueProjects/NW"
+    dirname = "/home/user/my_project"
     filename = "NW_curve2_000078.mccd"
 
     d, framedim, fliprot = IOimage.readCCDimage(os.path.join(dirname, filename))

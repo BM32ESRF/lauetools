@@ -12,7 +12,7 @@ import IOLaueTools as IOLT
 import numpy as np
 import multiprocessing
 
-dirname = "/home/micha/LaueTools/MapSn/datfiles"
+dirname = "/home/user/my_project/datfiles"
 file1 = "SnsurfscanBig_0296.dat"
 file2 = "SnsurfscanBig_0298.dat"
 
@@ -52,7 +52,7 @@ list_produced_files = []
 
 Parameters_dict = {}
 Parameters_dict["prefixfilename"] = "SnsurfscanBig_"
-Parameters_dict["dirname"] = "/home/micha/LaueTools/MapSn/datfiles"
+Parameters_dict["dirname"] = "/home/user/my_project/datfiles"
 Parameters_dict["nbimagesperline"] = 41
 Parameters_dict["toldistance"] = 0.1
 
@@ -120,7 +120,7 @@ if 0:
 
     fdffdhgf
     toldistance = 2.0
-    dirname = "/home/micha/LaueTools/MapSn/datfiles"
+    dirname = "/home/user/my_project/datfiles"
     fileprefix = "SnsurfscanBig_"
     commonspotsnb = []
     imageindexref = 41 * 32 / 2 + 20
@@ -152,7 +152,7 @@ if 0:
     #     XYtest = np.array([[0, 2.1], [0, 1.1], [0, 0.1], [0, 5.1], [0, 6.1]])
     #
     #     res=SortPoints_fromPositions(XYtest, XYref, 0.2)
-    folder = "/home/micha/LaueProjects/VO2/"
+    folder = "/home/user/my_project/"
     blacklistedpeaklist_file = "VO2W_0025_LT_1.dat"
 
     expfile = "VO2W_0024_LT_1.dat"

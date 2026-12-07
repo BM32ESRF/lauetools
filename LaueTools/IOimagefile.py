@@ -1317,7 +1317,7 @@ def readCCDimage(filename, CCDLabel="MARCCD165", dirname=None, stackimageindex=-
             if h5filetype == 'h5master':
                 """framedim  =  nbframes,   dim1 , dim2  with nbframes >=1"""
                 print('----> Reading hdf5 file [pointing to hdf5 file] %s\n'%filename)
-                dirname = '/home/micha/LaueProjects/MaxiPIX_Laue'
+                dirname = '/home/user/my_project/MaxiPIX'
                 filename = 'align_0001.h5'
                 key = 'align_0001_84'
 
@@ -2129,7 +2129,7 @@ def SumImages(prefixname, suffixname, ind_start, ind_end, dirname=None,
     #     prefixname = 'HN08_'
     #     suffixname = '.tif'
     #     CCDLabel = 'ImageStar_raw'
-    #     dirname = '/home/micha/LaueProjects/Vita'
+    #     dirname = '/home/user/my_project'
 
     output_filename = "mean_{}_{:04d}_{}{}".format(prefixname, ind_start, ind_end, suffixname)
 

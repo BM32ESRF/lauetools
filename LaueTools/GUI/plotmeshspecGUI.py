@@ -1018,7 +1018,7 @@ class MainFrame(wx.Frame):
         motorsvalues = []
         scanindexvalues = []
 
-        #self.fullpath_specfile = '/home/micha/LaueProjects/Laue_SpecLogFiles/laue.28Nov18'
+        #self.fullpath_specfile = '/home/user/my_project/spec/laue.specfile'
         #scan_indices = np.arange(12,20+1)
 
         for k, scan_idx in enumerate(scan_indices):

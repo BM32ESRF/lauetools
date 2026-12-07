@@ -932,7 +932,7 @@ def testIAM():
 def testtwin(
     fileindex=2301,
     nbGrainstoFind=3,
-    dirname="/home/micha/LaueProjects/CuVia/Carto",
+    dirname="/home/user/my_project/Carto",
     dirtowrite=None,
 ):
     """
@@ -1099,7 +1099,7 @@ def test_SiCu(nstart=92, nend=1707):
     import time, os
 
     file_to_index = os.path.join(
-        "/home/micha/LaueProjects/CuVia/filecor", "dat_TSVCU_0092.cor"
+        "/home/user/my_project/filecor", "dat_TSVCU_0092.cor"
     )
 
     t0_2 = time.time()
@@ -1156,7 +1156,7 @@ def test_SiCu(nstart=92, nend=1707):
 
     for k in list(range(nstart, nend + 1)):  # 92 - 1708
         file_to_index = os.path.join(
-            "/home/micha/LaueProjects/CuVia/filecor", "TSVCU_%04d.cor" % k
+            "/home/user/my_project/filecor", "TSVCU_%04d.cor" % k
         )
 
         print("\n\nINDEXING    file : %s\n\n" % file_to_index)
@@ -1214,7 +1214,7 @@ def test_SiCu(nstart=92, nend=1707):
 def index_fileseries(
     fileindexrange,
     nbGrainstoFind=1,
-    dirname="/home/micha/LaueProjects/CuVia/Carto",
+    dirname="/home/user/my_project/Carto",
     dirtowrite=None,
     saveObject=0,
 ):
@@ -1660,10 +1660,10 @@ if __name__ == "__main__":
 
         Index_Refine_Parameters_dict[
             "PeakList Folder"
-        ] = "/home/micha/LaueTools/Examples/ZrO2"
+        ] = "/home/user/LaueTools/Examples/ZrO2"
         Index_Refine_Parameters_dict[
             "PeakListCor Folder"
-        ] = "/home/micha/LaueTools/Examples/ZrO2"
+        ] = "/home/user/LaueTools/Examples/ZrO2"
         Index_Refine_Parameters_dict["nbdigits"] = 4
         Index_Refine_Parameters_dict["prefixfilename"] = "E1_13_run2_"
         Index_Refine_Parameters_dict["suffixfilename"] = ".dat"
@@ -1671,10 +1671,10 @@ if __name__ == "__main__":
 
         Index_Refine_Parameters_dict[
             "PeakListFit Folder"
-        ] = "/home/micha/LaueTools/Examples/ZrO2"
+        ] = "/home/user/LaueTools/Examples/ZrO2"
         Index_Refine_Parameters_dict[
             "Results Folder"
-        ] = "/home/micha/LaueTools/Examples/ZrO2"
+        ] = "/home/user/LaueTools/Examples/ZrO2"
 
         fileindexrange = (171, 177, 3)
 

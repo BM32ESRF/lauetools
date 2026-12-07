@@ -4535,7 +4535,12 @@ def MergeSortand_RemoveDuplicates(OrientMatrices, Scores, threshold_matching,
     if not np.any(keep):
         return np.asarray([]), []
 
-    filtered_matrices = np.asarray(OrientMatrices, dtype=object)[keep]
+    # matrices as float: an object-dtype array would propagate object dtype to every UB matrix
+    # (later np.dot / .round() fail with 'float object has no attribute rint')
+    try:
+        filtered_matrices = np.asarray(OrientMatrices, dtype=float)[keep]
+    except (TypeError, ValueError):
+        filtered_matrices = np.asarray(OrientMatrices, dtype=object)[keep]
     score_array = score_array[keep]
     numeric_score_array = numeric_score_array[keep]
 
@@ -4690,7 +4695,7 @@ def FindMatrices(dmat, tol=0.01):
 def mergesimilarmatrices(dmat):
 
     #    rr= rFindMatrices(dmat)  # this takes a while
-    #    '/home/{user}/LaueProjects/CuVia/Carto'
+    #    '/home/{user}/my_project/Carto'
     """legacy: merge the matrices of dmat found similar (sets read from the pickle file 'dictsimilmat' of the
     current folder)"""
     f = open("dictsimilmat")
@@ -6447,7 +6452,7 @@ def readIndexRefineConfigFile(filename):
 
 if __name__ == "__main__":
 
-    MainFolder = '/home/{user}/LaueProjects/SiSibulle_Lukas'
+    MainFolder = '/home/{user}/my_project'
     print("MainFolder", MainFolder)
 
     #  fields like on the GUI   FileSeries/Index_Refine.py
@@ -6456,19 +6461,19 @@ if __name__ == "__main__":
     filepathcor = os.path.join(MainFolder, "corfiles")
     filepathout = os.path.join(MainFolder, "fitfiles")
 
-    fileprefix = "LukasHR_"
+    fileprefix = "SiHR_"
     filesuffix = '.dat'
     nbdigits_filename = 4
     startindex = 0
     finalindex = 5
     stepindex = 1
 
-    filedet = '/home/{user}/LaueProjects/SiSibulle_Lukas/calibSilukas.det'
+    filedet = '/home/{user}/my_project/calibSi.det'
 
     guessedMatricesFile = None
     MinimumMatchingRate = 4
     fileirp = os.path.join(MainFolder, "SiSi.irp")
-    spottrackingfile = '/home/{user}/LaueProjects/SiSibulle_Lukas/SiLukas_acceptedspots.cor'
+    spottrackingfile = '/home/{user}/my_project/Si_acceptedspots.cor'
 
     nb_cpus = 2
 

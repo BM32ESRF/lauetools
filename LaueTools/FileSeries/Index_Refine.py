@@ -1431,7 +1431,7 @@ if 0:
     initialparameters["PeakListCor Folder"] = os.path.join(MainFolder, "corfiles")
     initialparameters["PeakList Filename Prefix"] = "SiCustrain"
     initialparameters["IndexRefine Parameters File"] = os.path.join(MainFolder, "sicu.irp")
-    initialparameters["IndexRefine Parameters File"] = os.path.join(MainFolder, "corfiles","/home/micha/LaueToolsPy3/LaueTools/Examples/CuSi/corfiles/cuonly.irp")
+    initialparameters["IndexRefine Parameters File"] = os.path.join(MainFolder, "corfiles","/home/user/LaueTools/Examples/CuSi/corfiles/cuonly.irp")
     initialparameters["PeakList Filename Suffix"] = ".cor"
     initialparameters["Detector Calibration File .det"] = None
     initialparameters["nbdigits"] = 0
@@ -1441,10 +1441,10 @@ if 0:
     initialparameters["startingindex"] = 0
     initialparameters["finalindex"] = 5
     initialparameters["stepindex"] = 1
-    initialparameters["GuessedUBMatrix"]='/home/micha/LaueToolsPy3/LaueTools/Examples/CuSi/Cumatrix.mat'
+    initialparameters["GuessedUBMatrix"]='/home/user/LaueTools/Examples/CuSi/Cumatrix.mat'
 
 if 1:
-    MainFolder = os.path.join('/mnt/multipath-shares/data/projects/mapgrainxl/blc15488/bm32/20240601/RAW_DATA/ech15/ech15_map2Dexpo0p1sec/scan0001', "img_CORfiles")
+    MainFolder = os.path.join('/data/visitor/myproposal/bm32/YYYYMMDD/RAW_DATA/sample/sample_map2D/scan0001', "img_CORfiles")
     print("MainFolder", MainFolder)
     initialparameters["PeakList Folder"] = MainFolder
     initialparameters["IndexRefine PeakList Folder"] = os.path.join(MainFolder, "fitfilesJSM")
@@ -1464,15 +1464,15 @@ if 1:
     initialparameters["GuessedUBMatrix"]=os.path.join(MainFolder, "img_INPUT","Zr_bis.ubs")
 # for local test    guessUBmatrices on 3 grains
 if 0:
-    MainFolder = '/home/micha/LaueProjects/LauraConvert_TiLaser_Nov2020/LaserTi/T40'
+    MainFolder = '/home/user/my_project/T40'
     print("MainFolder", MainFolder)
     initialparameters["PeakList Folder"] = os.path.join(MainFolder, "datfiles")
     initialparameters["IndexRefine PeakList Folder"] = os.path.join(MainFolder, "fitfiles")
     initialparameters["PeakListCor Folder"] = os.path.join(MainFolder, "corfiles")
     initialparameters["PeakList Filename Prefix"] = "T40N20_"
-    initialparameters["IndexRefine Parameters File"] = "/home/micha/LaueProjects/LauraConvert_TiLaser_Nov2020/LaserTi/T40/datfiles/T40N20.irp"
+    initialparameters["IndexRefine Parameters File"] = "/home/user/my_project/T40/datfiles/T40.irp"
     initialparameters["PeakList Filename Suffix"] = ".dat"
-    initialparameters["Detector Calibration File .det"] = '/home/micha/LaueProjects/LauraConvert_TiLaser_Nov2020/LaserTi/calibLaura20Nov20.det'
+    initialparameters["Detector Calibration File .det"] = '/home/user/my_project/calib.det'
     initialparameters["nbdigits"] = 4
     initialparameters["Selected Peaks from File"] = 'None'
 
@@ -1482,19 +1482,19 @@ if 0:
 
 # for local test:
 if 0:
-    MainFolder = '/home/micha/LaueProjects/SiSibulle_Lukas'
+    MainFolder = '/home/user/my_project'
     print("MainFolder", MainFolder)
     initialparameters["PeakList Folder"] = MainFolder
     initialparameters["IndexRefine PeakList Folder"] = os.path.join(MainFolder, "fitfiles")
     initialparameters["PeakListCor Folder"] = os.path.join(MainFolder, "corfiles")
-    initialparameters["PeakList Filename Prefix"] = "LukasHR_"
+    initialparameters["PeakList Filename Prefix"] = "SiHR_"
     initialparameters["IndexRefine Parameters File"] = os.path.join(MainFolder, "SiSi.irp")
     initialparameters["PeakList Filename Suffix"] = ".dat"
-    initialparameters["Detector Calibration File .det"] = '/home/micha/LaueProjects/SiSibulle_Lukas/calibSilukas.det'
+    initialparameters["Detector Calibration File .det"] = '/home/user/my_project/calibSi.det'
     initialparameters["nbdigits"] = 4
     initialparameters["Selected Peaks from File"] = os.path.join(MainFolder,
                                                           "corfiles", "SiCustrain5_Cu20spots.fit")
-    initialparameters["Selected Peaks from File"] = '/home/micha/LaueProjects/SiSibulle_Lukas/SiLukas_acceptedspots.cor'
+    initialparameters["Selected Peaks from File"] = '/home/user/my_project/Si_acceptedspots.cor'
     initialparameters["startingindex"] = 0
     initialparameters["finalindex"] = 5
     initialparameters["stepindex"] = 1

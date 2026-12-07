@@ -484,10 +484,10 @@ if __name__ == "__main__":
     # fifi='BKr_0252.mccd'
 
     fifi = "UO2_A163_2_0028.mccd"
-    dirname = "/home/micha/lauetools/trunk/Examples/UO2"
+    dirname = "/home/user/LaueTools/Examples/UO2"
 
     fifi = "He60keV_telque_mono_0007.mccd"
-    dirname = "/home/micha/LT4/"
+    dirname = "/home/user/LaueTools/"
 
     CenCam = np.array([830, 1190])
 

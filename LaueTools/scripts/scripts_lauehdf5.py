@@ -239,9 +239,9 @@ if __name__ == "__main__":
         LTHDF5.Add_allspotsSummary_from_fitfiles(
             Summary_HDF5_filename,
             "UO2_20_90_serree_",
-            "/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            "/home/user/my_project/fitfiles",
             list(range(100, 135)),
-            Summary_HDF5_dirname="/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            Summary_HDF5_dirname="/home/user/my_project/fitfiles",
         )
 
     if 0:
@@ -250,9 +250,9 @@ if __name__ == "__main__":
         LTHDF5.Add_allspotsSummary_from_fitfiles(
             Summary_HDF5_filename,
             "UO2_20_90_serree_",
-            "/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            "/home/user/my_project/fitfiles",
             [137, 139, 140],
-            Summary_HDF5_dirname="/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            Summary_HDF5_dirname="/home/user/my_project/fitfiles",
         )
 
         # add new rows
@@ -260,9 +260,9 @@ if __name__ == "__main__":
         LTHDF5.Add_allspotsSummary_from_fitfiles(
             Summary_HDF5_filename,
             "UO2_20_90_serree_",
-            "/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            "/home/user/my_project/fitfiles",
             list(range(100, 135)),
-            Summary_HDF5_dirname="/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            Summary_HDF5_dirname="/home/user/my_project/fitfiles",
         )
 
         # update some rows from other files
@@ -271,9 +271,9 @@ if __name__ == "__main__":
         LTHDF5.Add_allspotsSummary_from_fitfiles(
             Summary_HDF5_filename,
             "UO2_20_90_serree_new_",
-            "/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            "/home/user/my_project/fitfiles",
             [139, 140],
-            Summary_HDF5_dirname="/home/micha/LaueProjects/UO2_raq1ter/fitfiles",
+            Summary_HDF5_dirname="/home/user/my_project/fitfiles",
         )
 
     if 0:
@@ -289,10 +289,10 @@ if __name__ == "__main__":
     if 0:
 
         #     dicos = build_hdf5('B1ep6_carto2d_dict_0000_0005',
-        #                dirname_dictRes='/home/micha/LaueProjects/Ni_joint/fitfiles')
+        #                dirname_dictRes='/home/user/my_project/fitfiles')
         dicos = LTHDF5.build_hdf5(
             "B1ep6_carto2d_dict_0000_0081",
-            dirname_dictRes="/home/micha/LaueProjects/Ni_joint/fitfiles",
+            dirname_dictRes="/home/user/my_project/fitfiles",
         )
 
     if 0:

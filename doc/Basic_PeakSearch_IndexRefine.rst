@@ -33,7 +33,7 @@ subfolder (normally Notebooks)
 
 .. parsed-literal::
 
-    abspathLaueTools /home/micha/LaueToolsPy3/LaueTools
+    abspathLaueTools /home/{user}/LaueTools
 
 
 .. code:: python
@@ -46,7 +46,7 @@ subfolder (normally Notebooks)
 
 .. parsed-literal::
 
-    '/home/micha/LaueToolsPy3/LaueTools/__init__.py'
+    '/home/{user}/LaueTools/__init__.py'
 
 
 
@@ -71,12 +71,12 @@ subfolder (normally Notebooks)
 
 .. parsed-literal::
 
-    LaueToolsProjectFolder /home/micha/LaueToolsPy3/LaueTools
+    LaueToolsProjectFolder /home/{user}/LaueTools
 
 
 .. parsed-literal::
 
-    /home/micha/anaconda3/lib/python3.6/site-packages/h5py/__init__.py:36: FutureWarning: Conversion of the second argument of issubdtype from `float` to `np.floating` is deprecated. In future, it will be treated as `np.float64 == np.dtype(float).type`.
+    /home/{user}/anaconda3/lib/python3.6/site-packages/h5py/__init__.py:36: FutureWarning: Conversion of the second argument of issubdtype from `float` to `np.floating` is deprecated. In future, it will be treated as `np.float64 == np.dtype(float).type`.
       from ._conv import register_converters as _register_converters
 
 
@@ -113,7 +113,7 @@ images: prefix+index.extension
     %%script false
     # just to show (cell not executed)
     
-    imagefolder ='/home/micha/LaueProjects/VO2/ToScript/Data_VO2'
+    imagefolder ='/home/{user}/my_project/Data'
     
     prefixfilename= 'CT30_'
     imageindex=20
@@ -394,7 +394,7 @@ variable is ``datfilename``**
     fullpathimagefile ../LaueImages/Ge_blanc_0000.mccd
     imagefolder ../LaueImages
     table of 82 peak(s) with 10 columns has been written in 
-    /home/micha/LaueToolsPy3/LaueTools/LaueImages/Ge_blanc_0000Notebook.dat
+    /home/{user}/LaueTools/LaueImages/Ge_blanc_0000Notebook.dat
 
 
 Now indexing
@@ -1198,7 +1198,7 @@ as shown below**
      90.0010541881893   90.00328909016345  89.99939828842365 ]
     final lattice_parameters [ 5.6575             5.657568845776604  5.6575132229395
      90.0010541881893   90.00328909016345  89.99939828842365 ]
-    File : Ge_blanc_0000Notebook_g0.fit written in /home/micha/LaueToolsPy3/LaueTools/notebooks
+    File : Ge_blanc_0000Notebook_g0.fit written in /home/{user}/LaueTools/notebooks
     Experimental experimental spots indices which are not indexed []
     Missing reflections grainindex is -100 for indexed grainindex 0
     within angular tolerance 0.500
@@ -1211,7 +1211,7 @@ as shown below**
     for the 1 grain(s) that has(ve) been indexed as requested
     Leaving Index and Refine procedures...
     Saving unindexed  fit file: ../LaueImages/Ge_blanc_0000Notebook_unindexed.cor
-    File : ../LaueImages/Ge_blanc_0000Notebook_g0.fit written in /home/micha/LaueToolsPy3/LaueTools/notebooks
+    File : ../LaueImages/Ge_blanc_0000Notebook_g0.fit written in /home/{user}/LaueTools/notebooks
 
 
 .. code:: python

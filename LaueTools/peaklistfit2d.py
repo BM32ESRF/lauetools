@@ -34,7 +34,7 @@ if 0:
     myprocess.stdin.write("INPUT" + "\n")
     print("input")  # could be very long
 
-    # myprocess.stdin.write('/home/gonio/data/MicroDiffFeb08/TP/TP0010.mccd'+'\n')
+    # myprocess.stdin.write('/home/user/my_project/TP0010.mccd'+'\n')
     myprocess.stdin.write("TP0010.mccd" + "\n")
     # myprocess.stdin.write('#file_in')
 
@@ -87,7 +87,7 @@ def findpeak_f2d(filename, dirname=".", fit2ddirectory=None):
     myprocess.stdin.write("INPUT" + "\n")
     print("input image ... (may take some times)")  # could be very long
 
-    # myprocess.stdin.write('/home/gonio/data/MicroDiffFeb08/TP/TP0010.mccd'+'\n')
+    # myprocess.stdin.write('/home/user/my_project/TP0010.mccd'+'\n')
     # myprocess.stdin.write('#file_in')
 
     # myprocess.stdin.write(filename+'\n')

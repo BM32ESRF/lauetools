@@ -26,14 +26,14 @@ This Notebook is a part of Tutorials on LaueTools Suite. Author:J.-S. Micha Date
 
 .. parsed-literal::
 
-    /home/micha/anaconda3/lib/python3.6/site-packages/h5py/__init__.py:36: FutureWarning: Conversion of the second argument of issubdtype from `float` to `np.floating` is deprecated. In future, it will be treated as `np.float64 == np.dtype(float).type`.
+    /home/{user}/anaconda3/lib/python3.6/site-packages/h5py/__init__.py:36: FutureWarning: Conversion of the second argument of issubdtype from `float` to `np.floating` is deprecated. In future, it will be treated as `np.float64 == np.dtype(float).type`.
       from ._conv import register_converters as _register_converters
 
 
 .. parsed-literal::
 
     module Image / PIL is not installed
-    LaueToolsProjectFolder /home/micha/LaueToolsPy3/LaueTools
+    LaueToolsProjectFolder /home/{user}/LaueTools
     Cython compiled module 'gaussian2D' for fast computation is not installed!
     module Image / PIL is not installed
     Entering CrystalParameters ******---***************************
@@ -926,7 +926,7 @@ properties dictionary (i.e. with status unindexed)
      90.01741959362538  89.9544419036642   90.04747664598754 ]
     final lattice_parameters [ 5.657499999999999  5.651176877860324  5.661180703302433
      90.01741959362538  89.9544419036642   90.04747664598754 ]
-    File : Ge0001_g0.fit written in /home/micha/LaueToolsPy3/LaueTools/notebooks
+    File : Ge0001_g0.fit written in /home/{user}/LaueTools/notebooks
     Experimental experimental spots indices which are not indexed []
     Missing reflections grainindex is -100 for indexed grainindex 0
     within angular tolerance 0.500

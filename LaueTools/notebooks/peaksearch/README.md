@@ -50,7 +50,7 @@ python -m LaueTools.peaksearch_batch --config configs/my_experiment.yaml --ncpus
 
 ## Examples
 
-- `configs/ma6034_Zn.yaml`: Zn dendrites map (41 x 41 images, sCMOS), parameters of the former `PeakSearch_MultiProcessing.ipynb`
-- `configs/a321220_MgO_Fe_1000.yaml`: MgO / MgFe2O4 map (51 x 51 images, EIGER 4M), parameters of a `.psp` file of the LaueTools GUI imported in the YAML file. Its indexation: `../indexation/configs/a321220_MgO_Fe_1000.yaml`
+- `configs/*_Zn.yaml`: Zn dendrites map (41 x 41 images, sCMOS), parameters of the former `PeakSearch_MultiProcessing.ipynb`
+- `configs/*_MgO_Fe_1000.yaml`: MgO / MgFe2O4 map (51 x 51 images, EIGER 4M), parameters of a `.psp` file of the LaueTools GUI imported in the YAML file. Its indexation: `../indexation/configs/*_MgO_Fe_1000.yaml`
 
 They need access to the ESRF `/data` file system.

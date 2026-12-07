@@ -3037,5 +3037,5 @@ if __name__ == "__main__":
 
     filepath = "checkubs.ubs"
     filepath = "SiHgCdTe.ubs"
-    filepath = "/home/micha/LaueToolsPy3/LaueTools/Examples/CuSi/testUBS.ubs"
+    filepath = "/home/user/LaueTools/Examples/CuSi/testUBS.ubs"
     res = readCheckOrientationsFile(filepath)
