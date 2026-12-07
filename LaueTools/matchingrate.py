@@ -333,7 +333,12 @@ def SpotLinks(twicetheta_exp,
             linkIntensity.append(dataintensity_exp[exp_id])
             # Dataxy.append([ LaueToolsframe.data_pixX[val[0]], LaueToolsframe.data_pixY[val[0]]])
 
-    linkedspots_link = np.array(listofpairs, dtype=object)
+    # numeric array when possible: object dtype breaks integer indexing and float ops downstream
+    try:
+        linkedspots_link = np.array(listofpairs, dtype=float if any(
+            isinstance(v, (float, np.floating)) for pair in listofpairs for v in pair) else int)
+    except (TypeError, ValueError):
+        linkedspots_link = np.array(listofpairs, dtype=object)
     linkExpMiller_link = linkExpMiller
     linkIntensity_link = linkIntensity
     linkResidues_link = linkResidues

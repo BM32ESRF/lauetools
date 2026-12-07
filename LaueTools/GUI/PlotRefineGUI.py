@@ -377,7 +377,8 @@ class Plot_RefineFrame(wx.Frame):
         self.Umat2 = None
         self.Bmat_tri = None
 
-        self.UBmat = copy.copy(self.SimulParam[0][2])
+        # float copy: matrices from indexation results may come as object-dtype arrays
+        self.UBmat = np.array(self.SimulParam[0][2], dtype=float)
         if self.verbose>0:
             print('self.UBmat: ', self.UBmat)
         self.current_matrix = self.UBmat
@@ -2130,7 +2131,9 @@ class Plot_RefineFrame(wx.Frame):
 
         Umat = None
 
-        Umat = CP.matstarlab_to_matstarlabOND(matstarlab=None, matLT3x3=np.array(self.UBmat))
+        # self.UBmat may be an object-dtype array (e.g. from indexation results): cast to float
+        UBmat_float = np.array(self.UBmat, dtype=float)
+        Umat = CP.matstarlab_to_matstarlabOND(matstarlab=None, matLT3x3=UBmat_float)
         # TODO to be translated !----------------------
         # conversion in np array is necessary from automatic indexation results, but not necessary from check orientation results
 
@@ -2147,7 +2150,7 @@ class Plot_RefineFrame(wx.Frame):
         print("determinant")
         print(np.linalg.det(Umat).round(decimals=5))
 
-        Bmat_triang_up = np.dot(np.transpose(Umat), self.UBmat)
+        Bmat_triang_up = np.dot(np.transpose(Umat), UBmat_float)
 
         print(" Bmat_triang_up= ")
         print(Bmat_triang_up.round(decimals=9))
