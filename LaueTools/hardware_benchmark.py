@@ -48,6 +48,7 @@ def available_nodes() -> Dict[str, List[str]]:
 
 
 def test_name(kind: str, nnodes: int) -> str:
+    """name of a benchmark test: {kind}_x{nnodes}"""
     return f'{kind}_x{nnodes}'
 
 

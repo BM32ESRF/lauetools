@@ -1661,6 +1661,8 @@ def find_pspfiles(image_folder: Union[str, Path]) -> List[Path]:
 #  CONFIGURATION FILES
 # --------------------------------------------------------------------------------------
 def config_paths(info: dict) -> Dict[str, Path]:
+    """paths of the configuration files of a map (info of scan_info()): {'peaksearch': .../configs/peaksearch.yaml,
+    'indexing': .../configs/indexing.yaml}"""
     configs = Path(info['workdir']) / 'configs'
     return {'peaksearch': configs / 'peaksearch.yaml', 'indexing': configs / 'indexing.yaml'}
 

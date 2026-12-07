@@ -1,3 +1,5 @@
+"""Module of LaueTools project: hdf5 summary files of maps (PyTables): tables of UB matrices, matching rates,
+deviatoric strain and spots of the indexed images, and queries on them (legacy; needs tables)"""
 import os
 import pickle
 import numpy as np
@@ -31,6 +33,8 @@ import LaueTools.imageprocessing as ImProc
 MAX_NUMBER_GRAINS = 3
 # --- ----------   Build hdf5 from dicts
 class IndexedImage(Tab.IsDescription):
+    """row of the table of the indexed images (PyTables): file index, matching rate and number of indexed spots of
+    grains 0 to 2"""
     fileindex = Tab.UInt16Col()
     MatchingRate_0 = Tab.Float32Col()  # float  (single-precision)
     MatchingRate_1 = Tab.Float32Col()  # float  (single-precision)
@@ -41,6 +45,7 @@ class IndexedImage(Tab.IsDescription):
 
 
 class Matrices(Tab.IsDescription):
+    """row of the table of the UB matrices (PyTables): file index and the 9 elements of the UB matrices of grains 0 to 2"""
     fileindex = Tab.UInt16Col()
     UB11_0 = Tab.Float32Col()
     UB12_0 = Tab.Float32Col()
@@ -74,6 +79,7 @@ class Matrices(Tab.IsDescription):
 
 
 class Matrices_array(Tab.IsDescription):
+    """row of the table of the UB matrices as 3x3 arrays (PyTables): file index, UB of grains 0 to 2"""
     fileindex = Tab.UInt16Col()
     UB0 = Tab.Float32Col(shape=(3, 3))
     UB1 = Tab.Float32Col(shape=(3, 3))
@@ -81,6 +87,8 @@ class Matrices_array(Tab.IsDescription):
 
 
 class DevStrain(Tab.IsDescription):
+    """row of the table of the deviatoric strain in the crystal frame (PyTables): file index, 6 components for
+    grains 0 to 2"""
     fileindex = Tab.UInt16Col()
     devstrain_11_0 = Tab.Float32Col()
     devstrain_22_0 = Tab.Float32Col()
@@ -104,6 +112,8 @@ class DevStrain(Tab.IsDescription):
     devstrain_12_2 = Tab.Float32Col()
 
 class DevStrainSample(Tab.IsDescription):
+    """row of the table of the deviatoric strain in the sample frame (PyTables): file index, 6 components for
+    grains 0 to 2"""
     fileindex = Tab.UInt16Col()
     devstrainsample_11_0 = Tab.Float32Col()
     devstrainsample_22_0 = Tab.Float32Col()
@@ -129,6 +139,7 @@ class DevStrainSample(Tab.IsDescription):
 
 # Define a user record to characterize some kind of particles
 class SpotsList(Tab.IsDescription):
+    """row of the table of all the spots (PyTables): spot index, 2theta, chi, pixel position, intensity, hkl, grain ..."""
     spotindex = Tab.UInt16Col()  # 32-character String
     twotheta = Tab.Float32Col()
     chi = Tab.Float32Col()
@@ -1199,6 +1210,7 @@ def build_hdf5_fromSummaryFile(
 
 
 class Ask:
+    """query of a PyTables table: columns what of the rows satisfying the condition where"""
     def __init__(self, what, where, tableofdata):
         # list of field or column in hdf5 file
         self.what = what
@@ -1208,6 +1220,7 @@ class Ask:
         self.table = tableofdata
 
     def setSentence(self):
+        """build the Python expression of the query from what and where"""
         expr_xcol = "["
         for elem in self.what:
             expr_xcol += "x['%s']," % elem
@@ -1220,6 +1233,7 @@ class Ask:
         print("wholequery", self.wholequery)
 
     def ask(self):
+        """run the query. Returns the values of the first row"""
         self.setSentence()
         return eval(self.wholequery)[0]
 
@@ -1251,9 +1265,11 @@ class TableMap:
         self.folder_peaklistcor = None
 
     def hdfclose(self):
+        """close the hdf5 file"""
         self.hdf.close()
 
     def setTables(self):
+        """TabletoQuery objects of the tables of UB matrices, matching rates and spots found in the file"""
         if self.tableUBNode is not None:
             self.tableUB = TabletoQuery(self.tableUBNode, "tableUB")
         if self.tableMRNode is not None:
@@ -1262,6 +1278,7 @@ class TableMap:
             self.tableallspots = TabletoQuery(self.tableallspotsNode, "tableallspots")
 
     def setfolders(self, folder_image, folder_peaklist, folder_peaklistcor):
+        """folders of the images, of the peak lists (.dat) and of the peak lists in angles (.cor)"""
         self.folder_image = folder_image
         self.folder_peaklist = folder_peaklist
         self.folder_peaklistcor = folder_peaklistcor
@@ -1624,6 +1641,7 @@ class TableMap:
 
     def getUBs(self, fileindex):
 
+        """UB matrices (3x3) of the grains of image fileindex"""
         if self.tableUBNode.colnames != ["UB11_0", "UB11_1", "UB11_2", "UB12_0", "UB12_1", "UB12_2",
         "UB13_0", "UB13_1", "UB13_2", "UB21_0", "UB21_1", "UB21_2", "UB22_0", "UB22_1", "UB22_2",
             "UB23_0", "UB23_1", "UB23_2", "UB31_0", "UB31_1", "UB31_2", "UB32_0", "UB32_1", "UB32_2", "UB33_0",
@@ -1643,6 +1661,7 @@ class TableMap:
             return np.zeros((3, 3, 3))
 
     def getUB(self, fileindex, grainindex):
+        """UB matrix (3x3) of grain grainindex of image fileindex"""
         return self.getUBs(fileindex)[grainindex]
 
     def getMapUB(self, mapshape=(101, 16), convertionmethod=1):
@@ -1728,10 +1747,12 @@ class TableMap:
 
     # --- ---------------  Add and modify rows
     def testadd(self):
+        """test: add one row to the table of matching rates"""
         dataMR = [58.6, 22.3, 0.0029, 9999]
         self.tableMR.Add_Row(dataMR)
 
     def testadds(self):
+        """test: add three rows to the table of matching rates"""
         dataMR = [[58.6, 22.3, 0.0029, 15000],
                     [0.01, 258, 129, 9998],
                     [18.8, 3.14159, 0.29, 9997]]
@@ -1748,12 +1769,14 @@ class TableMap:
         self.tableallspots.deleteIndexedGrain(fileindex, grainindex)
 
     def deleteAllIndexedGrains(self, fileindex):
+        """delete the rows of image fileindex in the tables of matching rates, UB matrices and spots"""
         self.tableMR.deleteAllIndexedGrains(fileindex)
         self.tableUB.deleteAllIndexedGrains(fileindex)
         self.tableallspots.deleteAllIndexedGrains(fileindex)
 
     # --- ------  Read or modify images and peaklist
     def setPeaksearchnFitParams(self):
+        """default detector and image parameters (legacy PRINCETON camera: 2048 x 2048, uint16, offset 4096)"""
         self.CCDLabel = "PRINCETON"
         self.framedim = (2048, 2048)
         self.offset = 4096
@@ -1811,16 +1834,19 @@ class TableMap:
     #                             **self.kwds_fitpeaks)
 
     def getImageFilename(self, fileindex):
+        """path of the image of index fileindex"""
         return os.path.join(self.folder_image,
             self.prefixfilename_image
             + "%04d.%s" % (int(fileindex), self.image_extension))
 
     def getPeakListFilename(self, fileindex):
+        """path of the peak list (.dat) of image fileindex"""
         return os.path.join(self.folder_peaklist,
             self.prefixfilename_image
             + "%04d.%s" % (int(fileindex), self.peaklist_extension))
 
     def getPeakListCorFilename(self, fileindex):
+        """path of the peak list in angles (.cor) of image fileindex"""
         return os.path.join(self.folder_peaklistcor,
             self.prefixfilename_image
             + "%04d.%s" % (int(fileindex), self.peaklistcor_extension))
@@ -1865,6 +1891,7 @@ class TableMap:
         return tabpeak
 
     def getMinMax(self, fileindex, center, boxsize):
+        """[min, max] of the intensity in a box of size boxsize around center in image fileindex"""
         data2d = self.getFullImageData(fileindex)
 
         # [mini, maxi]
@@ -1929,6 +1956,7 @@ class TableMap:
         return tabpeak
 
     def write_PeakListFile(self, fileindex, tabpeaks):
+        """write the peak list tabpeaks of image fileindex in its .dat file"""
         filename = self.getPeakListFilename(fileindex)
         imagefilename = self.getImageFilename(fileindex)
 
@@ -1943,6 +1971,7 @@ class TableMap:
                             initialfilename=imagefilename)
 
     def getTabPeaksList(self, fileindex):
+        """peak list (array) read from the .dat file of image fileindex"""
         filename = self.getPeakListFilename(fileindex)
         return IOLT.read_Peaklist(filename, dirname=None)
 
@@ -1995,6 +2024,7 @@ class TableMap:
         self.write_PeakListFile(1700, data_current_peaks)
 
     def getFullImageData(self, fileindex):
+        """2D array of the intensities of image fileindex"""
         filename = self.getImageFilename(fileindex)
 
         data_1d = RMCCD.readoneimage(filename, framedim=self.framedim, offset=self.offset,
@@ -2072,6 +2102,7 @@ class TabletoQuery:
     #        self.parenttable = parent.tableofdata
 
     def ask(self, conditions, returnwhat):
+        """values returnwhat of the rows of the table satisfying conditions (see Query())"""
         for elem in self.fields:
             if elem not in self.fields:
                 raise ValueError("%s does not contain the column %s" % (self.table, elem))
@@ -2307,6 +2338,7 @@ def query_peaksMiller(tableallspots, peak, radius=5.0):
 
 
 def query_Miller_mainpeak(tableallspots, fileindex, grainindex, spotindex, radius=5.0):
+    """spots near (within radius, pixels) spot spotindex of grain grainindex in image fileindex, with their hkl"""
     allspots = query_grainpeaks(tableallspots, fileindex, grainindex)
     if allspots == []:
         return []
@@ -2342,6 +2374,7 @@ def get_UBgrain(tableUB, fileindex, grainindex):
 
 
 def get_UBspot(tableallspots, fileindex, spotindex):
+    """UB matrix of the grain that indexes spot spotindex of image fileindex"""
     query_sentence = """(fileindex == %d) & (spotindex == %d)"""
 
     mat = np.array([
@@ -2376,6 +2409,7 @@ def get_MR(tableMR, fileindex, grainindex):
 
 
 def get_MRspot(tableallspots, fileindex, spotindex):
+    """matching rate of the grain that indexes spot spotindex of image fileindex"""
     query_sentence = """(fileindex == %d) & (spotindex == %d)"""
 
     MR = [x["MatchingRate"]
@@ -2397,6 +2431,8 @@ def get_DevStrainSpot(tableallspots, fileindex, spotindex):
 
 
 def query(tableofdata, conditions, returnwhat):
+    """values returnwhat (column name or list of names) of the rows of tableofdata satisfying conditions (PyTables
+    where expression)"""
     whatexpression = "x['%s']" % returnwhat
     if isinstance(returnwhat, list):
         if len(returnwhat) == 1:
@@ -2432,6 +2468,7 @@ def query(tableofdata, conditions, returnwhat):
 
 
 def ReadMap(hfd5_filename):
+    """open an hdf5 summary file of a map (read only). Returns its tables of UB matrices, matching rates and spots"""
     print("opening hdf5 file: %s" % hfd5_filename)
 
     hdf5file = Tab.openFile(hfd5_filename)
@@ -2445,6 +2482,7 @@ def ReadMap(hfd5_filename):
 
 
 def ReadMapFile(hfd5_filename, modify=0):
+    """open an hdf5 summary file of a map (modify=1: in append mode). Returns the PyTables file object"""
     print("opening hdf5 file: %s" % hfd5_filename)
 
     if modify:
@@ -2461,6 +2499,8 @@ def ReadMapFile(hfd5_filename, modify=0):
 
 
 def Query(tableofdata, conditions, returnwhat):
+    """values returnwhat (column name or list of names) of the rows of tableofdata satisfying conditions (PyTables
+    where expression)"""
     whatexpression = "x['%s']" % returnwhat
     if isinstance(returnwhat, list):
         if len(returnwhat) == 1:

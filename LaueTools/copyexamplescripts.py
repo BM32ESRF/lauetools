@@ -1,8 +1,12 @@
+"""Module of LaueTools project: copy of the example notebooks to a user folder (former command; see
+lauetools-copy)"""
 import os
 import shutil
 
 def copy_examples(source_dir='examples', target_subdir='copied_files', overwrite=False, allowed_extensions=('.py', '.ipynb','.pdf'), verbose=False):
     # Ensure source directory exists
+    """copy the files of source_dir with allowed_extensions to target_subdir of the current folder (existing files
+    kept unless overwrite). Returns the target folder, None if source_dir does not exist"""
     if not os.path.isdir(source_dir):
         print(f"The source folder '{source_dir}' does not exist.")
         return
@@ -37,6 +41,7 @@ def copy_examples(source_dir='examples', target_subdir='copied_files', overwrite
     return target_dir
 
 def start():
+    """copy the notebooks of LaueTools to ./lauetools_scripts (former command; see lauetools-copy)"""
     import LaueTools as LT
     import LaueTools.generaltools as GT
     lauetoolsmainfolder = os.path.dirname(os.path.abspath(LT.__file__))

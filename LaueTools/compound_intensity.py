@@ -87,6 +87,7 @@ def density(atoms: Sequence[Tuple[str, np.ndarray]], lattice: Sequence[float]) -
 
 
 def cell_volume(lattice: Sequence[float]) -> float:
+    """volume of the cell of lattice parameters (a, b, c in Angstrom, alpha, beta, gamma in deg), Angstrom**3"""
     a, b, c = lattice[:3]
     ca, cb, cg = np.cos(np.asarray(lattice[3:], float) * DEG)
     return float(a * b * c * np.sqrt(1 - ca ** 2 - cb ** 2 - cg ** 2 + 2 * ca * cb * cg))

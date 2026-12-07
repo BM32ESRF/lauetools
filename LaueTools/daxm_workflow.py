@@ -974,6 +974,8 @@ def calibration_motors(source, scan: Optional[Dict[str, Any]] = None, write: boo
 
 
 def output_files(cfg: dict) -> Dict[str, str]:
+    """paths of the files of the quick DAXM analysis in the output folder of cfg: 'quickdaxm' (.h5), 'quickdaxm_cor'
+    (.cor file of the spots with their depth), 'quickdaxm_slices' (folder of the depth slices)"""
     folder = cfg['output']['folder']
     return {'quickdaxm': os.path.join(folder, 'quickdaxm.h5'),
             'quickdaxm_cor': os.path.join(folder, 'quickdaxm_spots.cor'),
@@ -1148,6 +1150,8 @@ MONITOR_OFFSETS = {'EIGER': 28.3, 'sCMOS': 25.}
 
 
 def calib_files(cfg: dict) -> Dict[str, str]:
+    """paths of the wires calibration files of cfg: 'folder', 'dips' (calibration from the intensity dips),
+    'scan' (calibration scan)"""
     folder = os.path.join(cfg['output']['folder'], 'wirescalib')
     return {'folder': folder, 'dips': os.path.join(folder, 'wires_from_dips.calib'),
             'scan': os.path.join(folder, 'wirescalib.scan')}
@@ -5193,6 +5197,7 @@ class RecBrowser:
         return item['cumulated'][:, sel[-1] + 1] - item['cumulated'][:, sel[0]], len(sel)
 
     def update(self):
+        """show the reconstruction of the scan at the row and column chosen in the widgets (image and spots)"""
         from LaueTools.Daxm import daxmrec as DR
         if self.name is None:   # no scan at this place of the grid
             self.image = np.zeros(self.im.get_array().shape, np.float32)
@@ -5255,6 +5260,8 @@ class RecBrowser:
 
 
 def main(argv=None):
+    """command line: python -m LaueTools.daxm_workflow {quickdaxm or reconstruction} CONFIG [--resource ...]
+    [--ncpus ...]: run a DAXM workflow described in a YAML configuration file"""
     parser = argparse.ArgumentParser(prog='python -m LaueTools.daxm_workflow',
                                      description='DAXM workflows described in a YAML configuration file')
     parser.add_argument('workflow', choices=['quickdaxm', 'reconstruction'])

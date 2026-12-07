@@ -305,9 +305,11 @@ class ClusterStats:
     all_angles: List[float] = field(default_factory=list)
 
     def contains_image(self, image_index: int) -> bool:
+        """True if the image of index image_index belongs to the cluster"""
         return image_index in self.image_indices
 
     def contains_matrix(self, matrix_index: int) -> bool:
+        """True if the UB matrix of index matrix_index belongs to the cluster"""
         return matrix_index in self.matrix_indices
 
     def width(self) -> float:
@@ -319,6 +321,7 @@ class ClusterStats:
         return self.max_position[0] - self.min_position[0] + 1
 
     def aspect_ratio(self) -> float:
+        """width / height of the bounding box of the cluster in the map (0 if the height is 0)"""
         h = self.height()
         return self.width() / h if h > 0 else 0.0
 
@@ -530,15 +533,19 @@ class UBMatrixAnalyzer:
         return self.image_indices // ncols, self.image_indices % ncols
 
     def get_matrices_for_grain(self, grain_index: int) -> List[UBMatrix]:
+        """UB matrices of grain index grain_index (g0, g1 ... of the .fit files) in all the images"""
         return [self.matrices[i] for i in self.grain_to_matrices.get(grain_index, [])]
 
     def get_matrices_for_image(self, image_index: int) -> List[UBMatrix]:
+        """UB matrices of all the grains of the image image_index"""
         return [self.matrices[i] for i in self.image_to_matrices.get(image_index, [])]
 
     def get_all_image_indices(self) -> List[int]:
+        """sorted indices of the images having at least one UB matrix"""
         return sorted(self.image_to_matrices.keys())
 
     def get_all_grain_indices(self) -> List[int]:
+        """sorted grain indices (g0, g1 ...) found in the .fit files"""
         return sorted(self.grain_to_matrices.keys())
 
 
@@ -625,6 +632,7 @@ class ClusterResult:
     _stats_cache: Dict = field(default_factory=dict, repr=False)
 
     def get_cluster(self, cluster_id: int) -> Optional[Cluster]:
+        """the cluster of identifier cluster_id, or None"""
         for cluster in self.clusters:
             if cluster.cluster_id == cluster_id:
                 return cluster
@@ -682,6 +690,7 @@ class ClusterResult:
 
     def get_cluster_stats_sorted(self, matrices, sort_by: str = 'size', descending: bool = True,
                                  mapdimension=None) -> List[ClusterStats]:
+        """statistics of the clusters (get_cluster_stats()) sorted by sort_by ('size', ...; see sort_cluster_stats())"""
         return sort_cluster_stats(self.get_cluster_stats(matrices, mapdimension), sort_by, descending)
 
     def __repr__(self):
@@ -1312,6 +1321,7 @@ CRYSTAL_FRAME_PROPERTIES = set([f'e{c}' for c in STRAIN_COMPONENTS] + LATTICE_NA
 
 
 def is_strain_property(prop: str) -> bool:
+    """True if prop names a strain component ('exx', 'eyy', 'exy' ...), False for other properties"""
     return prop.startswith('e') and prop[1:3] in STRAIN_COMPONENTS
 
 

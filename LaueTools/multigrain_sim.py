@@ -34,6 +34,7 @@ DEG = np.pi / 180.
 
 # --- orientation relations ------------------------------------------------------------------------------------------
 def B_matrix(lattice) -> np.ndarray:
+    """B0 matrix (3x3, reciprocal basis vectors) of the lattice parameters (a, b, c, alpha, beta, gamma)"""
     from LaueTools.CrystalParameters import calc_B_RR
     return np.asarray(calc_B_RR([float(v) for v in lattice]), float)
 

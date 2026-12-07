@@ -437,6 +437,7 @@ def gaussfit_2peaks(data, err=None, params=[], autoderiv=1, return_all=0,
 
 def create2Dgaussiandata():
     # Create the gaussian data
+    """test: fit of a noisy simulated 2D Gaussian, plotted with matplotlib"""
     Xin, Yin = np.mgrid[0:201, 0:201]
     data = gaussian(3, 100, 100, 20, 40)(Xin, Yin) + np.random.random(Xin.shape)
 

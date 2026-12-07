@@ -1,3 +1,4 @@
+"""Module of LaueTools project: dialog proposing a motor command (to the beamline control) from a GUI (wxPython)"""
 
 import sys
 import wx
@@ -62,11 +63,13 @@ class MessageCommand(wx.Dialog):
 
     def onAccept(self, _):
 
+        """close the dialog (command accepted)"""
         self.Close()
 
     def onCancel(self, _):
 
         # todo save old positions and make inverse mvt
+        """close the dialog (command cancelled)"""
         self.Close()
 
     # def onCommandtoSpec(self, _):
@@ -82,6 +85,7 @@ class MessageCommand(wx.Dialog):
     def onCommandtoBliss(self, _):
         
         
+        """send the motor command to the BLISS session (test)"""
         m0=session.env_dict['m0']
         m1=session.env_dict['m1']
         print('toto--- in onCommandtoBliss')

@@ -49,6 +49,7 @@ import LaueTools.IOimagefile as IOimage
 FORBIDDENCOUNTERS = ['eiger4m',]  # 2D counters and heavy to read without purpose
 
 class H5file:
+    """BLISS hdf5 file of an experiment: table of its scans (pandas), selection and filtering of the scans"""
     defaultcolumns = ['start_time', 'end_time',
                       'sample_dataset_scanindex', 'fullcommand',
                                               'scanindex','scantype','motors','localhdf5file','imagefolder', 'endreason','samplename']
@@ -65,6 +66,7 @@ class H5file:
         self.name = name # just an optional name of the object
 
     def setCCDLabel(self, CCDLabel):
+        """detector of the images of the scans (default sCMOS)"""
         self.CCDLabel = CCDLabel if CCDLabel is not None else H5file.defaultCCDLabel
     
     def getscans(self, n_last:int=100000,
@@ -166,6 +168,7 @@ class H5file:
         return scans_dict
 
     def getselectedscansindices(self):
+        """sorted indices of the selected scans"""
         return sorted(self.selectedscansindices)
 
 
@@ -233,6 +236,7 @@ class H5file:
 
 
     def filterby(self, columnname, value, verbose:int=1, nmax=None, openGUI=True, resetscanslist=False):
+        """scans whose column columnname equals value (resetscanslist: keep only them in the table)"""
         self._build_dfallscans()
         filterdfscans = self.dfallscans[self.dfallscans[columnname]==value]
         if resetscanslist:
@@ -906,10 +910,12 @@ class Scan_hdf5(SpecFile):
             self.time_per_point = self.duration / len(self.epoch)
 
     def getmotorslist(self):
+        """names of the motors recorded in the scan"""
         if hasattr(self,'motors'):
             return [key for key in self.motors.keys()]
         
     def countersonly(self):
+        """names of the counters of the scan (attributes that are neither motors nor scan information)"""
         listmotorsname=self.getmotorslist()
         constantkeys= ['scan_keys','comments','integration_time','fullpath', 'scanfolder','command', 'tstart',
                                                             'tend','duration','time_per_point','file','motors']
@@ -917,18 +923,22 @@ class Scan_hdf5(SpecFile):
         return [key for key in self.getattributes() if ((key not in listmotorsname+constantkeys) and (not key.startswith('__')))]+additionalcounters
 
     def getattributes(self):
+        """names of all the attributes of the scan"""
         return [key for key in vars(self).keys()]
 
     def getkeystodata(self):
+        """names of the attributes holding data arrays"""
         return [key for key, val in vars(self).items() if isinstance(val, np.ndarray)]
 
     def getmovingmotors(self):
+        """names of the motors moved during the scan (time counters excluded)"""
         wrongmotorlist = ['elapsed_time', 'epoch', 'integration_time']
         listmotorsname=self.getmotorslist()
         allmotors =  [key for key in self.getattributes() if key in listmotorsname]
         return [key for key in allmotors if key not in wrongmotorlist]
 
     def getpositionmovingmotors(self):
+        """positions of the moving motors: {motor name: array}"""
         movm=self.getmovingmotors()
         dictpos={}
         for m in movm:
@@ -936,6 +946,8 @@ class Scan_hdf5(SpecFile):
         return dictpos
 
     def getinfo(self):
+        """information on the scan from its command: type, number of points done and expected, dimension of the data,
+        motors and ranges (dict)"""
         setattr(self, 'newattr','None')
         if hasattr(self,'epoch'):
             nbpts = len(self.epoch)
@@ -1001,6 +1013,7 @@ class Scan_hdf5(SpecFile):
                     'motornames': ()}
 
     def isfinished(self):
+        """True if all the points of the scan were measured"""
         dictsr= self.getinfo()
         status=False
         if dictsr["scannbpts"]==dictsr["nbptsexpected"]:
@@ -1024,6 +1037,7 @@ class Scan_hdf5(SpecFile):
         return data2D
 
     def get2Dposmotor(self,motorname='epoch'):
+        """values of motorname (or of a counter) of a 2D scan arranged as a 2D array"""
         dictsr= self.getinfo()
         if dictsr['datadim']!=2:
             raise ValueError('Data are not meant to be arranged in 2D')
@@ -1062,6 +1076,7 @@ class Scan_hdf5(SpecFile):
         return data1D
 
     def buildtitle(self):
+        """title of the plots of the scan: command, folder, date and completion"""
         title = '%s\n'%self.command
         title += '%s\n'%self.scanfolder
         title += '%s'%self.scan_date
@@ -1126,6 +1141,7 @@ class Scan_hdf5(SpecFile):
 
     def plot(self, *counter,movingmotors='epoch'):
         
+        """plot counters against the moving motor (1D scans) or as maps (2D scans)"""
         nbcounters= len(counter)
         print('nbcounters',nbcounters)
         print('counter',counter)
@@ -1397,11 +1413,13 @@ def find_monitor_counter(counters):
 
 
 def getmeshscan_from_hdf5file(filename, verbose:int=0):
+    """mesh scans of a BLISS hdf5 file (see getscans_from_hdf5file())"""
     return getscans_from_hdf5file(filename, collectallscans=False,
                                     onlymesh=True,
                                     verbose=verbose)[0]
 
 def getwirescan_from_hdf5file(filename, verbose:int=0):
+    """wire scans (DAXM) of a BLISS hdf5 file (see getscans_from_hdf5file())"""
     return getscans_from_hdf5file(filename, collectallscans=False, onlywirescan=True,
                                     verbose=verbose)[0]
 
@@ -1415,6 +1433,8 @@ def getall_from_hdf5file(
     exclude_substrings: list = None,  # New parameter
     node_filter=None
 ):
+    """all the scans of a BLISS hdf5 file, or the n_last ones, filtered by the names of their nodes (prefix,
+    substrings to include or exclude, node_filter)"""
     return getscans_from_hdf5file(
         filename,
         collectallscans=False,
@@ -2026,6 +2046,7 @@ def reshapepartial2D(d, targetdim):
     return np.concatenate((ddd,[lastline]), axis=0)       
     
 def plot2Dmultiple(self, counters=['epoch','mon']):
+    """maps of several counters of a 2D scan"""
     dictsr= self.getinfo()
     title = '%s\n'%self.command
     title += '%s\n'%self.scanfolder
@@ -2158,6 +2179,8 @@ def read_fullcommand(fullcommand:str)->dict:
     return dict_command
 
 def build_dict_scan_from_imagefile(filepath:int, pdf:"PandasDataFrame", CCDLabel:str='sCMOS')->dict:
+    """information on the scan of an image file (BLISS command found from the date of the sCMOS image in
+    the table of the scans pdf)"""
     blisscommand, imagedate, pdf_idx = IOimage.fromscmosdate2blisscommand(filepath, pdf)
     if isinstance(pdf_idx, int):
         return build_dict_scan(pdf_idx, pdf, CCDLabel=CCDLabel)
@@ -2261,6 +2284,8 @@ def get_scans_cts(pathHDF5, potential_motors=('xech','yech','zech','hfoc','zf','
                             exclude_substrings: list = None,
                             verbose:int=0, node_filter=None):
 
+    """table of the scans of a BLISS hdf5 file (n_last ones, filtered by node names, types and end reason) with
+    their motors and counters"""
     res = getall_from_hdf5file(pathHDF5, n_last=n_last,
                                     node_prefix=node_prefix,
                                     node_substrings=node_substrings,

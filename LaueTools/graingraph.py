@@ -50,6 +50,7 @@ __author__ = "Jean-Sebastien Micha, CRG-IF BM32 @ ESRF"
 
 def read_LUT(picklefilename):
 
+    """look-up table read from a pickle file"""
     return pickle.load(open(picklefilename, 'rb'))
 
 
@@ -224,6 +225,7 @@ def create_AdjencyMatrix(Tabledistance, ReferenceTable, ang_tol, nb_of_spots, ve
     return adjencymat
 
 def flatnestedlist(list_of_lists):
+    """list of the elements of a list of lists"""
     return [y for x in list_of_lists for y in x]
 
 def bestclique_oneNode(CliquesList, displaybest=0):

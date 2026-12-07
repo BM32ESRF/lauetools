@@ -2455,6 +2455,8 @@ def plotHough_Exp(prefixname, file_index, nbofpeaks_max, dirname="."):
 
 
 def plotHough_Simul(Angles, showplot=1, blur_radius=0.5, emax=25, NB=60, pos2D=0, removedges=2):
+    """Hough transform of the angles of a simulated pattern, filtered (blur_radius), and positions of its highest
+    peaks; plotted if showplot"""
     t0 = time.time()
 
     poshighest1D, Houghfiltered, rawHough = Hough_peak_position_fast(Angles,

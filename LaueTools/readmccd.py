@@ -38,6 +38,7 @@ def function_details(func):
       
     # Getting the argument names of the 
     # called function 
+    """decorator printing the name and the arguments of each call of func (debugging)"""
     argnames = func.__code__.co_varnames[:func.__code__.co_argcount] 
       
     # Getting the Function name of the 
@@ -103,6 +104,7 @@ imageprocfuncs = ['ConvolvebyKernel', 'LoG', 'LoGArr', 'LocalMaxima_KernelConvol
 thismodule = sys.modules[__name__]
 
 def warn_func_is_now_in(func, modulename):
+    """decorator printing, at each call, that func has moved from readmccd.py to module modulename"""
     def inner(*args, **kwargs):
         print("\n Warning!  %s is no longer in readmccd.py but in %s\n" % (func.__name__, modulename))
         return func(*args, **kwargs)
@@ -906,6 +908,8 @@ import multiprocessing
 ncpu = GT.available_cpus()
 
 def twoD_Gaussian(imgSize, amp0, center_x, center_y, theta, sigma_x, sigma_y):
+    """2D elliptic Gaussian on a square grid imgSize x imgSize (pixels): amplitude amp0, centre (center_x, center_y),
+    rotation theta (deg), standard deviations sigma_x, sigma_y (pixels). Returns the 2D array"""
     theta = np.deg2rad(theta)
     x = np.arange(0, imgSize, 1, float)
     y = np.arange(0, imgSize, 1, float)
@@ -918,6 +922,7 @@ def twoD_Gaussian(imgSize, amp0, center_x, center_y, theta, sigma_x, sigma_y):
     return g
 
 def twoD_GaussianCF(imgSize, amp0, center_x, center_y, theta, sigma_x, sigma_y):
+    """twoD_Gaussian() flattened to 1D, as model function of scipy.optimize.curve_fit"""
     theta = np.deg2rad(theta)
     x = np.arange(0, imgSize, 1, float)
     y = np.arange(0, imgSize, 1, float)
@@ -930,6 +935,11 @@ def twoD_GaussianCF(imgSize, amp0, center_x, center_y, theta, sigma_x, sigma_y):
     return g.ravel()
 
 def fitting_gauss(initial_guess_sum):
+    """fit of one peak by a 2D Gaussian (twoD_GaussianCF())
+
+    initial_guess_sum: (fit_peaks_gaussian, bs, p, imgSize, Amp, px0, py0, theta, sigmax, sigmay), with p the 2D array of
+    the box around the peak, bs its half size, and the starting values of the parameters. fit_peaks_gaussian: 1 no
+    bounds, 2 bounds over the whole box, 3 centre within 1.5 pixel of the box centre and widths at most 3 pixels"""
     fit_peaks_gaussian, bs, p, imgSize, Amp, px0, py0, theta, sigmax, sigmay = initial_guess_sum
     initial_guess_ = (Amp, px0, py0, theta, sigmax, sigmay)
     
@@ -1642,6 +1652,8 @@ def filter_points_far_from_border(points, min_distance_x, min_distance_y, CCDLab
     return filtered_points, kept_indices
 
 def ptsindices_in_bands_scmos(XYcam, npixels:int=2,CCDLabel:str='sCMOS',verbose:int=0):
+    """indices of the points (XYcam, pixels) lying in the inactive bands of the sCMOS detector (lines and
+    columns 1007-1009 between its 4 quadrants), enlarged by npixels on each side"""
     if CCDLabel != 'sCMOS':
         raise ValueError('ptsindices_in_bands is only implemented for bands of sCMOS separating 4 quadrants')
     if verbose>0:
@@ -1676,6 +1688,8 @@ def ptsindices_in_bands_scmos(XYcam, npixels:int=2,CCDLabel:str='sCMOS',verbose:
     return inbandsindex
 
 def ptsindices_in_bands(XYcam, npixels:int=2,CCDLabel:str='EIGER_4MCdTe',verbose:int=0):
+    """indices of the points (XYcam, pixels) lying in the gaps between the modules of the EIGER_4MCdTe detector,
+    enlarged by npixels on each side"""
     if CCDLabel != 'EIGER_4MCdTe':
         raise ValueError('ptsindices_in_bands is only implemented for bands of EIGER_4MCdTe')
     if verbose>0:
@@ -1710,6 +1724,8 @@ def ptsindices_in_bands(XYcam, npixels:int=2,CCDLabel:str='EIGER_4MCdTe',verbose
     return inbandsindex
 
 def Get_blacklisted_spots(filename):
+    """pixel positions (2, n array: X, Y) of the spots of a blacklist file: peak list (.dat) or the spots of a .fit
+    file (columns 7 and 8). None if the file has no spot"""
     XY_blacklisted = None
     if filename.endswith('.dat'):
 

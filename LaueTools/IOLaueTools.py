@@ -2340,6 +2340,7 @@ def readCheckOrientationsFile(fullpathtoFile):
 
 def getfileindex(str_expression):
     #print("str_expression", str_expression)
+    """list of integers from a text such as '[0, 5, 12]'; -1 for 'all'"""
     if str_expression.strip() in ("all", "All"):
         return -1
 
@@ -2525,6 +2526,8 @@ class readwriteParametersFile:
         pass
 
     def loadParamsFile(self, fullpathfile, dirname=None):
+        """read the lines 'name = value' of a parameters file into attributes of this object (lines starting
+        with #, ! or - are ignored)"""
         with open(fullpathfile) as fh:
             self.attrs = []
             for line in fh:
@@ -2542,6 +2545,7 @@ class readwriteParametersFile:
                         self.attrs.append(attr_name)
 
     def getParamsDict(self):
+        """print the names of the attributes read by loadParamsFile()"""
         print(self.attrs)
 
 
@@ -2935,6 +2939,9 @@ def getpeaks_fromfit2d(fullpathfile):
 
 def write_statsfile(outputfilename, stats_res, bestmatrices):
     # Column headers
+    """write a tab-separated text file of indexing statistics: one line per solution with the number of matched
+    experimental spots, the number of simulated spots, the angular standard deviation, the two spot indices and the
+    two hkl of the pair, and the UB matrix (bestmatrices)"""
     header = (
         "nb_exp_matched\tnb_theo\tstd_angle\t"
         "spot_index_1\tspot_index_2\t"
@@ -2976,6 +2983,8 @@ def write_statsfile(outputfilename, stats_res, bestmatrices):
 
 
 class Peak:
+    """one indexed spot of a .fit file (row p of 18 columns): spot index, intensity, h, k, l, pixel deviation, energy,
+    experimental and theoretical X, Y, 2theta, chi ..."""
     def __init__(self, p):
         if len(p) == 18:
             self.spot_index = float(p[0])

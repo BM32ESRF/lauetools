@@ -333,6 +333,7 @@ def minmax_fast(D_array, centers, boxsize=(25, 25)):
 
 # --- ------------- Mexican Hat 2D kernel
 def myfromfunction(f, s, t):
+    """np.fromfunction(f, s) converted to type t"""
     return np.fromfunction(f, s).astype(t)
 
 

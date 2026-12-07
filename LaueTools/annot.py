@@ -73,6 +73,7 @@ class AnnoteFinder:
             self.axis.figure.canvas.draw()
 
     def drawSpecificAnnote(self, annote):
+        """draw the annotations whose text is annote"""
         annotesToDraw = [(x, y, a) for x, y, a in self.data if a == annote]
         for x, y, a in annotesToDraw:
             self.drawAnnote(self.axis, x, y, a)

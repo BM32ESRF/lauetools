@@ -1,4 +1,3 @@
-from __future__ import print_function
 """
 module of lauetools project
 
@@ -6,6 +5,7 @@ JS Micha Last addition March 2025
 
 package gathering general tools
 """
+from __future__ import print_function
 
 import copy
 import pickle
@@ -139,6 +139,8 @@ def calculdist2D(listpoints1, listpoints2):
 
 
 def calcdistancetab(listpoints1, listpoints2):
+    """matrix of the Euclidean distances between two lists of 2D points: element [j, i] is the distance between
+    listpoints1[i] and listpoints2[j]"""
     data1 = np.array(listpoints1)
     data2 = np.array(listpoints2)
     xdata1 = data1[:, 0]
@@ -296,6 +298,7 @@ if NUMBAINSTALLED:
         return math.acos(cang)/DEG
 
 def pairwise_distances_numpy(A, B):
+    """(m, n) matrix of the Euclidean distances between the m points of A and the n points of B (arrays (m, d), (n, d))"""
     A = np.asarray(A)
     B = np.asarray(B)
     diff = A[:, None, :] - B[None, :, :]  # shape (m,n,2)
@@ -2840,6 +2843,7 @@ def fromMatrix_toQuat(matrix:np.ndarray)->List[float]:
 
 
 def fromMatrix_toQuat_test(matrix):
+    """test version of the conversion of a 3x3 rotation matrix into a quaternion [qx, qy, qz, qw] (see fromMatrix_toQuat())"""
     tracemat = matrix[0][0] + matrix[1][1] + matrix[2][2]
     if tracemat > 0.000001:
         SS = np.sqrt(tracemat) * 2.0
@@ -3317,6 +3321,7 @@ def format_getimageindex_pcolormesh(x, y, data2D=None, mapdims=None, xech_stepsi
 
 # ----  terminal coloredprint
 class bcolors:
+    """ANSI escape codes of colours for terminal prints (see pcolor())"""
     WHITE = "\033[97m"
     LIGHTBLUE = "\033[96m"
     CYAN = "\033[95m"
@@ -3331,6 +3336,7 @@ dictcoloredprint = {"r": bcolors.RED, "g": bcolors.GREEN, "b": bcolors.BLUE, "y"
                             "c": bcolors.CYAN}
 
 def pcolor(message, color="r"):
+    """print message in colour in a terminal: color 'r' (red), 'g' (green), 'b' (blue), 'y' (yellow) or 'c' (cyan)"""
     if color in dictcoloredprint:
         print("%s%s%s" % (dictcoloredprint[color], message, bcolors.ENDC))
 
@@ -3401,18 +3407,22 @@ def available_cpus(verbose: bool = False) -> int:
 
 
 def printred(message):
+    """print message in red (errors)"""
     pcolor(message, "r")
 
 
 def printgreen(message):
+    """print message in green (success, results)"""
     pcolor(message, "g")
 
 
 def printyellow(message):
+    """print message in yellow (warnings)"""
     pcolor(message, "y")
 
 
 def printcyan(message):
+    """print message in cyan (information)"""
     pcolor(message, "c")
 
 
@@ -3519,6 +3529,7 @@ def findfirstnumberpos(s):
 
 def lognorm(x, mu, s):
 
+    """log-normal probability density at x, of median mu and shape parameter s (standard deviation of log(x))"""
     return (1.0 / (x * s * np.sqrt(2 * np.pi))
         * np.exp(-np.log(x / (1.0 * mu)) ** 2 / (2 * s ** 2)))
 

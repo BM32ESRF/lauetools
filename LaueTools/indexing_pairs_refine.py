@@ -88,6 +88,7 @@ def map_folder(config: Union[str, Path]) -> Path:
 
 
 def gpu_info():
+    """names and memories (GiB) of the CUDA GPUs seen by torch; ([], []) without torch"""
     try:
         import torch
         n = torch.cuda.device_count()

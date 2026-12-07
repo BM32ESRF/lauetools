@@ -129,6 +129,7 @@ class Detector:
 
     @classmethod
     def from_detfile(cls, detfile, kf_direction='Z>0'):
+        """Detector from a calibration .det file (detector parameters, pixel size, frame dimensions)"""
         from . import IOLaueTools as IOLT
         c = IOLT.readCalib_det_file(str(detfile))
         return cls(c['CCDCalibParameters'], c['pixelsize'], c['framedim'], kf_direction)
@@ -299,9 +300,11 @@ class Spot:
 
     @property
     def net(self):
+        """intensity of the spot ROI minus the background, 0 on invalid pixels"""
         return np.where(self.valid, self.roi - self.background, 0.)
 
     def noise(self):
+        """estimated noise (counts) per pixel: square root of the background (Poisson), at least 1"""
         return np.sqrt(np.maximum(self.background, 1.))
 
     def signal_mask(self, n_sigma=4., min_size=3, dilate=1, smooth_px=1.5, min_component=0.03):
@@ -326,6 +329,7 @@ class Spot:
         return m
 
     def snr(self, n_sigma=4.):
+        """signal-to-noise ratio: net intensity of the spot pixels (signal_mask()) / square root of their background"""
         m = self.signal_mask(n_sigma)
         return float(self.net[m].sum() / np.sqrt(max(self.background[m].sum(), 1.))) if m.any() else 0.
 
@@ -487,6 +491,9 @@ def rotation_moments(spots, slip=None, n_sigma=4., instrument_deg=None, psf_px=1
 
 
 def print_moments(res, B0, slip=None, nb=4):
+    """print the result of the moment analysis of the spot shapes: mean lattice rotation, instrumental width,
+    rms spreads along the principal axes (as [uvw] of the crystal, cell B0) and, with slip, the fractions of the slip
+    systems"""
     om = res['omega_mean_deg']
     print(f"mean lattice rotation (crystal frame): {np.round(om, 3).tolist()} deg, |omega| = {np.linalg.norm(om):.3f} deg"
           f" ({res['nb_spots']} spots)")
@@ -619,6 +626,7 @@ class RotationTomography:
         return self.scale[j] * self._splat(j, rho) + self.spots[j].background
 
     def loglik(self):
+        """Poisson log-likelihood of the measured counts of all the spots given the current rotation density"""
         L = 0.
         for j, s in enumerate(self.spots):
             mu = np.maximum(self.model(j), 1e-9)
@@ -936,6 +944,8 @@ def slip_pairs(axis, slip, nb=3):
 
 
 def print_analysis(res, B0, slip=None, max_islands=6, max_pairs=8):
+    """print the islands of the rotation density (fraction, centroid, rms, elongation axis as [uvw], nearest slip
+    system) and the elementary misorientations between islands (minimum spanning tree)"""
     fmt = lambda a: str(np.round(axis_to_uvw(a, B0)[0], 2).tolist())
     isl = res['islands']
     print(f"{len(isl)} island(s) in the rotation density:")

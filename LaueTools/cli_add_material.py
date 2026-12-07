@@ -1,3 +1,5 @@
+"""Module of LaueTools project: console command lauetools-add-material (add or update a material in the user
+materials.yaml)"""
 import argparse
 import yaml
 import os
@@ -37,6 +39,8 @@ def add_or_update_material(material_file, label, lattice, extinction):
 
 
 def main():
+    """command lauetools-add-material -mat LABEL -l 'a b c alpha beta gamma' -e EXTINCTION: add or update a material
+    in the user materials.yaml"""
     parser = argparse.ArgumentParser(
         description="Add or update a material entry in materials.yaml.\nlauetools-add-material -mat 'Aluminum' -l '4.05 4.05 4.05 90 90 90' -e 'fcc'\nFor the list of possible extinction rules, ask LaueTools's developers and see CrystalParameters.ApplyExtinctionrules() implementation."
     )

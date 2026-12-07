@@ -474,6 +474,8 @@ def neighbour_noise(table, mapdims: Sequence[int], tags: Sequence[str] = ('all',
 
 
 def plot_study(table, spots, subs, summary, out: Path, material: str):
+    """figures of the study of spot selection (role of the number and of the spread of the spots in the strain
+    refinement), saved in folder out"""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -947,6 +949,8 @@ def study_quadruplets(results: Union[str, Path], material: str, mapdims: Sequenc
 
 
 def plot_quadruplets(table, quads, summary, out: Path, material: str):
+    """figures comparing the strain estimators (least squares on all spots, leave-one-out, quadruplets, LMedS,
+    votes) of the study, saved in folder out"""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

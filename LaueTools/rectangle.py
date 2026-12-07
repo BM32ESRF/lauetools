@@ -1,3 +1,5 @@
+"""Module of LaueTools project: draggable and rotatable rectangle on a matplotlib image (selection of a region or
+of a grid of points in the GUIs)"""
 import numpy as np
 import math
 
@@ -26,6 +28,7 @@ def twoindices_positive_up_to(n, m):
 
 
 class Annotate(object):
+    """test: rectangle drawn with the mouse on a random image"""
     def __init__(self):
         self.ax = plt.gca()
 
@@ -46,6 +49,7 @@ class Annotate(object):
         self.rectangleexists = False
 
     def on_press(self, event):
+        """mouse button pressed: first corner of the rectangle"""
         if not self.rectangleexists:
             print('press')
             self.x0 = event.xdata
@@ -58,6 +62,7 @@ class Annotate(object):
             self.ax.add_artist(self.selectrect)
 
     def on_release(self, event):
+        """mouse button released: opposite corner, rectangle drawn"""
         if not self.rectangleexists:
             print('release')
             self.x1 = event.xdata
@@ -72,6 +77,7 @@ class Annotate(object):
             self.rectangleexists = True
 
     def on_motion(self, event):
+        """mouse moved: rectangle updated while the button is pressed"""
         if not self.rectangleexists:
             print('on_motion')
             if self.currentselection is True and event.inaxes:
@@ -83,10 +89,13 @@ class Annotate(object):
                 self.ax.figure.canvas.draw()
 
     def readdata(self):
+        """random 20 x 20 test image"""
         self.data = np.random.rand(20, 20)
 
 
 class DraggableRectangle(object):
+    """rectangle on an image, moved, resized and rotated with the mouse and the keyboard, with optional grid lines
+    (nbsteps_w_h steps along its width and height)"""
     def __init__(self, artists, connectingline, arrows,
                  line_segments_vert=None,
                  line_segments_hor=None,
@@ -127,6 +136,8 @@ class DraggableRectangle(object):
             canvas.mpl_connect('key_press_event', self.on_key_press)
 
     def on_key_press(self, event):
+        """keyboard shortcuts: shift toggles translation mode; other keys change the circles or the size of the
+        rectangle"""
         print("evt in drag points", event)
 
         key = event.key
@@ -210,6 +221,7 @@ class DraggableRectangle(object):
     def on_press(self, event):
 
         # don t mix pan/zoom with right click dragging
+        """mouse button pressed: start dragging (not in pan or zoom mode of the toolbar)"""
         toolbar = self.connectingline.figure.canvas.toolbar
         if toolbar.mode != '':
             return
@@ -229,6 +241,7 @@ class DraggableRectangle(object):
             self.rotatingrectangle = False
 
     def on_release(self, event):
+        """mouse button released: stop dragging or rotating"""
         self.currently_dragging = False
 
         if event.button not in (1, '1',):
@@ -238,6 +251,7 @@ class DraggableRectangle(object):
 
     def on_pick(self, event):
 #         print "picking in dragpoint"
+        """corner or line picked: it becomes the dragged artist"""
         if self.current_artist is None:
             self.current_artist = event.artist
             if event.artist != self.connectingline:
@@ -252,6 +266,7 @@ class DraggableRectangle(object):
 
     def on_motion(self, event):
 #         print "I m dragging in dragpoint!"
+        """mouse moved: move a corner, translate or rotate the rectangle and update its points"""
         if not self.currently_dragging:
             return
         if self.current_artist is None and not self.rotatingrectangle and not self.keyshiftpressed:
@@ -1017,6 +1032,7 @@ class DraggableRectangle(object):
         return xybase, xytip
 
     def get_listpts_line(self):
+        """x and y arrays of the corners of the rectangle"""
         xs = np.array(list(self.connectingline.get_xdata()))
         ys = np.array(list(self.connectingline.get_ydata()))
 
@@ -1024,11 +1040,13 @@ class DraggableRectangle(object):
 
     def changecircleradius(self):
 
+        """change the radius of the corner circles by 5 x increaseradius"""
         for artist in self.artists:
             artist.radius = int(artist.radius + self.increaseradius * 5.)
 
     def change_line_length(self):
 
+        """change the size of the rectangle about its centre"""
         print("change_line_lengths")
         xs, ys = self.get_listpts_line()
 
@@ -1063,6 +1081,7 @@ def keep_in_imagearray(x, y, framedim,
                        limited_to_positive_integers=True, xylimits=None):
 
         # for image pixel data
+        """x, y clipped to the image (framedim) or to xylimits"""
         if limited_to_positive_integers:
             if x < 0: x = 0
             if x >= framedim[1]: x = framedim[1] - 1
@@ -1091,6 +1110,7 @@ def keep_in_imagearray(x, y, framedim,
         return x, y
 
 def center_pts(pt1, pt2):
+    """middle of two points [x, y]"""
     return [(pt1[0] + pt2[0]) / 2., (pt1[1] + pt2[1]) / 2.]
 
 
@@ -1144,6 +1164,8 @@ def getsegs_forlines_2(pt_lb, pt_rb, pt_lt, w_nbsteps, h_nbsteps):
     return segs_vert, segs_hor
 
 def get_dimensionstext(pt_lb, pt_lt, pt_rt, pt_rb):
+    """positions of the width and height labels, and width and height of the rectangle of corners pt_lb, pt_lt,
+    pt_rt, pt_rb (left-bottom, left-top, right-top, right-bottom)"""
     h_vector = np.array([pt_lt[0] - pt_lb[0], pt_lt[1] - pt_lb[1]])
     w_vector = np.array([pt_rb[0] - pt_lb[0], pt_rb[1] - pt_lb[1]])
     ptcenter = np.array([0.5 * (pt_lb[0] + pt_rt[0]),

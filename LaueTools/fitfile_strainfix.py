@@ -304,6 +304,8 @@ def rewrite_fitfiles_strain(fitfiles, outputdir=None, inplace=False, sampletilt=
 
 
 def main(argv=None):
+    """command line: rewrite the deviatoric strain in the sample frame of .fit files written before Oct. 2026
+    (fitfiles ... [--outputdir ...] [--inplace] [--sampletilt 40] [--force])"""
     parser = argparse.ArgumentParser(description="Rewrite the strain of .fit files written before Oct. 2026 "
                                      "(OLD sample frame deviatoric strain kept in a [TEMPORARY] block)")
     parser.add_argument("fitfiles", nargs="+", help="glob pattern(s), folder(s) or .fit files")

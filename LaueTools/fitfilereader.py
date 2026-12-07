@@ -25,6 +25,7 @@ if sys.version_info>=(3,12):
 else:
     linalgnorm=np.linalg.linalg.norm
 def get_nbdigits_filename(nb_files: int) -> int:
+        """number of digits needed to write the indices 0 to nb_files - 1 of a series of files"""
         res_divis = nb_files
         remainder = 0
         nb_digits = 1
@@ -41,6 +42,8 @@ def get_nbdigits_filename(nb_files: int) -> int:
     
 def create_fit_obj(file_index: int, nbdigits_filename: int, folderpath: str, prefix = 'img_', suffix = '_g0.fit',
                    nbfiles_per_folder = None, subfolder_prefix = 'images_'):
+                """parsed_fitfile of the .fit file of image file_index: {prefix}{index on nbdigits_filename digits}{suffix} in
+                folderpath, or in its subfolder of nbfiles_per_folder files (see generaltools.subfolder_name())"""
                 filename = prefix + str(file_index).zfill(nbdigits_filename) + suffix
                 if nbfiles_per_folder:  # files in subfolders <subfolder_prefix><start>_<end> of nbfiles_per_folder files
                     folderpath = os.path.join(folderpath, GT.subfolder_name(file_index, nbfiles_per_folder, subfolder_prefix))
@@ -49,6 +52,8 @@ def create_fit_obj(file_index: int, nbdigits_filename: int, folderpath: str, pre
 # ------ get the exact motor position from the header of one image ----- #
         
 def get_motor(ExpFolder: str, image_index: int, nbdigits_filename: int) -> np.ndarray:
+    """sample position written by the acquisition in the ImageDescription tag (0x010E) of the TIFF image
+    img_{image_index}.tif of ExpFolder. Returns an array"""
     fileimg_temp = 'img_' + str(image_index).zfill(nbdigits_filename) + '.tif'
     fileimg_temp_abs = os.path.join(ExpFolder,fileimg_temp)
     
@@ -67,6 +72,8 @@ def get_motor(ExpFolder: str, image_index: int, nbdigits_filename: int) -> np.nd
     
 def get_motor_fileseries(ExpFolder: str, nb_rows: int, nb_cols: int, nbdigits_filename: int) -> np.ndarray:
     
+    """sample positions of all the TIFF images of a map of nb_rows x nb_cols images (get_motor() in parallel
+    processes). Returns an array, one row per image"""
     nb_cpus = GT.available_cpus()
     
     print(f"Using {nb_cpus} cpus.")
@@ -460,6 +467,7 @@ class parsed_fitfile:
        
     def print_indexed_hkls(self, nb_cols = 6):
         
+        """print the hkl of the indexed spots, on nb_cols columns"""
         mylist = self.indexed_hkls
         
         # extract hkl from list
@@ -482,6 +490,9 @@ class parsed_fitfile:
 
 class parsed_fitfileseries:
 
+    """all the .fit files of a map of nb_cols x nb_rows images ({prefix}{index}{suffix} in folderpath), read in
+    parallel; values of a given reflection on the whole map with Xpos(), Ypos(), twotheta(), chi(), PixDev(),
+    intensity()"""
     def __init__(self, folderpath: str, nb_cols: int, nb_rows: int, prefix = 'img_', suffix = '_g0.fit', use_multiprocessing = True, nbdigits=4,
                  nbfiles_per_folder = None, subfolder_prefix = 'images_', nb_cpus = None):
         """nbfiles_per_folder: None: all .fit files in folderpath. n: files in subfolders <subfolder_prefix><start>_<end>
@@ -600,6 +611,7 @@ class parsed_fitfileseries:
     # ----- class functions to access the spot parameters for  given miller indices -----
     
     def Xpos(self, miller_index: str) -> np.ndarray:
+        """X pixel position of reflection miller_index (e.g. '1 1 1') in each image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):
@@ -612,6 +624,7 @@ class parsed_fitfileseries:
         return my_list
     
     def Ypos(self, miller_index: str) -> np.ndarray:
+        """Y pixel position of reflection miller_index (e.g. '1 1 1') in each image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):
@@ -624,6 +637,7 @@ class parsed_fitfileseries:
         return my_list
     
     def twotheta(self, miller_index: str) -> np.ndarray:
+        """2theta (deg) of reflection miller_index (e.g. '1 1 1') in each image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):
@@ -636,6 +650,7 @@ class parsed_fitfileseries:
         return my_list
     
     def chi(self, miller_index: str) -> np.ndarray:
+        """chi (deg) of reflection miller_index (e.g. '1 1 1') in each image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):
@@ -648,6 +663,8 @@ class parsed_fitfileseries:
         return my_list
     
     def PixDev(self, miller_index: str) -> np.ndarray:
+        """pixel deviation (distance between measured and simulated positions) of reflection miller_index in each
+        image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):
@@ -660,6 +677,7 @@ class parsed_fitfileseries:
         return my_list
     
     def intensity(self, miller_index: str) -> np.ndarray:
+        """intensity of reflection miller_index (e.g. '1 1 1') in each image (NaN where it is not indexed)"""
         my_list = np.full(self.nb_files, np.nan)
         
         for i in range(0, self.nb_files):

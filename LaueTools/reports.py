@@ -83,9 +83,11 @@ class Report:
             {'file': file, 'caption': caption})
 
     def note(self, step: str, **info):
+        """add key figures (info) of step to the index of the report"""
         self.index['steps'].setdefault(step, {'figures': [], 'info': {}})['info'].update(info)
 
     def save(self):
+        """write the index of the report (JSON) in its folder"""
         (self.folder / INDEX_FILE).write_text(json.dumps(self.index, indent=1, default=str))
 
     def pdf(self, order: Sequence[str] = MAP_STEPS + DAXM_STEPS) -> Path:
@@ -709,6 +711,8 @@ def _fit_folders(icfg: dict) -> List[Path]:
 
 
 def main(argv=None):
+    """command line: python -m LaueTools.reports PATH ... [--steps ...] [--gallery]: PNG figures and PDF report of the
+    analysis steps of datasets (configuration files or results folders)"""
     import argparse
     parser = argparse.ArgumentParser(description='LaueTools report of the analysis steps of a dataset (PNG + PDF)')
     parser.add_argument('path', nargs='+', help='configuration files or results folders')

@@ -1,4 +1,3 @@
-from __future__ import print_function
 """
 module of lauetools project
 
@@ -6,6 +5,7 @@ JS Micha November 2019
 
 spot tracking allows to follow pixel positions of spot in peaks list file
 """
+from __future__ import print_function
 
 import numpy as np
 

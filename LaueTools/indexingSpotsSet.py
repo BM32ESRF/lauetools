@@ -4691,6 +4691,8 @@ def mergesimilarmatrices(dmat):
 
     #    rr= rFindMatrices(dmat)  # this takes a while
     #    '/home/{user}/LaueProjects/CuVia/Carto'
+    """legacy: merge the matrices of dmat found similar (sets read from the pickle file 'dictsimilmat' of the
+    current folder)"""
     f = open("dictsimilmat")
     matrix_sets_dict = pickle.load(f)
     f.close()
@@ -6330,6 +6332,8 @@ def maxindexprobed_from_irp(value):
 
 def saveIndexRefineConfigFile(dict_param, outputfilename=None):
     # save peaksearch parameter in config file
+    """write the indexing and refinement parameters of each material (dict_param) in a .irp configuration file
+    (section IndexRefine). Returns the file name"""
     config = CONF.RawConfigParser()
     config.add_section("IndexRefine")
 

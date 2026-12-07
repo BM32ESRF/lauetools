@@ -1,3 +1,4 @@
+"""Module of LaueTools project: BlissScan, the parameters of a BLISS scan as attributes, to launch workflows"""
 from pandas import Timestamp
 import numpy as np
 

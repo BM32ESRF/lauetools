@@ -1,4 +1,5 @@
 # Simple minded model objects for Laue spots
+"""Module of LaueTools project: simple model objects of fitted Laue spots"""
 class Spot(object):
     """
     Simple minded object that represents a fitted laue spot

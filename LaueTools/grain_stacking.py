@@ -256,6 +256,7 @@ class MapGrains:
 
     @property
     def nb_grains(self) -> int:
+        """number of grains of the map"""
         return len(self.grain_ids)
 
     def mask(self, grain: int) -> np.ndarray:
@@ -267,6 +268,7 @@ class MapGrains:
         return np.array([self.mask(g) for g in range(self.nb_grains)])
 
     def mask_before(self, grain: int) -> np.ndarray:
+        """boolean map (nrows, ncols) of the images where grain was found before the completion over the map"""
         nrows, ncols = self.mapdimension
         m = np.zeros(nrows * ncols, dtype=bool)
         m[np.asarray(self.images_before.get(grain, []), dtype=int)] = True
@@ -1146,18 +1148,22 @@ class StackingGeometry:
 
     @property
     def nu(self) -> int:
+        """number of map points along u, the projection of the beam on the surface"""
         return self.nrows if self.beam_axis == 'slow' else self.ncols
 
     @property
     def nv(self) -> int:
+        """number of map points along v, the map axis normal to the beam projection"""
         return self.ncols if self.beam_axis == 'slow' else self.nrows
 
     @property
     def step_u(self) -> float:
+        """map step (micron) along u, the projection of the beam on the surface"""
         return self.step_slow if self.beam_axis == 'slow' else self.step_fast
 
     @property
     def step_v(self) -> float:
+        """map step (micron) along v, the map axis normal to the beam projection"""
         return self.step_fast if self.beam_axis == 'slow' else self.step_slow
 
     @property
@@ -1167,6 +1173,7 @@ class StackingGeometry:
 
     @property
     def nz(self) -> int:
+        """number of depth layers of the volume: depth_max / dz, at least 1"""
         return max(1, int(np.ceil(self.depth_max / self.dz)))
 
     def to_uv(self, a: np.ndarray) -> np.ndarray:
@@ -1281,8 +1288,8 @@ class Stacking3D:
     loss_history: List[float] = field(default_factory=list)
 
     def voxel_coordinates(self):
-        g = self.geometry
         """(u, v, z) of the voxels centers (micron): u index of a voxel = map u index of its beam entry + iz"""
+        g = self.geometry
         iu, iv, iz = np.meshgrid(np.arange(g.nu + g.nz), np.arange(g.nv), np.arange(g.nz), indexing='ij')
         return iu * g.step_u, iv * g.step_v, (iz + 0.5) * g.dz
 

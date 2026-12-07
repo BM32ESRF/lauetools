@@ -133,6 +133,7 @@ def evaluate_arithmetic(expression):
 
 
 class Materials:
+    """library of materials (label -> name, lattice parameters, extinction rules) read from a materials.yaml file"""
     def __init__(self, key_material=None, yaml_file_path=None, use_user_yaml_file=USE_USER_MATERIALS_YAML_FILE):
         """
         Initialize the Materials with the YAML file.
@@ -369,6 +370,7 @@ class Materials:
         return filematerials
 
     def check_material(self, key_material):
+        """KeyError (with the list of the available materials) if key_material is not in the library"""
         if key_material in self.materials.keys():
             return
         else:

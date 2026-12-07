@@ -485,6 +485,8 @@ def getroismax(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sC
 
 
 def getnbhotpixels(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sCMOS', threshold=200):
+    """number of pixels above threshold in boxes of half sizes halfboxsize centred on roicenters (pixels) of an image
+    file. Returns an array, one value per ROI"""
     dataimage= None
     framedim=None
 
@@ -522,6 +524,8 @@ def getnbhotpixels(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel
     return CountersData["Nb"]
 
 def getroissum(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sCMOS'):
+    """sum of the intensities in boxes of half sizes halfboxsize centred on roicenters (pixels) of an image file.
+    Returns an array, one value per ROI"""
     dataimage= None
     framedim=None
 
@@ -550,6 +554,8 @@ def getroissum(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sC
     return CountersData["Isum"]
 
 def getroisXYmax(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sCMOS'):
+    """pixel position (X, Y) of the maximum intensity in boxes of half sizes halfboxsize centred on roicenters
+    (pixels) of an image file. Returns an (nb of ROIs, 2) array"""
     dataimage= None
     framedim=None
 
@@ -603,6 +609,8 @@ def getroisXYmax(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='
     return CountersData["posXY"]
 
 def getroiscenterofmass(imagefilename, roicenters=None, halfboxsize=(10,10), CCDLabel='sCMOS'):
+    """centre of mass (X, Y, pixels) of the intensity in boxes of half sizes halfboxsize centred on roicenters
+    (pixels) of an image file. Returns an (nb of ROIs, 2) array"""
     dataimage= None
     framedim=None
 

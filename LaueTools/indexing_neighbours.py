@@ -202,6 +202,7 @@ class UBStore:
         self.libfolder = self.folder / 'library'
 
     def create(self):
+        """create the folders of the store (and its library subfolder). Returns the store"""
         self.libfolder.mkdir(parents=True, exist_ok=True)
         return self
 
@@ -218,6 +219,8 @@ class UBStore:
         os.replace(tmp, path)
 
     def write(self, image_index: int, rows: np.ndarray, library: bool = False):
+        """save the rows (UB matrices and their figures of merit) found in image image_index; library=True: also in
+        the library of matrices proposed to the other images"""
         self._save(self.folder / f'{image_index}.npy', rows)
         if library and len(rows):
             self._save(self.libfolder / f'{image_index}.npy', rows)
@@ -240,9 +243,11 @@ class UBStore:
         return out
 
     def treated(self) -> set:
+        """indices of the images already treated (one file per image in the store)"""
         return {int(f.stem) for f in self.folder.glob('*.npy') if f.stem.isdigit()}
 
     def nb_treated(self) -> int:
+        """number of images already treated"""
         return len(self.treated())
 
 
@@ -1430,6 +1435,8 @@ def save_validated_seeds(table: List[dict], validated: set, cfg_seeds: dict, pat
 
 
 def load_validated_seeds(path) -> dict:
+    """read the JSON file of validated seeds (written by save_validated_seeds()): dict with the layout of the .fit
+    files and 'seeds' {image index: seed}"""
     import json
     content = json.loads(Path(path).read_text())
     content['seeds'] = {int(k): v for k, v in content['seeds'].items()}

@@ -129,10 +129,12 @@ class MultigrainTestGUI:
     # --- parameters
     @property
     def lattice(self):
+        """lattice parameters (a, b, c, alpha, beta, gamma) typed in the widgets"""
         return [float(c.value) for c in self.w_cell]
 
     @property
     def atoms(self):
+        """atoms of the structure chosen in the menu (for the intensities), None for the default structure factor"""
         if self.w_structure.value == 'NiMnGa_5M':
             from LaueTools import compound_intensity as CI
             return CI.ni2mnga_5m_atoms(self.lattice, amplitude=0.27)
@@ -140,6 +142,7 @@ class MultigrainTestGUI:
 
     @property
     def indexing(self) -> dict:
+        """indexing parameters typed in the YAML text widget (dict)"""
         import yaml
         return yaml.safe_load(self.w_indexing.value) or {}
 
@@ -254,6 +257,7 @@ class MultigrainTestGUI:
         return ok, ' | '.join(parts)
 
     def report(self):
+        """HTML table comparing, for each method, the grains found with the simulated ones"""
         rows = []
         for m, r in self.results.items():
             c = r['comparison']
@@ -273,6 +277,7 @@ class MultigrainTestGUI:
                                % ''.join(rows)) if rows else ''
 
     def draw(self):
+        """draw the simulated pattern and the spots of the grains found"""
         ax, axr = self.axes
         for a in self.axes:
             a.clear()

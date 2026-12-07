@@ -2347,10 +2347,14 @@ M_OR_to_LT = M_LT_to_OR.T
 
 
 def from_Lauetools_to_ORlabframe(mat):
+    """matrix expressed in the LaueTools lab frame -> same matrix in the OR lab frame
+    (X_OR = M_LT_to_OR . X_LT: rotation of 90 deg around z)"""
     return np.dot(M_LT_to_OR, mat)
 
 
 def from_ORlabframe_to_Lauetools(mat):
+    """matrix expressed in the OR lab frame -> same matrix in the LaueTools lab frame
+    (inverse of from_Lauetools_to_ORlabframe())"""
     return np.dot(M_OR_to_LT, mat)
 
 
@@ -2382,6 +2386,10 @@ def matstarlab_to_matstarsample3x3(matstarlab, omega=None,  # 40.
                         mat_from_lab_to_sample_frame=np.array([[1.0, 0.0, 0.0],
                                                 [0.0, 0.766044443118978, 0.642787609686539],
                                                 [0.0, -0.642787609686539, 0.766044443118978]])):
+    """matstarlab (9 elements, reciprocal basis vectors in the lab frame) -> 3x3 matrix in the sample frame
+
+    mat_from_lab_to_sample_frame: rotation from lab to sample frame (default: 40 deg around x, sample tilt of BM32).
+    omega (deg, deprecated): tilt angle, used only if mat_from_lab_to_sample_frame is None"""
     matstarlab3x3 = GT.matline_to_mat3x3(matstarlab)
 
     if (omega is not None) & (mat_from_lab_to_sample_frame is None):  # deprecated - only for retrocompatibility
@@ -2567,30 +2575,37 @@ boa  means  b over a!!!!
 """
 
 def S11p(boa, coa, alpha, beta, _):
+    """S11 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return boa ** 2 * coa ** 2 * np.sin(alpha) ** 2
 
 
 def S22p(_, coa, alpha, beta, gamma):
+    """S22 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return coa ** 2 * np.sin(beta) ** 2
 
 
 def S33p(boa, _, alpha, beta, gamma):
+    """S33 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return boa ** 2 * np.sin(gamma) ** 2
 
 
 def S23p(boa, coa, alpha, beta, gamma):
+    """S23 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return boa * coa * (np.cos(beta) * np.cos(gamma) - np.cos(alpha))
 
 
 def S13p(boa, coa, alpha, beta, gamma):
+    """S13 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return boa ** 2 * coa * (np.cos(gamma) * np.cos(alpha) - np.cos(beta))
 
 
 def S12p(boa, coa, alpha, beta, gamma):
+    """S12 term of the metric of a triclinic cell, in units of a (boa = b/a, coa = c/a, angles in rad); see fhkl()"""
     return boa * coa ** 2 * (np.cos(alpha) * np.cos(beta) - np.cos(gamma))
 
 
 def V2p(boa, coa, alpha, beta, gamma):
+    """squared volume of a triclinic cell in units of a**3 (boa = b/a, coa = c/a, angles in rad)"""
     return (boa ** 2 * coa ** 2
             * (1.0 - np.cos(alpha) ** 2
                 - np.cos(beta) ** 2
@@ -2599,6 +2614,8 @@ def V2p(boa, coa, alpha, beta, gamma):
 
 
 def fhkl(boa, coa, alpha, beta, gamma, h, k, l):
+    """(a / d_hkl)**2 of reflection hkl for a triclinic cell of ratios boa = b/a, coa = c/a and angles alpha, beta,
+    gamma (rad)"""
     return (1.0 / V2p(boa, coa, alpha, beta, gamma)
         * (S11p(boa, coa, alpha, beta, gamma) * h ** 2
             + S22p(boa, coa, alpha, beta, gamma) * k ** 2
@@ -2715,6 +2732,9 @@ def scale_fitfile(fitfileObject, energy, denergy, h, k, l, a0=5.6575):
 
 
 def calculate_from_UB(UBB0, energy, h, k, l):
+    """lattice parameter a (m) from the UB.B0 matrix of a refined grain and the energy (keV) of reflection hkl
+
+    Bragg's law with the angle of hkl given by UB.B0 (beam along x) and the cell shape (b/a, c/a, angles) of UB.B0"""
     astar_prime = UBB0[:, 0]
     bstar_prime = UBB0[:, 1]
     cstar_prime = UBB0[:, 2]
@@ -2772,6 +2792,7 @@ def calculate_energy_from_UB(UBB0, a0, h, k, l):
 
 
 def scale_UB(UBB0, energy, h, k, l, a0=5.6575):
+    """hydrostatic strain (a - a0) / a0 from the energy (keV) of reflection hkl; a0: reference lattice parameter (Angstrom)"""
     a = 1e10 * calculate_a(UBB0, energy, h, k, l)
     # calculate the hydrostatic strain:
     return (a - a0) / a0

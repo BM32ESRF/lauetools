@@ -27,6 +27,7 @@ from pathlib import Path
 
 from typing import List, Tuple, Union
 class HidePrint:
+    """context manager silencing the prints (stdout sent to os.devnull)"""
     def __enter__(self):
         self._original_stdout = sys.stdout
         sys.stdout = open(os.devnull, 'w')
@@ -146,6 +147,7 @@ def __histograms_panel__(datasets, xlabels, maskingcondition, size, fit, suptitl
 
 def PlotImage(imagepath: str, ROI: tuple = None, **kwargs) -> None:
     # "ROI = (Xcen, Ycen, boxsizex, boxsizey)"
+    """show a detector image, or its region ROI = (Xcen, Ycen, boxsizex, boxsizey)"""
     imdata = fabio.open(imagepath).data
     
     if ROI is not None:
@@ -167,6 +169,8 @@ def PlotImage(imagepath: str, ROI: tuple = None, **kwargs) -> None:
 
 
 def PlotPeakPos(filepath: str, size: tuple = None, frame:str='pixel', label='', showindex:bool=False, figax=None,  **kwargs) -> tuple:
+    """plot the peak positions of a .dat, .cor or .fit file (frame 'pixel' or angles), with their indices if
+    showindex"""
     DATFILE = False
     if Path(filepath).suffix == '.dat':
         with HidePrint():
@@ -221,6 +225,7 @@ def PlotPeakPos(filepath: str, size: tuple = None, frame:str='pixel', label='', 
     
 def PlotIndexedPeakPos(filepathfit: str, ax = None, size: tuple = None, **kwargs) -> object:
     
+    """plot the pixel positions of the indexed spots of a .fit file"""
     peak_dict =  parsed_fitfile(filepathfit).peak
     peak_pos  = np.array([[peak_dict[key][7], peak_dict[key][8]] for key in peak_dict.keys()], dtype = float)
     
@@ -242,6 +247,7 @@ def PlotIndexedPeakPos(filepathfit: str, ax = None, size: tuple = None, **kwargs
     return ax
 
 def PlotIndexedPeakPosWlabels(peaks: dict, fontsize: int = 6, size: tuple = (8, 8), **kwargs):
+    """plot the pixel positions of the indexed spots of a .fit file (peak dict), labelled by their hkl"""
     fig, ax = plt.subplots()
     if size is not None:
         fig.set_size_inches(size[0], size[1])
@@ -290,6 +296,8 @@ def PeakShiftMap(xech: np.ndarray, yech: np.ndarray,
                  rel_pos: bool = False,
                  size: tuple = (13, 5), **kwargs) -> tuple:
 
+    """maps of the position (pixel or angles; rel_pos: relative to the mean) of reflection miller_index over a map
+    of .fit files"""
     fig, ax = plt.subplots(1,2)
     
     if size is not None:
@@ -333,6 +341,7 @@ def PeakIntensityMap(xech: np.ndarray, yech: np.ndarray,
                  miller_index: str, 
                  size: tuple = None, **kwargs) -> tuple:
     
+    """map of the intensity of reflection miller_index over a map of .fit files"""
     fig, ax = plt.subplots()
     if size is not None:
         fig.set_size_inches(size[0], size[1])
@@ -351,6 +360,7 @@ def PeakIntensityMap(xech: np.ndarray, yech: np.ndarray,
     
     
 def EulerAngles(indexed_fileseries: parsed_fitfileseries, size: tuple = (21,6), **kwargs) -> tuple:
+    """histograms of the three Euler angles of the grains of a map of .fit files"""
     fig, ax = plt.subplots(1,3)
     if size is not None:
         fig.set_size_inches(size[0], size[1])
@@ -416,6 +426,7 @@ def EulerAngles2D(xech: np.ndarray, yech: np.ndarray,
                   vlimits=((None,None),(None,None),(None,None)), figuretitle=None, transposed=False,
                   motors=None, **kwargs) -> None:
     
+    """maps of the three Euler angles of the grain over a map of .fit files"""
     txttitle = ''
     if figuretitle is None:
         if hasattr(indexed_fileseries, 'fitfilefolder'):
@@ -471,6 +482,7 @@ def EulerAngles2D(xech: np.ndarray, yech: np.ndarray,
 def PlotNumberIndexedSpots(indexed_fileseries: parsed_fitfileseries, 
                   size: tuple = (10,6), maskingcondition=None, transposed=False, motors=None, **kwargs) -> None:
     
+    """map of the number of indexed spots over a map of .fit files"""
     fig, ax = plt.subplots()
     if size is not None:
         fig.set_size_inches(size[0], size[1])
@@ -495,6 +507,7 @@ def PlotNumberIndexedSpots(indexed_fileseries: parsed_fitfileseries,
 def PlotMeanDevPixel(indexed_fileseries: parsed_fitfileseries, 
                   size: tuple = (10,6), maskingcondition=None, transposed=False, motors=None, **kwargs) -> None:
     
+    """map of the mean pixel deviation over a map of .fit files"""
     fig, ax = plt.subplots()
     if size is not None:
         fig.set_size_inches(size[0], size[1])
@@ -520,6 +533,8 @@ def StrainMap(xech: np.ndarray, yech: np.ndarray, indexed_fileseries: parsed_fit
               multiplier: float = 1e4, scale: str = 'default', size: tuple = (21,10), maskingcondition=None,
               transposed=False, motors=None, **kwargs) -> tuple:
     
+    """maps of the 6 components of the deviatoric strain (crystal or sample frame, x multiplier) over a map of .fit
+    files"""
     if frame == 'crystal':
         exx = indexed_fileseries.exx * multiplier
         eyy = indexed_fileseries.eyy * multiplier
@@ -634,6 +649,7 @@ def StrainMapHistogram(indexed_fileseries: parsed_fitfileseries, frame:str='crys
                        size: tuple = (18,10),
                        fit: bool = False, **kwargs) -> tuple:
     
+    """histograms of the 6 components of the deviatoric strain over a map of .fit files (fit: Gaussian fits)"""
     if frame == 'crystal':
         exx = (indexed_fileseries.exx).reshape(indexed_fileseries.nb_files) * multiplier
         eyy = (indexed_fileseries.eyy).reshape(indexed_fileseries.nb_files) * multiplier
@@ -779,6 +795,7 @@ def LatticeParamsMap(xech: np.ndarray, yech: np.ndarray, indexed_fileseries: par
                      maskingcondition=None, transposed=False, motors=None,
                      **kwargs) -> tuple:
     
+    """maps of the lattice parameters a, b, c, alpha, beta, gamma over a map of .fit files"""
     a = (indexed_fileseries.a).reshape(indexed_fileseries.nb_rows, indexed_fileseries.nb_cols)
     b = (indexed_fileseries.b).reshape(indexed_fileseries.nb_rows, indexed_fileseries.nb_cols)
     c = (indexed_fileseries.c).reshape(indexed_fileseries.nb_rows, indexed_fileseries.nb_cols)

@@ -17,6 +17,7 @@ DETECTOR_BANDS = {
 
 
 def has_bands(CCDLabel: str) -> bool:
+    """True if the detector CCDLabel has inactive bands (gaps between modules) declared in DETECTOR_BANDS"""
     return CCDLabel in DETECTOR_BANDS
 
 

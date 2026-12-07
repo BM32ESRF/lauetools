@@ -227,6 +227,8 @@ class IntensityScore:
         self._args = (self.emax, np.log(ENERGIES[0]), np.log(ENERGIES[1] / ENERGIES[0]))
 
     def scales(self, nb: int) -> np.ndarray:
+        """nb scale factors of the reciprocal space, decreasing, from the numbers of expected spots (between NMAX and
+        NMIN times the number of measured spots)"""
         N = len(self.q) * np.exp(np.linspace(np.log(NMAX), np.log(NMIN), nb))
         N = np.unique(np.minimum(N, NB_LIMIT))[::-1]
         return self.emax / (.5 * np.cbrt(3.606 * N / self.detector.sin3))
@@ -242,6 +244,8 @@ class IntensityScore:
                       sigma * DEG, nb_thresholds, self.efficiency, d.solid_angle, *self._args, self._nmax(ks[0]))
 
     def assign(self, M, k, thr, grid, tol, sigma):
+        """assignment of the measured spots to the reflections of the cell M at scale k (angular tolerance tol and
+        width sigma in deg, intensity threshold thr), with the detector efficiency and solid angle"""
         d = self.detector
         return _assign(M, k, thr, self.q, self.table, d.sinmax, d.rot, grid, d.half, d.step, tol * DEG, sigma * DEG,
                        self.efficiency, d.solid_angle, *self._args, self._nmax(k))

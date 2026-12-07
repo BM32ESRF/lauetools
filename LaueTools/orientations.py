@@ -1,9 +1,9 @@
-from __future__ import print_function
 """
 module of lauetools project
 
 JS Micha May 2019
 """
+from __future__ import print_function
 #import os
 
 # sys.path.insert(0, os.path.abspath('../..'))

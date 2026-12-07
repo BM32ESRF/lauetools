@@ -1,3 +1,5 @@
+"""Module of LaueTools project: board of the GUI searching cliques of spots, i.e. sets of spots whose mutual angles
+all belong to the angles look-up table of a material (wxPython)"""
 import os.path
 
 import matplotlib
@@ -84,6 +86,7 @@ class CliquesFindingBoard(wx.Frame):
 
     def OnComputeSaveAnglesFile(self, _):
         # dict_Materials is either a dict or a DictLT.Materials object
+        """compute the angles look-up table of a material chosen in a dialog and save it (.angles file)"""
         dict_Materials = getattr(self.parent, 'dict_Materials', DictLT.dict_Materials)
         list_materials = sorted(dict_Materials.keys())
         dlg = wx.SingleChoiceDialog(self, "Select material or structure", "Angles LUT",
@@ -112,10 +115,11 @@ class CliquesFindingBoard(wx.Frame):
 
     def OnLoadAnglesFile(self, _):
         # load specific lut angles
-        # lutfolder = '/home/micha/LaueToolsPy3/LaueTools/'
+        # lutfolder = '/home/{user}/LaueToolsPy3/LaueTools/'
         # lutfilename = 'sortedanglesCubic_nLut_5_angles_18_60.angles'
         # LUTfilename = os.path.join(lutfolder,lutfilename)
 
+        """load an angles look-up table file (.angles) chosen in a dialog"""
         defaultFolderAnglesFile = self.LaueToolsProjectFolder
 
         wcd = "AnglesLUT file (*.angles)|*.angles|All files(*)|*"
@@ -130,6 +134,7 @@ class CliquesFindingBoard(wx.Frame):
 
     def OnSearch(self, _):
 
+        """search the cliques of spots (spots linked by angles of the look-up table) containing the spots typed"""
         spot_list = self.spotlist.GetValue()
 
         print("spot_list in OnSearch", spot_list)
@@ -181,4 +186,5 @@ class CliquesFindingBoard(wx.Frame):
             self.parent.list_of_cliques = None
 
     def OnQuit(self, _):
+        """close the board"""
         self.Close()

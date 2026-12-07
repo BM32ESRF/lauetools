@@ -32,6 +32,7 @@ def _image_index(rec, prefix, nbdigits):
 
 
 def valid(g, min_spots=MIN_SPOTS, max_pixdev=MAX_PIXDEV):
+    """True if grain g has at least min_spots indexed spots and a mean pixel deviation at most max_pixdev"""
     return g['nb_indexed'] >= min_spots and g['pixdev'] <= max_pixdev
 
 

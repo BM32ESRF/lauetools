@@ -25,6 +25,7 @@ _CACHE: Dict[tuple, 'MatchingRateGPU'] = {}
 
 
 def default_device() -> str:
+    """'cuda' if a GPU is available to torch, else 'cpu'"""
     return 'cuda' if torch.cuda.is_available() else 'cpu'
 
 

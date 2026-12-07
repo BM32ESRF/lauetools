@@ -823,10 +823,12 @@ def request_stop():
 
 
 def clear_stop():
+    """clear the stop request of the indexing loops (to call before a new indexing; see request_stop())"""
     STOP_REQUEST.clear()
 
 
 def stop_requested() -> bool:
+    """True if a stop of the indexing loops has been requested (request_stop()), e.g. from a GUI or a notebook"""
     return STOP_REQUEST.is_set()
 
 
@@ -2221,6 +2223,11 @@ def run_parallel(
     nb_ub_matrices,
     verbose=0,
 ):
+    """matching of a list of orientation matrices with the experimental spots, in parallel processes (spawn pool)
+
+    For each matrix, matchingrate.Angular_residues_np(): spots simulated up to energy_max (keV) and linked to the
+    experimental spots (twiceTheta_exp, Chi_exp, deg) within MR_tol_angle (deg). Returns the list of its results
+    (angular residues and numbers of matches), in the order of the matrices."""
     args_iter = zip(
         list_orient_matrix,
         itertools.repeat(twiceTheta_exp),

@@ -173,6 +173,8 @@ def getExperimentFolder_data_at_esrf(expId, nicefolder='visitor', projectsname=N
 
 def getExperimentFolder(expId=None, folder=None, data_at_esrf= True, projectsname=None, expDate=None,
                                     nicefolder='visitor', checkoutput=True):
+    """folder of an experiment: found from its id expId (and projectsname, expDate) at ESRF when data_at_esrf, else
+    folder. checkoutput: check that it exists"""
     ExperimentFolder = None
     if data_at_esrf:
         ExperimentFolder = getExperimentFolder_data_at_esrf(expId, nicefolder=nicefolder, projectsname=projectsname,
@@ -370,6 +372,7 @@ def tree(path, max_level=2, prefix='', dirs_only=False, sort_by_date=False, trun
                 tree(group_entries[0].path, max_level - 1, next_prefix, dirs_only, sort_by_date)
 
 def find_files_sorted(root, extension='.h5', max_depth=None):
+    """files with extension under root (subfolders down to max_depth levels, None: all), sorted by name"""
     if isinstance(root, Path):
         root = str(root)
     root_depth = root.rstrip(os.sep).count(os.sep)
@@ -393,6 +396,7 @@ def find_files_sorted(root, extension='.h5', max_depth=None):
 
 
 def findmasterh5file(folder, max_depth=0):
+    """(first .h5 file of folder, True), or (None, False) if there is none"""
     lfiles = find_files_sorted(folder, '.h5', max_depth=max_depth)
     if len(lfiles)>0:
         return lfiles[0], True

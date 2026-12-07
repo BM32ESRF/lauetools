@@ -135,6 +135,7 @@ class UnknownCellGUI:
     # --- actions
     @property
     def lattice(self):
+        """lattice parameters (a, b, c, alpha, beta, gamma) typed in the widgets"""
         return [float(c.value) for c in self.w_cell]
 
     @property
@@ -440,6 +441,7 @@ class UnknownCellGUI:
 
     # --- figure
     def draw(self, keep_view=False):
+        """draw the measured pattern and the simulation of the current solution (keep_view: keep the zoom)"""
         view = [(a.get_xlim(), a.get_ylim()) for a in (self.ax, self.axg)] if keep_view else None
         for ax in (self.ax, self.axg):
             ax.clear()

@@ -43,12 +43,15 @@ radian = float
 degree= float
 keV = float
 class tuple_2int(Tuple[int, int]):
+    """type hint: tuple of two integers"""
     pass
 
 class numpyArrayORList_N_float(Iterable[float]):
+    """type hint: array or list of N floats"""
     pass
 
 class numpyArrayNx3(Iterable[float]):
+    """type hint: array of shape (N, 3)"""
     pass
 # --- ------------ CONSTANTS
 DEG = np.pi / 180.0

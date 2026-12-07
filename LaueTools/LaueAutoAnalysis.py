@@ -33,6 +33,7 @@ CST_ENERGYKEV = DictLT.CST_ENERGYKEV
 
 def Non_Indexed_Spots(indexed_spots, n):
     # dictionary of exp spots
+    """indices (among the n first) of the experimental spots not indexed (last element of indexed_spots[k] = 0)"""
     list_nonindexed = []
     for k in range(n):
         if indexed_spots[k][-1] == 0:
@@ -1368,6 +1369,7 @@ def test_calibration_refinement():
 
 def test_SpotLinks():
 
+    """test of the links between simulated and experimental spots on a few points"""
     twicetheta_exp = np.array([90, 140, 50])
     chi_exp = np.array([70, 45, 85])
     dataintensity_exp = np.array([2400, 2, 2])

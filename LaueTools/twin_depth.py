@@ -99,6 +99,7 @@ def measured_intensities(spots: dict, cor: dict, tol: float = 2.5) -> np.ndarray
 
 
 def hkl_keys(spots: dict) -> list:
+    """hkl of the spots as tuples of integers (keys to match the spots of two grains)"""
     return [tuple(int(round(v)) for v in h) for h in spots['hkl']]
 
 

@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+"""Module of LaueTools project: fit of 2D peaks by Lorentzian functions"""
 
 import numpy as np
 import scipy.optimize as sciopt

@@ -120,6 +120,7 @@ class DetectorMap:
         return ok
 
     def q_from_xy(self, x, y) -> np.ndarray:
+        """unit scattering vectors (n, 3) of pixel positions x, y (detector calibration of the map)"""
         tth, chi = LTGeo.calc_uflab(np.asarray(x, float), np.asarray(y, float), self.calib, pixelsize=self.pixelsize,
                                     kf_direction=KF_DIRECTION)
         return np.asarray(LTGeo.from_twchi_to_qunit([tth, chi]), float).T
@@ -208,6 +209,7 @@ def check_cell(lattice: Sequence[float]) -> Optional[str]:
 
 
 def check_emax(emax: float):
+    """ValueError if emax (keV) is not in ]5, EMAX_LIMIT] (maximum energy of the beam)"""
     if not 5. < emax <= EMAX_LIMIT:
         raise ValueError('emax = %s keV: must be > 5 and <= %.0f keV (max. energy of the BM32 beam)' % (emax, EMAX_LIMIT))
 

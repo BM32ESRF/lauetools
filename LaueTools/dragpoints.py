@@ -1,3 +1,4 @@
+"""Module of LaueTools project: draggable points and lines on a matplotlib image (intensity profiles in the GUIs)"""
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import matplotlib
@@ -6,6 +7,7 @@ import numpy as np
 
 
 class LineBuilder:
+    """line of a matplotlib figure extended by clicks (one point per click)"""
     def __init__(self, line):
         self.line = line
         self.xs = list(line.get_xdata())
@@ -23,6 +25,7 @@ class LineBuilder:
 
 
 class DraggablePoints(object):
+    """circles of a matplotlib figure that can be dragged with the mouse"""
     def __init__(self, artists, tolerance=5):
         for artist in artists:
             artist.set_picker(tolerance)
@@ -38,13 +41,16 @@ class DraggablePoints(object):
             canvas.mpl_connect("motion_notify_event", self.on_motion)
 
     def on_press(self, event):
+        """mouse button pressed: start dragging"""
         self.currently_dragging = True
 
     def on_release(self, event):
+        """mouse button released: stop dragging"""
         self.currently_dragging = False
         self.current_artist = None
 
     def on_pick(self, event):
+        """circle picked: it becomes the dragged artist"""
         if self.current_artist is None:
             self.current_artist = event.artist
             x0, y0 = event.artist.center
@@ -52,6 +58,7 @@ class DraggablePoints(object):
             self.offset = (x0 - x1), (y0 - y1)
 
     def on_motion(self, event):
+        """mouse moved: move the dragged circle"""
         if not self.currently_dragging:
             return
         if self.current_artist is None:
@@ -62,6 +69,8 @@ class DraggablePoints(object):
 
 
 class DraggableLine(object):
+    """line between draggable circles on an image (e.g. to draw an intensity profile); keys change the size of
+    the circles and the length of the line"""
     def __init__(
         self,
         artists,
@@ -94,6 +103,7 @@ class DraggableLine(object):
             canvas.mpl_connect("key_press_event", self.on_key_press)
 
     def on_key_press(self, event):
+        """keyboard shortcuts: change the radius of the circles or the length of the line"""
         print("evt in drag points", event)
 
         key = event.key
@@ -124,14 +134,17 @@ class DraggableLine(object):
 
     def on_press(self, event):
         #         print "I m pressing !"
+        """mouse button pressed: start dragging"""
         self.currently_dragging = True
 
     def on_release(self, event):
+        """mouse button released: stop dragging"""
         self.currently_dragging = False
         self.current_artist = None
 
     def on_pick(self, event):
         #         print "picking in dragpoint"
+        """circle or line picked: it becomes the dragged artist"""
         if self.current_artist is None:
             self.current_artist = event.artist
             if event.artist != self.connectingline:
@@ -146,6 +159,7 @@ class DraggableLine(object):
 
     def on_motion(self, event):
         #         print "I m dragging in dragpoint!"
+        """mouse moved: move the dragged circle (and the line), or the whole line"""
         if not self.currently_dragging:
             return
         if self.current_artist is None:
@@ -340,6 +354,7 @@ class DraggableLine(object):
                 return
 
     def get_listpts_line(self):
+        """x and y arrays of the points of the line"""
         xs = np.array(list(self.connectingline.get_xdata()))
         ys = np.array(list(self.connectingline.get_ydata()))
 
@@ -347,11 +362,13 @@ class DraggableLine(object):
 
     def changecircleradius(self):
 
+        """change the radius of the circles by 5 x increaseradius"""
         for artist in self.artists:
             artist.radius = int(artist.radius + self.increaseradius * 5.0)
 
     def change_line_length(self):
 
+        """change the length of the line about its centre"""
         print("change_line_lengths")
         xs, ys = self.get_listpts_line()
 
@@ -388,6 +405,7 @@ def keep_in_imagearray(
 ):
 
     # for image pixel data
+    """x, y clipped to the image (framedim) or to xylimits"""
     if limited_to_positive_integers:
         if x < 0:
             x = 0
@@ -421,6 +439,7 @@ def keep_in_imagearray(
 
 
 def center_pts(pt1, pt2):
+    """middle of two points [x, y]"""
     return [(pt1[0] + pt2[0]) / 2.0, (pt1[1] + pt2[1]) / 2.0]
 
 

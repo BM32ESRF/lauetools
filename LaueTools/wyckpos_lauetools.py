@@ -26,6 +26,7 @@ __all__ = ["RangeDict", "eqhkl_default", "eqhkl_custom", "wp"]
 hklcond_group = re.compile(r'([-hkil0-9\(\)]+): ([-+hklnor1-8=\s,]+)(?:, |$)')
 
 class RangeDict(dict):
+    """dict whose keys are ranges: d[x] is the value of the range containing x"""
     def __getitem__(self, item):
         if not isinstance(item, range):
             for key in self:
@@ -122,81 +123,97 @@ def testhklcond_generalrules(spacegroup, hkl):
             return True
 
 def check2n(h):
+    """reflection condition on an integer index: 1 if h = 2n (multiple of 2), else 0"""
     if (h % 2 == 0):
         return 1
     else:
         return 0
 def check2np1(h):
+    """reflection condition on an integer index: 1 if h = 2n+1, else 0"""
     if ((h-1) % 2 == 0):
         return 1
     else:
         return 0
 def check3n(h):
+    """reflection condition on an integer index: 1 if h = 3n (multiple of 3), else 0"""
     if (h % 3 == 0):
         return 1
     else:
         return 0
 def check3np1(h):
+    """reflection condition on an integer index: 1 if h = 3n+1, else 0"""
     if ((h-1) % 3 == 0):
         return 1
     else:
         return 0
 def check3np2(h):
+    """reflection condition on an integer index: 1 if h = 3n+2, else 0"""
     if ((h-2) % 3 == 0):
         return 1
     else:
         return 0
 def check4n(h):
+    """reflection condition on an integer index: 1 if h = 4n (multiple of 4), else 0"""
     if (h % 4 == 0):
         return 1
     else:
         return 0
 def check4np2(h):
+    """reflection condition on an integer index: 1 if h = 4n+2, else 0"""
     if ((h-2) % 4 == 0):
         return 1
     else:
         return 0
 def check6n(h):
+    """reflection condition on an integer index: 1 if h = 6n (multiple of 6), else 0"""
     if (h % 6 == 0):
         return 1
     else:
         return 0
 def check8n(h):
+    """reflection condition on an integer index: 1 if h = 8n (multiple of 8), else 0"""
     if (h % 8 == 0):
         return 1
     else:
         return 0
 def check8np1(h):
+    """reflection condition on an integer index: 1 if h = 8n+1, else 0"""
     if ((h-1) % 8 == 0):
         return 1
     else:
         return 0
 def check8nm1(h):
+    """reflection condition on an integer index: 1 if h = 8n-1, else 0"""
     if ((h+1) % 8 == 0):
         return 1
     else:
         return 0
 def check8np3(h):
+    """reflection condition on an integer index: 1 if h = 8n+3, else 0"""
     if ((h-3) % 8 == 0):
         return 1
     else:
         return 0
 def check8nm3(h):
+    """reflection condition on an integer index: 1 if h = 8n-3, else 0"""
     if ((h+3) % 8 == 0):
         return 1
     else:
         return 0
 def check8np4(h):
+    """reflection condition on an integer index: 1 if h = 8n+4, else 0"""
     if ((h-4) % 8 == 0):
         return 1
     else:
         return 0
 def check8np5(h):
+    """reflection condition on an integer index: 1 if h = 8n+5, else 0"""
     if ((h-5) % 8 == 0):
         return 1
     else:
         return 0
 def check8np7(h):
+    """reflection condition on an integer index: 1 if h = 8n+7, else 0"""
     if ((h-7) % 8 == 0):
         return 1
     else:
@@ -232,6 +249,7 @@ def hklpattern_applies(hkl, condhkl):
     return 1
 
 def strcmp(expa, expb):
+    """1 if expa == expb, else 0"""
     if expa == expb:
         return 1
     else:
@@ -516,66 +534,82 @@ def hklpattern_applies_array(hkl, condhkl):
     return return_array
 
 def check2n_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 2n (arr modified and returned)"""
     ind = np.where(h % 2 != 0)[0]
     arr[ind] = 0
     return arr
 def check2np1_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 2n+1 (arr modified and returned)"""
     ind = np.where((h-1) % 2 != 0)[0]
     arr[ind] = 0
     return arr
 def check3n_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 3n (arr modified and returned)"""
     ind = np.where(h % 3 != 0)[0]
     arr[ind] = 0
     return arr
 def check3np1_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 3n+1 (arr modified and returned)"""
     ind = np.where((h-1) % 3 != 0)[0]
     arr[ind] = 0
     return arr
 def check3np2_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 3n+2 (arr modified and returned)"""
     ind = np.where((h-2) % 3 != 0)[0]
     arr[ind] = 0
     return arr
 def check4n_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 4n (arr modified and returned)"""
     ind = np.where(h % 4 != 0)[0]
     arr[ind] = 0
     return arr
 def check4np2_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 4n+2 (arr modified and returned)"""
     ind = np.where((h-2) % 4 != 0)[0]
     arr[ind] = 0
     return arr
 def check6n_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 6n (arr modified and returned)"""
     ind = np.where(h % 6 != 0)[0]
     arr[ind] = 0
     return arr
 def check8n_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n (arr modified and returned)"""
     ind = np.where(h % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8np1_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n+1 (arr modified and returned)"""
     ind = np.where((h-1) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8nm1_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n-1 (arr modified and returned)"""
     ind = np.where((h+1) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8np3_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n+3 (arr modified and returned)"""
     ind = np.where((h-3) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8nm3_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n-3 (arr modified and returned)"""
     ind = np.where((h+3) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8np4_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n+4 (arr modified and returned)"""
     ind = np.where((h-4) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8np5_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n+5 (arr modified and returned)"""
     ind = np.where((h-5) % 8 != 0)[0]
     arr[ind] = 0
     return arr
 def check8np7_arr(h, arr):
+    """reflection condition on an array of indices h: arr set to 0 where not h = 8n+7 (arr modified and returned)"""
     ind = np.where((h-7) % 8 != 0)[0]
     arr[ind] = 0
     return arr

@@ -37,6 +37,7 @@ def lattice_parameters(key_material: str, dictmaterials=None) -> List[float]:
 
 
 def is_hexagonal(latticeparams: Sequence[float]) -> bool:
+    """True if the lattice parameters (a, b, c, alpha, beta, gamma) are those of a hexagonal cell (a = b, 90, 90, 120)"""
     a, b, c, alpha, beta, gamma = latticeparams
     return bool(np.isclose(a, b) and np.allclose([alpha, beta], 90.) and np.isclose(gamma, 120.))
 
@@ -268,6 +269,7 @@ class CellBrowser:
         self.update()
 
     def update(self):
+        """draw the unit cell of the grain chosen by the slider"""
         import matplotlib.pyplot as plt
         if not self.grains:
             self.label.value = 'no grain'

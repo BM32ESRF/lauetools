@@ -77,6 +77,8 @@ def fit_images(html: str, maxwidth: int = 640) -> str:
 
 
 def available_pdf_methods() -> List[str]:
+    """PDF export methods usable on this computer: 'webpdf' (playwright installed), 'latex' (xelatex and pandoc),
+    'libreoffice' (soffice)"""
     methods = []
     try:
         import playwright   # noqa: F401
@@ -259,6 +261,8 @@ def export_this_notebook(to=('html', 'pdf'), outdir=None, method: str = 'auto', 
 
 
 def main(argv=None):
+    """command lauetools-export-notebook NOTEBOOK ... [--to html pdf] [--outdir ...]: export notebooks with their
+    saved outputs"""
     parser = argparse.ArgumentParser(prog='lauetools-export-notebook',
                                      description='Export Jupyter notebooks (saved outputs) to HTML and PDF',
                                      epilog=f'PDF methods available here: {", ".join(available_pdf_methods()) or "none"}')

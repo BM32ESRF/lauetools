@@ -1,3 +1,5 @@
+"""Module of LaueTools project: console commands lauetools-copy (notebooks, scripts, example images) and
+lauetools-copy-materials"""
 import os, shutil, argparse, json
 
 try:
@@ -12,11 +14,13 @@ CONFIG_DIR = os.environ.get("LAUETOOLS_USER_DIR", os.path.join(os.path.expanduse
 CONFIG_FILE = os.path.join(CONFIG_DIR, "lauetools_config.json")
 
 def save_config(data):
+    """write the settings of the LaueTools commands (dict) in the user configuration file (JSON, CONFIG_FILE)"""
     os.makedirs(CONFIG_DIR, exist_ok=True)
     with open(CONFIG_FILE, "w") as f:
         json.dump(data, f, indent=2)
 
 def load_config():
+    """settings of the LaueTools commands read from the user configuration file (CONFIG_FILE); {} if none"""
     if os.path.exists(CONFIG_FILE):
         with open(CONFIG_FILE) as f:
             return json.load(f)

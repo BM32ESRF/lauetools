@@ -321,6 +321,7 @@ class DatasetSelector:
                            f"{done}<br>then run the next cell")
 
     def scan_params(self) -> Dict[str, Any]:
+        """parameters of the scan chosen in the menus (see scan_params()); error if no dataset and scan chosen"""
         if self.h5file is None or self.scan_index is None:
             raise ValueError('choose a dataset and a scan in the menus first')
         return scan_params(self.h5file, self.scan_index, self.CCDLabel)
@@ -686,6 +687,7 @@ class LaueImageBrowser:
 
     @property
     def picked(self) -> List[List[int]]:
+        """pixel positions [x, y] picked on the image"""
         return self.picker.picked
 
     def roicenters(self, source='picked', nb_peaks: Optional[int] = None, grid=None,
@@ -1283,6 +1285,7 @@ class FigureToggle:
             self.fig.canvas.draw_idle()
 
     def render(self):
+        """show the figure: interactive (LIVE) or as a static PNG image in the notebook"""
         import matplotlib.pyplot as plt
         from IPython.display import Image, display
         live = self.w_live.value
@@ -1474,6 +1477,7 @@ class SpotGrainBrowser:
     # ------------------------------------------------------------------ display
     @property
     def live(self) -> bool:
+        """True if the figure is interactive (LIVE checkbox, ipympl backend, figure still open)"""
         if not (self.interactive and self.can_live and self.w_live.value):
             return False
         import matplotlib.pyplot as plt
@@ -1642,6 +1646,7 @@ class SpotGrainBrowser:
         self.render()
 
     def full_detector(self):
+        """zoom out the detector view to the whole detector"""
         nx, ny = self.detsize
         self.axdet.set_xlim(-0.5, nx - 0.5)
         self.axdet.set_ylim(ny - 0.5, -0.5)
