@@ -17,6 +17,8 @@ os.environ.setdefault('LAUETOOLS_DBUS_CHECKED', '1')   # no D-Bus check at impor
 # modules that select a GUI backend at import (matplotlib.use('WXAgg')) must not switch it during the build
 import matplotlib  # noqa: E402
 matplotlib.use('Agg')
+# pyplot (and dateutil, which may use six) imported now, with the real packages, before the mocks below
+import matplotlib.pyplot  # noqa: E402,F401
 matplotlib.use = lambda *args, **kwargs: None
 
 # -- Project information -----------------------------------------------------
@@ -65,8 +67,12 @@ autodoc_mock_imports = [
     'wx', 'torch', 'tables', 'ObjectListView', 'ObjectListView2', 'pubsub', 'photutils', 'IPython', 'ipywidgets',
     'ipympl', 'ipykernel', 'nbformat', 'nbconvert', 'nbclient', 'plotly', 'pyvista', 'playwright', 'pyperclip',
     'sklearn', 'xraylib', 'libtiff', 'bliss', 'SpecClient_gevent', 'KrakenOS', 'ruamel', 'win32clipboard',
-    'cupy', 'six',
+    'cupy',
 ]
+try:   # six mocked only when missing: a mocked six breaks dateutil (six.moves.range) and so matplotlib.pyplot
+    import six  # noqa: F401
+except ImportError:
+    autodoc_mock_imports.append('six')
 # wx mocked with a version string: the GUI modules compare wx.__version__ at import
 from sphinx.ext.autodoc.mock import _MockModule  # noqa: E402
 _wx = _MockModule('wx')
@@ -91,7 +97,8 @@ intersphinx_mapping = {
 # -- HTML ----------------------------------------------------------------------
 html_theme = 'sphinx_rtd_theme'
 html_title = f'LaueTools {release}'
-html_theme_options = {'navigation_depth': 3, 'collapse_navigation': False}
+# depth 4: module > Functions / Classes > each function; only the branch of the current page is expanded
+html_theme_options = {'navigation_depth': 4, 'collapse_navigation': True}
 html_context = {'display_github': True, 'github_user': 'BM32ESRF', 'github_repo': 'lauetools',
                 'github_version': 'master', 'conf_py_path': '/doc/'}
 htmlhelp_basename = 'LaueToolsDoc'
@@ -118,6 +125,9 @@ def _manual_figures(app, docname, source):
         source[0] = re.sub(r'^#+ ', '# ', txt, count=1) if txt.startswith('#') else \
             f'# LaueTools {docname.split("/")[1]}\n\n' + txt
         return
+    if docname.startswith('notebooks/') and docname != 'notebooks/index':
+        source[0] += _notebook_links(docname.split('/')[1])
+        return
     if not docname.startswith('reference_manual/chapters/'):
         return
 
@@ -127,6 +137,96 @@ def _manual_figures(app, docname, source):
     source[0] = re.sub(r'^:::fig (\S+)\s*$', fig, source[0], flags=re.M)
     if '@@decisions@@' in source[0]:
         source[0] = source[0].replace('@@decisions@@', _decisions_table())
+
+
+# -- Notebooks run on example data: the tracked .html exports, copied into the site and listed on each page ----
+# Only files tracked by git are taken (never the *.local* working copies), dates YYYYMMDD are masked, and a file
+# that still contains a proposal id, a home path or a key is left out (warning).
+NB_DIR = ROOT / 'LaueTools' / 'notebooks'
+_PRIVATE = re.compile(r'(?i)(?<![a-z0-9])(?:ihma|ih|hc|ma|me|mi|ch|ev|es|in|blc|a3)-?[0-9]{3,6}(?![a-z0-9])'
+                      r'|/home/(?!user\b|lauetools\b|mdfgf)[a-z]|/data/visitor/(?!myproposal\b)[a-z]|/bm32/20[0-9]{6}'
+                      r'|passwd|secret|token *=|PRIVATE KEY')   # generic example paths allowed
+_DATE = re.compile(r'(?<![0-9])20[0-9]{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12][0-9]|3[01])(?![0-9])')
+
+
+def _notebook_htmls():
+    """{topic: [Path of .html]} for the tracked exports of LaueTools/notebooks/{topic}/"""
+    import subprocess
+    try:
+        out = subprocess.run(['git', 'ls-files', 'LaueTools/notebooks/*/*.html'], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.split()
+        files = [ROOT / f for f in out]
+    except Exception:   # no git (archive): every export but the local copies
+        files = [f for f in NB_DIR.glob('*/*.html') if '.local' not in f.name]
+    res = {}
+    for f in sorted(files):
+        if f.is_file() and '.local' not in f.name and '.before_start' not in f.name:
+            res.setdefault(f.parent.name, []).append(f)
+    return res
+
+
+_NB_HTML = _notebook_htmls()
+
+
+def _nb_title(path):
+    import html
+    m = re.search(r'<h1[^>]*>(.*?)</h1>', path.read_text(errors='ignore'), re.S)
+    title = html.unescape(re.sub(r'<[^>]+>|¶', '', m.group(1))).strip() if m else ''
+    return title or path.stem
+
+
+def _notebook_links(topic):
+    files = _NB_HTML.get(topic, [])
+    if not files:
+        return ''
+    import html
+    items = '\n'.join(f'<li><a href="html/{topic}/{f.name}">{html.escape(f.stem)}</a>: '
+                      f'{html.escape(_nb_title(f))}</li>' for f in files)
+    return (f'\n\n## Notebooks run on example data\n\nHTML exports of the notebooks of this folder, with their '
+            f'outputs (anonymized; they open in this browser tab):\n\n```{{raw}} html\n<ul>\n{items}\n</ul>\n```\n')
+
+
+def _copy_notebook_htmls(app, exception):
+    if exception or app.builder.format != 'html':
+        return
+    from sphinx.util import logging
+    log = logging.getLogger(__name__)
+    for topic, files in _NB_HTML.items():
+        dest = Path(app.outdir) / 'notebooks' / 'html' / topic
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in files:
+            text = _DATE.sub('YYYYMMDD', f.read_text(encoding='utf-8', errors='ignore'))
+            hit = _PRIVATE.search(re.sub(r'data:image/[^"\')]+', '', text))
+            if hit:
+                log.warning(f'notebook {topic}/{f.name} not copied: private data ({hit.group(0)!r})')
+                (dest / f.name).unlink(missing_ok=True)
+                continue
+            (dest / f.name).write_text(text, encoding='utf-8')
+
+
+_KNOWN_PUBLIC = re.compile(r'LTO_a321204')   # material key already public (CLAUDE.md)
+
+
+def _privacy_report(app, exception):
+    """warning for each page of the site that contains a proposal id, a home path or a key (privacy rules)"""
+    if exception or app.builder.format != 'html':
+        return
+    import html
+    from sphinx.util import logging
+    log = logging.getLogger(__name__)
+    lines = []
+    for f in sorted(Path(app.outdir).rglob('*.html')):
+        if '_static' in f.parts:
+            continue
+        text = f.read_text(encoding='utf-8', errors='ignore')
+        body = text.split('itemprop="articleBody"')[-1]   # page content, not the navigation panel
+        body = _KNOWN_PUBLIC.sub('', html.unescape(re.sub(r'<[^>]+>|data:image/[^"\')]+', ' ', body)))
+        hits = sorted({m.group(0) for m in _PRIVATE.finditer(body)})
+        if hits:
+            rel = f.relative_to(app.outdir)
+            lines.append(f'{rel}: {", ".join(hits)}')
+            log.warning(f'privacy: {rel} contains {", ".join(hits)}')
+    (Path(app.outdir) / '..' / 'privacy_report.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
 def _decisions_table():
@@ -195,4 +295,6 @@ def setup(app):
     n, nf = api_gen.generate()
     print(f'api_gen: {n} modules, {nf} functions and classes')
     app.connect('source-read', _manual_figures)
+    app.connect('build-finished', _copy_notebook_htmls)
+    app.connect('build-finished', _privacy_report)
     app.connect('autodoc-process-docstring', _process_docstring, priority=900)   # after napoleon (500)
