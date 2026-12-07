@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Mesh of DAXM wire scans (a 2D map of sample points, one wire scan per point): MeshScan."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -21,6 +19,9 @@ emptystring = ""
 
 class MeshScan(PointScan):
 
+    """Wire scans of a 2D map of sample points. Extra input keys: 'size' (nx, ny), 'skipFrame' (int) and
+    'lineSubFolder' (images of each line in a subfolder, or False). The current point (ix, iy) is selected
+    with goto(ix, iy); the PointScan methods then act on its images."""
     def __init__(self, inp, verbose=True):
         PointScan.__init__(self, inp, verbose)
 
@@ -37,6 +38,8 @@ class MeshScan(PointScan):
 
     def init_mesh(self):
 
+        """read 'size', 'skipFrame', 'lineSubFolder' from self.input; split the image folder into line
+        subfolder name, index and main folder when lineSubFolder is set"""
         self.size = self.input['size']
         self.skip = self.input['skipFrame']
         self.line_subfolder = self.input['lineSubFolder']
@@ -67,6 +70,7 @@ class MeshScan(PointScan):
     # Methods to safely and cleanly modify the scan
     def update(self, scan_dict, part):
 
+        """update part of the scan from scan_dict (dict; part as PointScan.update, or 'mesh'), keeping the current point"""
         pos = self.get_current()
 
         self.goto(0, 0) # always modify in zero position
@@ -80,22 +84,30 @@ class MeshScan(PointScan):
 
     def update_mesh(self, scan_dict):
 
+        """update 'size', 'skipFrame', 'lineSubFolder' from scan_dict (dict)"""
         self.update_input(scan_dict, ['size', 'skipFrame', 'lineSubFolder'])
 
         self.init_mesh()
 
     # Getters
     def get_type(self):
+        """'mesh'"""
         return "mesh"
 
     def get_current(self):
+        """indices (ix, iy) (ints) of the current point"""
         return self.ix, self.iy
 
     def get_size(self):
+        """size (nx, ny) of the mesh"""
         return self.size
 
     def get_images_tophat(self, step=5, ix=None, iy=None):
 
+        """Pixel-wise maximum of the top-hat images (PointScan.get_images_tophat with step) of several points.
+
+        ix, iy: None (all), int, or list of int. Returns ndarray (framedim[0], framedim[1]), [x, y]. Note: the
+        default range of iy uses size[0]."""
         if ix is None:
             ix = range(0, self.size[0])
         elif np.isscalar(ix):
@@ -163,33 +175,41 @@ class MeshScan(PointScan):
             self.print_msg("Reached mesh limits...", mode="W")
 
     def goto_centre(self):
+        """go to the central point of the mesh"""
         self.goto(int(self.size[0])/2, int(self.size[1])/2)
 
     def right(self, count=1):
+        """move count (int) points along +x"""
         self.goto(ix=self.ix + count)
 
     def left(self, count=1):
+        """move count (int) points along -x"""
         self.goto(ix=self.ix - count)
 
     def up(self, count=1):
+        """move count (int) points along +y"""
         self.goto(iy=self.iy + count)
 
     def down(self, count=1):
+        """move count (int) points along -y"""
         self.goto(iy=self.iy - count)
 
     # Methods to load from file and save to file
     def save(self, filename, directory=""):
 
+        """write the scan to a .scan file (json): filename (str) in directory (str)"""
         save_scan_dict(self.to_dict(), filename, directory)
 
     def load(self, filename, directory=""):
 
+        """read a .scan file (json): filename (str) in directory (str), and update everything"""
         scan_dict = load_scan_dict(filename, directory)
 
         self.update(scan_dict, "all")
 
     def to_dict(self, part="all"):
 
+        """as PointScan.to_dict, with type 'mesh', 'size', 'skipFrame', 'lineSubFolder' (values of point (0, 0))"""
         pos = self.get_current()
 
         self.goto(0, 0)

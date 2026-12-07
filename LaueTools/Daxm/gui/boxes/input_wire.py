@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython box of the DAXM GUI: wires (a regular grid of identical wires, or a list of wires with radius,
+height and offset) and the angle of their trajectory."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -33,6 +31,7 @@ INP_MODE_CUSTOM = 1
 
 class InputWire(wx.StaticBoxSizer):
 
+    """Box 'Wires'. parent: wx window."""
     def __init__(self, parent):
         mainbox = wx.StaticBox(parent, wx.ID_ANY, "Wires")
 
@@ -66,6 +65,7 @@ class InputWire(wx.StaticBoxSizer):
         
     def Create(self):
         # Notebook
+        """build the widgets and the layout of the box"""
         self.notebook = wx.Notebook(self._parent)
 
         # regular
@@ -181,12 +181,15 @@ class InputWire(wx.StaticBoxSizer):
         self.wire_dv.Bind(olv.EVT_CELL_EDIT_FINISHED, self.OnModifyAnything)
 
     def Init(self):
+        """one W wire, R 0.025 mm, h 1 mm, p0 0"""
         self.SetQty(1)
         self.wire_dv.Append(["W", 0.025, 1.0, 0.0])
 
     # Getters
     def GetValue(self):
 
+        """(wires, traj): wires list of [material (str), R, h, p0 (mm)] (a regular grid is expanded with
+        wire.gen_wires_grid); traj angle of the trajectory (degrees, float)"""
         if self.GetMode() == INP_MODE_CUSTOM:
             wires = [obj.ToArray() for obj in self.wire_dv.GetObjects()]
             traj = float(self.traj2_cbx.GetValue())
@@ -210,11 +213,13 @@ class InputWire(wx.StaticBoxSizer):
         return wires, traj
 
     def GetMode(self):
+        """INP_MODE_REGULAR (grid) or INP_MODE_CUSTOM (list): page of the notebook (int)"""
         return self.notebook.GetSelection()
 
     # Setters
     def SetValue(self, wires, traj):
 
+        """set wires (list of material names, dicts of wire.new_dict, or [material, R, h, p0]) and traj (degrees)"""
         tmp = []
         for wire in wires:
 
@@ -268,6 +273,7 @@ class InputWire(wx.StaticBoxSizer):
             self.offset_spn.SetValue(off[0])
 
     def SetQty(self, qty):  # qty is the number of wires
+        """set the number of wires (int); spacing and inclination enabled for more than one wire"""
         if self.GetMode() == INP_MODE_CUSTOM:
             self.qty2_spn.SetValue(qty)
         else:
@@ -280,13 +286,16 @@ class InputWire(wx.StaticBoxSizer):
                 self.space_spn.Enable(True)
 
     def SetMode(self, mode):
+        """show the page mode (int)"""
         self.notebook.ChangeSelection(mode)
 
     # Event handlers
     def OnModifyAnything(self, event):
+        """notify"""
         self.Notify()
 
     def OnModifyQty(self, event):
+        """change the number of wires (custom list rows, or grid options), no notification"""
         if self.GetMode() == INP_MODE_CUSTOM:
 
             self.wire_dv.SetQty(event.GetValue())
@@ -303,6 +312,7 @@ class InputWire(wx.StaticBoxSizer):
 
     def OnPressTransmission(self, event):
 
+        """plot the transmission profile of the selected wire (custom) or of the grid wire"""
         if self.GetMode() == INP_MODE_CUSTOM:
             obj = self.wire_dv.GetSelectedObject()
             tmp = mywire.CircularWire(**obj.ToDict())
@@ -325,6 +335,7 @@ class InputWire(wx.StaticBoxSizer):
         #    self.wire_dv.Append([self.mat_cbx.GetValue(), self.radius_spn.GetValue(),
         #                         h0 + i*sinIncl*space, p0 - i*cosIncl*space])
 
+        """copy the regular grid into the custom list to edit each wire, notify"""
         wires, traj = self.GetValue()
         qty = len(wires)
 
@@ -341,10 +352,12 @@ class InputWire(wx.StaticBoxSizer):
     # Binders
     def Bind_to(self, callback):
         
+        """register callback(box), called at each change made by the user (observer pattern; see Notify)"""
         self._observers.append(callback)
         
     def Notify(self):
         # print self.GetValue()
+        """call the registered callbacks with this box as argument"""
         for callback in self._observers:
             
             callback(self)
@@ -355,6 +368,7 @@ class InputWire(wx.StaticBoxSizer):
 # Table for customized wire set
 class WireList(olv.ObjectListView):
 
+    """editable list (ObjectListView) of the wires: material, R, h, p0 (mm)"""
     def __init__(self, parent, size=(-1, -1)):
 
         olv.ObjectListView.__init__(self, parent, wx.ID_ANY, size=size, sortable=False,
@@ -372,6 +386,7 @@ class WireList(olv.ObjectListView):
 
     def Create(self):
 
+        """define the columns of the list"""
         self.SetColumns([
             olv.ColumnDefn("mat", "centre", -1, "material", isSpaceFilling=True, cellEditorCreator=MakeMaterialEditor),
             olv.ColumnDefn("R (mm)", "centre", -1, "radius", isSpaceFilling=True, stringConverter="%f",
@@ -382,18 +397,22 @@ class WireList(olv.ObjectListView):
         ])
 
     def Append(self, item):
+        """add a wire item [material, R, h, p0] and select it"""
         self.AddObject(Wire(*item))
         self.SetSelectionRow(self.GetItemCount()-1)
 
     def Pop(self):
+        """remove the last row"""
         self.RemoveObject(self.GetObjectAt(self.GetItemCount()-1))
 
     def Clear(self):
 
+        """remove all rows"""
         self.SetObjects([])
 
     def SetQty(self, qty):
 
+        """add (copies of the last one) or remove wires to have qty (int) rows"""
         if qty > self.GetItemCount():
             if self.GetItemCount():
                 self.Append(self.GetObjectAt(self.GetItemCount()-1).ToArray())
@@ -408,22 +427,26 @@ class WireList(olv.ObjectListView):
 
     def GetSelectionRow(self):
 
+        """index (int) of the selected row"""
         item = self.GetSelectedObject()
 
         return self.GetIndexOf(item)
 
     def SetSelectionRow(self, sel):
 
+        """select row sel (int) and scroll to it"""
         item = self.GetObjectAt(sel)
 
         self.SelectObject(item, ensureVisible=True)
 
     def UnselectAll(self):
 
+        """deselect all rows"""
         self.DeselectAll()
 
     def Enable(self, status=True):
 
+        """enable or disable the list (status: bool); a disabled list shows 'This list is disabled'"""
         olv.ObjectListView.Enable(self, status)
 
         if status:
@@ -434,11 +457,13 @@ class WireList(olv.ObjectListView):
             self.stEmptyListMsg.Show()
 
 def MakeMaterialEditor(olv, rowIndex, subItemIndex):
+    """cell editor of the material column (MaterialEditor)"""
     odcb = MaterialEditor(olv)
     return odcb
 
 class MaterialEditor(wx.Choice):
 # The user may not put another value than those in the choices list
+    """choice of the wire material among those with absorption data"""
     def __init__(self, parent):
         wx.Choice.__init__(self, parent, -1, style=wx.CB_SORT,
                            choices=mywire.list_available_material(),)
@@ -447,10 +472,12 @@ class MaterialEditor(wx.Choice):
 
     def SetValue(self, value):
         # Sets the value only if in the choices list
+        """select value (str) if it is one of the choices"""
         wx.Choice.SetSelection(self, wx.Choice.FindString(self, value))
 
     def GetValue(self):
         # Get the value from the editor
+        """selected material (str)"""
         strValue = wx.Choice.GetString(self, wx.Choice.GetSelection(self))
         return strValue
 
@@ -461,6 +488,7 @@ class MaterialEditor(wx.Choice):
 
 class Wire(object):
 
+    """row of the wire list: material (str), radius, height, offset (mm)"""
     def __init__(self, material, radius, height, offset):
         self.material = material
         self.radius = radius
@@ -469,6 +497,7 @@ class Wire(object):
 
     def SetRadius(self, value):
 
+        """set the radius (mm) if > 0"""
         if value > 0:
             self.radius = value
         else:
@@ -476,15 +505,18 @@ class Wire(object):
 
     def SetHeight(self, value):
 
+        """set the height (mm) if > 0"""
         if value > 0:
             self.height = value
         else:
             pass
 
     def ToArray(self):
+        """[material, radius, height, offset]"""
         return [self.material, self.radius, self.height, self.offset]
 
     def ToDict(self):
+        """dict of the wire for CircularWire. Note: the radius key is written '   R' (with spaces), not 'R'."""
         return {"material":self.material,
                 "   R": self.radius,
                 "h": self.height,

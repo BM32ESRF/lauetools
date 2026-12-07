@@ -833,6 +833,7 @@ class _Browser:
 
     @property
     def widget_canvas(self) -> bool:
+        """True if the figure is shown as a live ipympl canvas (ipympl available and LIVE checked)"""
         return bool(self.can_be_live and self.w_live.value)
 
     def _switch(self):
@@ -852,6 +853,7 @@ class _Browser:
         self.update()
 
     def update(self):
+        """redraw: on the live canvas, or as a static png image drawn with Agg"""
         if self.widget_canvas:
             self.fig.clf()
             self.draw(self.fig)
@@ -871,6 +873,7 @@ class _Browser:
             display(Image(data=buffer.getvalue()))
 
     def draw(self, fig):
+        """draw the content in the matplotlib Figure fig; implemented by the subclasses"""
         raise NotImplementedError
 
 
@@ -951,6 +954,7 @@ class DepthBrowser(_Browser):
         return self.color_range.value
 
     def draw(self, fig):
+        """draw in fig the map of the quantity at the chosen depth and its distribution per material"""
         quantity, depth, thickness = self.quantity.value, self.depth.value, self.thickness.value
         material = None if self.material.value == 'all' else self.material.value
         ax_map, ax_hist = fig.subplots(1, 2, gridspec_kw={'width_ratios': [2.2, 1]})
@@ -1028,6 +1032,7 @@ class GrainBrowser(_Browser):
         return float(tilt), int(sign)
 
     def draw(self, fig):
+        """draw in fig the top view, side view and depth profile of the chosen grain"""
         import matplotlib.pyplot as plt
         from matplotlib.colors import Normalize
         grain, quantity = self.grain.value, self.quantity.value
@@ -1202,10 +1207,12 @@ class SectionBrowser(_Browser):
         self.update()
 
     def update(self):
+        """redraw the section after a change of the widgets"""
         if not self._busy:
             super().update()
 
     def draw(self, fig):
+        """draw in fig the chosen section of the voxel map (grain boundaries in black) and the distribution of the quantity"""
         quantity = self.quantity.value
         material = None if self.material.value == 'all' else self.material.value
         ax, ax_hist = fig.subplots(1, 2, gridspec_kw={'width_ratios': [2.6, 1]})
@@ -1390,6 +1397,7 @@ class VolumeBrowser3D:
         return self._fields[quantity]
 
     def update(self):
+        """redraw the 3D block of voxels between the slider limits, coloured with the chosen quantity"""
         import matplotlib.pyplot as plt
         from matplotlib.colors import Normalize, to_hex
         quantity = self.quantity.value

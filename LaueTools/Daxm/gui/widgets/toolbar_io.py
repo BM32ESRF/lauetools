@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Bar with the current file and open / save / save as buttons (DAXM GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -19,6 +16,7 @@ EVT_SAVE = "event_save"
 
 class OpenSaveBar(wx.BoxSizer):
 
+    """read-only file path with open, save and save as buttons; events EVT_OPEN, EVT_SAVE (Bind_to)"""
     def __init__(self, parent):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -35,6 +33,7 @@ class OpenSaveBar(wx.BoxSizer):
 
     def Create(self):
 
+        """build the widgets"""
         self.path_txt = LabelTxtCtrl(self._parent, "File: ", "", wx.TE_READONLY)
 
         open_bmp = wx.ArtProvider.GetBitmap(wx.ART_FILE_OPEN, wx.ART_TOOLBAR, (16,16))
@@ -62,17 +61,20 @@ class OpenSaveBar(wx.BoxSizer):
         # setters
     def SetValue(self, filepath):
 
+        """show filepath (str); save enabled if the file exists"""
         self.path_txt.SetValue(filepath)
 
         self.save_btn.Enable(filepath != "" and os.path.exists(filepath))
 
     def GetValue(self):
 
+        """file path (str)"""
         return self.path_txt.GetValue()
 
     # event handlers
     def OnOpen(self, event):
 
+        """file dialog to open an existing file, notify EVT_OPEN"""
         dirname, basename = os.path.split(self.path_txt.GetValue())
 
         dlg = wx.FileDialog(self._parent,
@@ -89,10 +91,12 @@ class OpenSaveBar(wx.BoxSizer):
 
     def OnSave(self, event):
         
+        """notify EVT_SAVE (to the current file)"""
         self._Notify(EVT_SAVE)
 
     def OnSaveAs(self, event):
 
+        """file dialog for a new name, notify EVT_SAVE"""
         dirname, basename = os.path.split(self.path_txt.GetValue())
 
         dlg = wx.FileDialog(self._parent,
@@ -110,6 +114,7 @@ class OpenSaveBar(wx.BoxSizer):
     # bindings
     def Bind_to(self, event, callback):
 
+        """register callback for event (EVT_OPEN or EVT_SAVE)"""
         self._observers[event].append(callback)
 
     def _Notify(self, event):

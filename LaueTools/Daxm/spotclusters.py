@@ -690,6 +690,7 @@ class ClusterDepthBrowser(G3._Browser):
         self._setup(controls, figsize, 1, watched=[self.cluster, self.max_reflections, self.zoom])
 
     def draw(self, fig):
+        """draw in fig the depth segments of the reflections of the selected cluster and its statistics text"""
         k = int(self.cluster.value)
         axes = fig.subplots(2, 1, sharex=True, height_ratios=[3, 1])
         plot_reflection_depths(self.segments, self.reflections, k, ax=axes, max_reflections=self.max_reflections.value,
@@ -813,6 +814,8 @@ class ClusterSectionBrowser(G3.SectionBrowser):
         self.update()
 
     def draw(self, fig):
+        """draw the section (grains3d.SectionBrowser.draw) with the outline of the selected cluster in red and the
+        others dimmed"""
         super().draw(fig)
         ax, ax_hist = fig.axes[0], fig.axes[1]
         k = int(self.cluster.value)
@@ -916,6 +919,7 @@ class ClusterEnvelopeBrowser(G3._Browser):
         self._setup(controls, figsize, 2, watched=[self.cluster, self.dim, self.names, self.depth, self.color_by])
 
     def draw(self, fig):
+        """draw in fig the grain envelopes seen from the top with the selected cluster outlined in red, and its depth extent"""
         import matplotlib.pyplot as plt
         k = int(self.cluster.value)
         x, y, z = self.coords
@@ -1431,6 +1435,8 @@ class ClusterPatternBrowser(G3._Browser):
         self._setup(controls, figsize, 2, live=live)
 
     def draw(self, fig):
+        """draw in fig the Laue patterns of the clusters on the detector (and in the gnomonic plane if a calibration is
+        given)"""
         k = int(self.cluster.value)
         axes = fig.subplots(1, 2 if self.gnomonic is not None else 1, squeeze=False)[0]
         kwargs = dict(size=self.size.value, highlight=k if k else None, only=bool(self.only.value and k))

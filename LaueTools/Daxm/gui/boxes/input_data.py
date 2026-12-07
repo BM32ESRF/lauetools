@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython box of the DAXM GUI: image dataset of a scan (folder, prefix, first index, number of digits) and,
+for a series, line or mesh size and current position."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -23,6 +21,10 @@ EVT_DATA_MOVE = "event_move"
 
 class InputData(wx.StaticBoxSizer):
 
+    """Box 'Dataset' of the image series of a wire scan.
+
+    parent: wx window; label: title of the box. Events (Bind_to): EVT_DATA_MODIFY (dataset changed),
+    EVT_DATA_MOVE (position in the line or mesh changed)."""
     def __init__(self, parent, label="Dataset"):
         mainbox = wx.StaticBox(parent, wx.ID_ANY, label)
 
@@ -65,6 +67,7 @@ class InputData(wx.StaticBoxSizer):
 
     def Create(self):
 
+        """build the widgets and the layout of the box"""
         self.folder_txt = LabelTxtCtrlEnter(self._parent, "Folder: ", "")
         self.prefix_txt = LabelTxtCtrlEnter(self._parent, "Prefix: ", "")
         self.digits_spn = LabelSpinCtrl(self._parent, "ndigits: ", 0, 10, 4, size=(50, -1))
@@ -171,10 +174,12 @@ class InputData(wx.StaticBoxSizer):
         self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.OnModifySeries)
 
     def Init(self):
+        """point scan, sCMOS image extension"""
         self.SetType()
         self.SetDataExtensionFromDetector("sCMOS")
 
     def ResetPosition(self):
+        """set the line and mesh position sliders to 0"""
         self.mesh_posx_sld.SetValue(0)
         self.mesh_posy_sld.SetValue(0)
         self.line_pos_sld.SetValue(0)
@@ -182,6 +187,13 @@ class InputData(wx.StaticBoxSizer):
     # Getters
     def GetValue(self):
 
+        """Dataset values.
+
+        Returns
+        -------
+        tuple : (scantype, folder, prefix, index0, ndigits, skip, size, linesubfolder)
+            scantype 'point', 'line' or 'mesh' (str); folder, prefix (str); index0, ndigits, skip (int); size 0
+            (point), int (line) or (nx, ny) (mesh); linesubfolder (bool, images of each mesh line in a subfolder)."""
         if self.GetType() == "mesh":
             skip = self.mesh_skip_spn.GetValue()
             scansize = self.mesh_sizex_spn.GetValue(), self.mesh_sizey_spn.GetValue()
@@ -196,6 +208,7 @@ class InputData(wx.StaticBoxSizer):
                self.img_digits, skip, scansize, self.mesh_line_ckb.IsChecked()
 
     def GetType(self):
+        """'point', 'line' or 'mesh' (str)"""
         if self.series_ckb.IsChecked():
             scantype = ["line", "mesh"][self.notebook.GetSelection()]
         else:
@@ -204,6 +217,7 @@ class InputData(wx.StaticBoxSizer):
         return scantype
 
     def GetPosition(self):
+        """current point: 0 (point scan), (i,) (line) or (ix, iy) (mesh)"""
         if self.GetType() == "mesh":
             pos = self.mesh_posx_sld.GetValue(), self.mesh_posy_sld.GetValue()
         elif self.GetType() == "line":
@@ -215,6 +229,8 @@ class InputData(wx.StaticBoxSizer):
     # Setters
     def SetValue(self, scantype, folder, prefix, index0, ndigits, skip, setsize, subFolder):
 
+        """set all values: scantype (str), folder, prefix (str), index0, ndigits, skip (int), setsize (int or (nx, ny)),
+        subFolder (bool)"""
         self.SetType(scantype)
 
         self.SetDataTree(folder, prefix, index0, ndigits)
@@ -223,6 +239,7 @@ class InputData(wx.StaticBoxSizer):
 
     def SetValueFromFile(self, filepath):
 
+        """set folder, prefix, first index and digits from the path of one image (str); mesh with line subfolders detected"""
         folder, filename = os.path.split(filepath)
         pref, idx, _ = rimg.split_filename(filename)
         # folder, fname = os.path.split(filepath)
@@ -235,6 +252,7 @@ class InputData(wx.StaticBoxSizer):
         self.SetTypeAndSizeFromFile(filepath)
 
     def SetType(self, scantype=None):
+        """show the widgets of scantype ('point', 'line', 'mesh'; None: current) and reset the position"""
         if scantype is None:
             scantype = self.GetType()
 
@@ -254,6 +272,7 @@ class InputData(wx.StaticBoxSizer):
 
     def SetTypeAndSizeFromFile(self, filepath):
 
+        """set a mesh (size (1, 1), line subfolders) if the folder of filepath (str) is a line subfolder"""
         if rimg.split_linesubfolder(os.path.dirname(filepath)) is not None:
             self.SetType("mesh")
             self.SetDataSize(0, (1, 1), True)
@@ -263,6 +282,7 @@ class InputData(wx.StaticBoxSizer):
 
     def SetDataTree(self, folder, prefix, index0, ndigits):
 
+        """set folder, prefix (str), first image index index0 and ndigits (int)"""
         self.folder_txt.SetValue(folder)
         self.prefix_txt.SetValue(prefix)
         self.index0_spn.SetValue(index0)
@@ -277,6 +297,7 @@ class InputData(wx.StaticBoxSizer):
 
     def SetDataSize(self, skip=0, setsize=None, linesub=True):
 
+        """set skip (int), size (int for a line, (nx, ny) for a mesh; None: 1) and linesub (bool) for the current type"""
         if setsize is None:
             setsize = (1, 1) if self.GetType() == "mesh" else 1
 
@@ -298,6 +319,7 @@ class InputData(wx.StaticBoxSizer):
 
     def SetDataExtensionFromDetector(self, dtt_label):
 
+        """set the file wildcard and extension of detector dtt_label (key of dict_LaueTools.dict_CCD)"""
         self.firstimage_fp.SetWildCard(rmccd.getwildcardstring(dtt_label))
 
         self.img_ext = rimg.ccd_to_extension(dtt_label)
@@ -305,6 +327,7 @@ class InputData(wx.StaticBoxSizer):
     # Event handlers
     def OnEditFolder(self, event):
 
+        """accept the new folder if its first image exists (else restore the previous value) and notify"""
         folder = event.GetValue()
         pref = self.img_prefix
         idx = self.img_index0
@@ -321,6 +344,7 @@ class InputData(wx.StaticBoxSizer):
 
     def OnEditPrefix(self, event):
 
+        """accept the new prefix if the first image exists (else restore) and notify"""
         folder = self.img_folder
         pref = event.GetValue()
         idx = self.img_index0
@@ -335,6 +359,7 @@ class InputData(wx.StaticBoxSizer):
 
     def OnEditIndex(self, event):
 
+        """accept the new first index if the first image exists (else restore) and notify"""
         folder = self.img_folder
         pref = self.img_prefix
         idx = event.GetValue()
@@ -349,6 +374,7 @@ class InputData(wx.StaticBoxSizer):
 
     def OnEditDigits(self, event):
 
+        """accept the new number of digits if the first image exists (else restore) and notify"""
         folder = self.img_folder
         pref = self.img_prefix
         idx = self.img_index0
@@ -363,33 +389,41 @@ class InputData(wx.StaticBoxSizer):
 
     def OnPickFile(self, event):
 
+        """set the dataset from the image chosen in the file dialog and notify"""
         self.SetValueFromFile(event.GetString())
 
         self.Notify(EVT_DATA_MODIFY)
 
     def OnModifyAnything(self, event):
+        """notify EVT_DATA_MODIFY"""
         self.Notify(EVT_DATA_MODIFY)
 
     def OnModifySeries(self, event):
+        """switch between single scan and series, notify"""
         self.SetType()
         self.Notify(EVT_DATA_MODIFY)
 
     def OnSetLineSize(self, event):
+        """set the range of the line position slider to the new size, notify"""
         self.line_pos_sld.SetMaxValue(event.GetValue()-1)
         self.Notify(EVT_DATA_MODIFY)
 
     def OnSetMeshSizeX(self, event):
+        """set the range of the mesh x slider to the new size, notify"""
         self.mesh_posx_sld.SetMaxValue(event.GetValue()-1)
         self.Notify(EVT_DATA_MODIFY)
 
     def OnSetMeshSizeY(self, event):
+        """set the range of the mesh y slider to the new size, notify"""
         self.mesh_posy_sld.SetMaxValue(event.GetValue()-1)
         self.Notify(EVT_DATA_MODIFY)
 
     def OnMoveSlider(self, event):
+        """notify EVT_DATA_MOVE"""
         self.Notify(EVT_DATA_MOVE)
 
     def OnToggleSubfolder(self, event):
+        """accept line subfolders only if the folder is one (else uncheck), notify"""
         if rimg.split_linesubfolder(self.img_folder) is not None:
             self.Notify(EVT_DATA_MODIFY)
         else:
@@ -398,10 +432,12 @@ class InputData(wx.StaticBoxSizer):
     # Binders
     def Bind_to(self, event, callback):
 
+        """register callback(box) for event (one of the EVT_* constants of the module)"""
         self._observers[event].append(callback)
 
     def Notify(self, event):
 
+        """call the callbacks registered for event with this box as argument"""
         for callback in self._observers[event]:
             callback(self)
 

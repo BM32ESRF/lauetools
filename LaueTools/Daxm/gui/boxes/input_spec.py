@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython boxes of the DAXM GUI: scan of the wire (log file SPEC or BLISS HDF5 and scan, or user-defined
+command: wire start, end (mm), number of steps, exposure (s))."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -49,6 +47,7 @@ class InputSpec(wx.StaticBoxSizer):
 
     def Create(self):
 
+        """build the widgets and the layout of the box"""
         self.spec_fs = FileSelectOpen(self._parent, "Logfile:", "", tip='Load spec or bliss hdf5 file which contains command description')
 
         self.cmd_cbx = LabelComboBox(self._parent, "Scan:  ", tip='list of wire scans from spec or hdf5 file',
@@ -96,6 +95,7 @@ class InputSpec(wx.StaticBoxSizer):
 
     def Init(self):
 
+        """user-defined command by default"""
         self.SetManual()
 
     # Getters
@@ -176,6 +176,7 @@ class InputSpec(wx.StaticBoxSizer):
         return params
 
     def IsManual(self):
+        """True if the scan command is user-defined"""
         return self.manual_chk.IsChecked()
 
     # Setters
@@ -215,6 +216,7 @@ class InputSpec(wx.StaticBoxSizer):
 
     def SetFile(self, fname):
 
+        """open the log file fname (str; SPEC, or BLISS HDF5 wire scans) and list its scans"""
         self.spec_fs.SetValue(fname)
         if self.filetype == 'spec':
             self.spec = spr.SpecFile(fname)  # it can be hdf5 file also
@@ -224,6 +226,7 @@ class InputSpec(wx.StaticBoxSizer):
         self.SetScanList()
 
     def SetManual(self, value=True):
+        """user-defined command (True) or scan of the log file (False)"""
         value = bool(value)
 
         self.manual_chk.SetValue(value)  # in Scan information  user defined check box
@@ -253,6 +256,7 @@ class InputSpec(wx.StaticBoxSizer):
 
     def SetScan(self, scan_num):
 
+        """select scan number scan_num of the log file"""
         cmd = self.GetSpecScan(scan_num)
 
         self.cmd_cbx.SetValue(cmd)
@@ -290,16 +294,19 @@ class InputSpec(wx.StaticBoxSizer):
 
     def OnSelectScan(self, event):
 
+        """read the parameters of the chosen scan, notify"""
         self.SetParams()
 
         self.Notify()
 
     def OnModifyParam(self, event):
 
+        """notify"""
         self.Notify()
 
     def OnToggleManual(self, event):
 
+        """switch user-defined / log file, update the values, notify"""
         self.SetManual(event.IsChecked())
 
         self.SetParams()
@@ -309,16 +316,19 @@ class InputSpec(wx.StaticBoxSizer):
     # Binders
     def Bind_to(self, callback):
 
+        """register callback(box), called at each change made by the user (observer pattern; see Notify)"""
         self._observers.append(callback)
 
     def Notify(self):
 
+        """call the registered callbacks with this box as argument"""
         for callback in self._observers:
             callback(self)
 
     # Appearance
     def Enable(self, enable=True):
 
+        """enable (True) or disable all the widgets"""
         if enable:
             self.manual_chk.Enable(True)
             self.SetManual(self.IsManual())
@@ -353,15 +363,18 @@ class InputSpec2(InputSpec):
     # Setters
     def SetValue(self, fname, scan, comm, img):
 
+        """set log file fname (str), scan number, command and image file img (str)"""
         InputSpec.SetValue(self, fname, scan, comm)
 
         self.img_fs.SetValue(img)
 
     def SetWildCard(self, wildcard):
+        """wildcard (str) of the image file dialog"""
         self.img_fs.SetWildCard(wildcard)
 
     def SetDefaultDir(self, default_dir):
 
+        """default folder (str) of the file dialogs"""
         self.spec_fs.SetDefaultDir(default_dir)
         self.img_fs.SetDefaultDir(default_dir)
 
@@ -383,6 +396,7 @@ class InputSpec2(InputSpec):
     # Appearance
     def Enable(self, enable=True):
 
+        """enable (True) or disable the widgets"""
         self.img_fs.Enable(enable)
 
         InputSpec.Enable(self, enable)

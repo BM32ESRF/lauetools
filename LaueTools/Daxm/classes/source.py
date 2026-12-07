@@ -1,8 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Model of the sample as a secondary source for the DAXM wire calibration (SecondarySource).
 
-"""
+The sample is made of components (element, depth range, mass per volume). The incident polychromatic beam
+enters at ``angle`` (degrees, default 40) to the surface; depths are converted to distances along the beam
+(y, mm) and the sample is meshed along y with step ystep (mm). For each mesh point and energy (1 to 30 keV by
+1 eV), the model gives the transmitted beam (Beer-Lambert) and the K fluorescence of each element.
+
+Main arrays: mesh_y (n_y,) positions along the beam (mm); energy (n_E,) keV; source_I (n_y, n_E)
+transmitted intensity; source_fluo_I list (one per fluorescent element) of (n_y,) arrays."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -13,13 +19,14 @@ import scipy
 
 try:
     from scipy.integrate import cumtrapz
-    print("Using 'cumtrapz' from scipy.integrate (older SciPy version)")
+    #print("Using 'cumtrapz' from scipy.integrate (older SciPy version)")
 except ImportError:
     try:
         from scipy.integrate import cumulative_trapezoid as cumtrapz
-        print("Using 'cumulative_trapezoid' as 'cumtrapz' (newer SciPy version)")
+        #print("Using 'cumulative_trapezoid' as 'cumtrapz' (newer SciPy version)")
     except ImportError:
-        print("Failed to import 'cumtrapz' or 'cumulative_trapezoid' from scipy.integrate")
+        pass
+        #print("Failed to import 'cumtrapz' or 'cumulative_trapezoid' from scipy.integrate")
 
 import matplotlib as mpl
 import matplotlib.pylab as mplp
@@ -47,6 +54,18 @@ mm = float
 # Main source class
 class SecondarySource:
     # Constructors
+    """Sample model for the wire calibration.
+
+    Parameters
+    ----------
+    arg : str or list, optional
+        material name (element or mixture of dict_datamat.dict_mat, 0.3 mm thick), or list of components
+        [material, [y_start, y_end], density]: depth range below the surface (mm) and mass per volume
+        (g/cm3, None: tabulated density).
+    ystep : float
+        mesh step along the beam (mm), default 0.001.
+    angle : float
+        angle between the incident beam and the sample surface (degrees), default 40."""
     def __init__(self, arg=None, ystep:mm=0.001, angle:deg=40.):
 
         self.ystep = ystep
@@ -104,6 +123,8 @@ class SecondarySource:
 
     def initialize(self, arg):
         
+        """add the components of arg (str material or list, see the class), convert depths to the beam path, mesh, find
+        phases"""
         print("arg in  initialize SecondarySource",arg)
         print("arg",type(arg))
         if isinstance(arg, str):
@@ -122,6 +143,11 @@ class SecondarySource:
 
     # Methods to add components
     def add_component(self, material, yi, vi=None):
+        """Add a component.
+
+        material: str, element or mixture (its elements are added with mass fractions); yi: [y_start, y_end]
+        depth range (mm); vi: mass per volume (g/cm3), None for the tabulated density. Raises ValueError for an
+        unknown material or vi <= 0."""
         if vi is not None and vi <= 0:
             raise ValueError(f"Negative density value ({vi}) for '{material}'.")
 
@@ -148,6 +174,7 @@ class SecondarySource:
 
     def add_element(self, element, yi, vi):
 
+        """add element (str) over depth range yi ([start, end], mm) with mass per volume vi (g/cm3)"""
         if is_available_element(element):
 
             if element in self.cmpnt_elt:
@@ -159,6 +186,8 @@ class SecondarySource:
 
         # append new component
         
+        """add a new component: element (str), depth range yi (mm), mass per volume vi (g/cm3); reads its
+        fluorescence data and absorption"""
         self.cmpnt_qty = self.cmpnt_qty + 1
 
         self.cmpnt_elt.append(element)
@@ -185,6 +214,7 @@ class SecondarySource:
     
     def add_element_prev(self, element:str, yi, vi):
     
+        """add another depth range yi (mm) with mass per volume vi (g/cm3) to an existing component element (str)"""
         idx = self.cmpnt_elt.index(element)
     
         self.cmpnt_yrange[idx].append(np.array(yi))   
@@ -194,10 +224,13 @@ class SecondarySource:
     # Other internal constructors
     def make_incline(self):
 
+        """convert the depth ranges below the surface into distances along the beam: y / sin(angle)"""
         self.cmpnt_yrange = [[yi/np.sin(self.angle) for yi in yrange] for yrange in self.cmpnt_yrange]
 
     def make_energy(self):
         
+        """energy grid: 1 to 30 keV by 1 eV plus the K edges and lines of the components (1D array, keV);
+        absorption of each component on it"""
         energy = np.arange(1, 30, 0.001)
         
         energy = np.concatenate((energy, 
@@ -216,6 +249,7 @@ class SecondarySource:
     
     def make_mesh(self):
     
+        """build the energy grid and the mesh along the beam (composition, absorption of each mesh point)"""
         self.make_energy()
     
         self.make_mesh_y()
@@ -226,6 +260,7 @@ class SecondarySource:
     
     def make_mesh_y(self):
     
+        """mesh_y: 1D array of positions along the beam (mm), step ystep plus the component limits; mesh_dy: steps"""
         yi = [item for sublist in self.cmpnt_yrange for item in sublist]
         
         yi = [[item.min(), item.max()] for item in yi]
@@ -240,6 +275,8 @@ class SecondarySource:
             
     def make_mesh_composition(self):    
         
+        """mesh_cmpnt_there (n_y, n_cmpnt) bool and mesh_cmpnt_vmass (n_y, n_cmpnt) mass per volume (g/cm3) of each
+        component"""
         self.mesh_cmpnt_there = []
         
         self.mesh_cmpnt_vmass = []
@@ -269,6 +306,8 @@ class SecondarySource:
     
     def make_mesh_sample(self):
         
+        """mesh_sam_there (n_y,) bool, mesh_sam_vmass (n_y,) total mass per volume, mesh_sam_abscoeff list of n_y arrays
+        (n_E,) linear absorption (1/mm)"""
         self.mesh_sam_there = np.any(self.mesh_cmpnt_there, axis=1)
         
         self.mesh_sam_vmass = np.sum(self.mesh_cmpnt_vmass, axis=1)
@@ -292,6 +331,9 @@ class SecondarySource:
 
     def make_phases(self):
         
+        """Group consecutive mesh points of the same composition into phases: mesh_phase (n_y,) phase index
+        (-1: no sample), phase_yrange [y_start, y_end] (mm), phase_cmpnt_there, phase_cmpnt_vmass, phase_abscoeff
+        (one item per phase)."""
         nb_phase = 0
          
         for i, there in enumerate(self.mesh_sam_there):
@@ -330,6 +372,16 @@ class SecondarySource:
     # Getters
     def get_absorption(self, Elims=None):
 
+        """Absorption of each phase between energies Elims (keV, default [4, 26]).
+
+        Returns
+        -------
+        abscoeff : list of 1D arrays (n_E,)
+            linear absorption coefficients (1/mm), one per phase.
+        energy : 1D array (n_E,)
+            keV.
+        yrange : list of (y_start, y_end)
+            positions along the beam (mm) of the phases."""
         if Elims is None:
             Elims = [4, 26]
 
@@ -343,6 +395,10 @@ class SecondarySource:
     
     def get_source_trans(self, Ei):
         
+        """Transmitted beam versus position along the beam at energies Ei.
+
+        Ei: list of float (keV), n energies. Returns (I, ysrc): I array (n, n_y), intensity at the energy of the
+        grid closest to each Ei; ysrc array (n_y,) (mm). Computes the source (calc_source) if needed."""
         if not len(self.source_I):
          
             self.calc_source()
@@ -357,6 +413,16 @@ class SecondarySource:
     
     def get_source_fluo(self):
             
+        """Fluorescence sources.
+
+        Returns
+        -------
+        I : list of 1D arrays (n_y,)
+            fluorescence intensity versus position along the beam, one per fluorescent element.
+        ysrc : 1D array (n_y,), mm
+        E : list of float
+            energies of the K lines (keV).
+        elements : list of str"""
         if not len(self.source_fluo_I):
          
             self.calc_source()
@@ -365,6 +431,7 @@ class SecondarySource:
     
     def get_fluo_edges(self):
         
+        """(K edge energies (keV), element symbols) of the fluorescent components: two lists"""
         Kedge = [e for i, e in enumerate(self.cmpnt_Kedge) if self.cmpnt_fluo[i]]
         
         Kelt = [e for i, e in enumerate(self.cmpnt_elt) if self.cmpnt_fluo[i]]
@@ -374,12 +441,17 @@ class SecondarySource:
     # Core methods to model source profiles
     def calc_absorption(self, E):
 
+        """linear absorption coefficient (1/mm) of the first phase at energy E (float or array, keV)"""
         abscoeff, energy, _ = self.get_absorption()
 
         return np.interp(E, energy, abscoeff[0])
 
     def calc_source(self, Esrc=None, Isrc=None):
 
+        """Compute the transmitted beam and the fluorescence.
+
+        Esrc, Isrc: incident spectrum as points (energies keV, intensities), linearly interpolated, 0 outside;
+        default flat between 5 and 25 keV."""
         if Esrc is None:
             Esrc = [4.999, 25.001]
 
@@ -396,6 +468,7 @@ class SecondarySource:
     
     def calc_source_trans(self, Esrc, Isrc):
         
+        """source_I (n_y, n_E): incident spectrum (Esrc, Isrc) attenuated along the beam path in the sample (Beer-Lambert)"""
         I0 = np.interp(self.source_energy, Esrc, Isrc, left=0, right=0)
          
         arg = cumtrapz(np.array(self.mesh_sam_abscoeff), self.source_ysrc, axis=0, initial=0)
@@ -410,6 +483,9 @@ class SecondarySource:
         # /!\ must have computed first the transmitted source
         
         # calculate fluoresced intensity for each single component
+        """K fluorescence of each fluorescent component versus position (source_fluo_I, source_fluo_E, source_fluo_elt),
+        absorption of the phases at the line energies (source_fluo_mu, n_lines x n_phases) and phase thicknesses
+        (source_fluo_dy, mm). Needs calc_source_trans first."""
         Ifluo, Efluo, cmpnt = [], [], []
          
         for i, elt in enumerate(self.cmpnt_elt):
@@ -445,6 +521,7 @@ class SecondarySource:
     # Plotting methods
     def plot_absorption(self, energy_lims=None, fontsize=14, show=True):
 
+        """plot the absorption coefficient (1/mm) of the phases versus energy (energy_lims keV) with the K edges"""
         if energy_lims is None:
             energy_lims = [5., 25.]
 
@@ -484,6 +561,7 @@ class SecondarySource:
     
     def plot_source(self, Ei=None, fontsize=14, show=True):
 
+        """plot the transmitted beam versus depth (mm) at energies Ei (keV, default 5 to 25 by 5)"""
         if Ei is None:
             Ei = [5, 10, 15, 20, 25]
 
@@ -514,6 +592,7 @@ class SecondarySource:
 
     def plot_source_3d(self, Ei=None, fontsize=14, show=True):
 
+        """3D surface of the transmitted beam versus depth (mm) and energy (keV)"""
         if Ei is None:
             Ei = [5, 10, 15, 20, 25]
 
@@ -542,6 +621,7 @@ class SecondarySource:
 
     def plot_source_fluo(self, fontsize=14, show=True):
         
+        """plot the fluorescence intensity of each element versus depth (mm), normalized"""
         Ifluo, ysrc, Kfluo, Kelt = self.get_source_fluo()
             
         I0 = np.sum(Ifluo, axis=0).max()
@@ -572,21 +652,26 @@ class SecondarySource:
 # fast source creator
 def new_source(material:str, thickness=None, ystep=0.001, angle=40.)->SecondarySource:
 
+    """SecondarySource of one material (str) of the given thickness (mm, default 0.3), mesh step ystep (mm), beam angle
+    (degrees)"""
     return SecondarySource(get_compo_from_mat(material, thickness), ystep, angle)
 
 # Composition
 def list_available_material()->List[str]:
 
+    """names (list of str) of the predefined mixtures of dict_datamat.dict_mat"""
     return list(dm.dict_mat.keys())
 
 
 def list_available_element():
 
+    """element symbols (list of str) with absorption data"""
     return abso.list_available_element()
 
 
 def list_available_all()->List[str]:
 
+    """mixtures and elements (list of str) usable as sample components"""
     mat = list_available_material()
 
     for item in list_available_element():
@@ -598,16 +683,22 @@ def list_available_all()->List[str]:
 
 def is_available_material(material:str)->bool:
 
+    """True if material (str) is a predefined mixture"""
     return material in dm.dict_mat
 
 
 def is_available_element(element:str)->bool:
 
+    """True if element (str) has absorption data"""
     return abso.is_available_absorption(element)
 
 
 def get_compo_from_mat(material:str, thickness:float=None, detail:bool=True):
 
+    """Components of a sample made of one material.
+
+    material: str; thickness: float (mm, default 0.3); detail: for a mixture, one component per element
+    (True) or one for the mixture (False). Returns list of [name, [0, thickness], mass per volume g/cm3]."""
     if thickness is None:
         thickness = 0.3
     else:
@@ -639,6 +730,7 @@ def get_compo_from_mat(material:str, thickness:float=None, detail:bool=True):
 
 def get_density_from_mat(material:str)->float:
 
+    """density (g/cm3, float) of an element or predefined mixture (str); ValueError if unknown"""
     if is_available_element(material):
 
         density = dm.dict_density[material]

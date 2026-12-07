@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Dialog of the DAXM GUI to open a scan: a .scan file, or a scan file (SPEC or BLISS HDF5), an image and a
+detector calibration."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -61,9 +59,10 @@ class LoadScan(wx.Dialog):
 
     def Create(self):
 
+        """build the widgets of the dialog"""
         self.SetIcon(mycons.get_icon("logo_IF.png"))
 
-        DEFAULTFILE='/home/micha/LaueProjects/DAXM/BN16_JBMolin_IH_MA_53/calib0_calib_ok.scan'
+        DEFAULTFILE='/home/user/my_project/DAXM/calib0_calib_ok.scan'
         # widgets
         self.wgt_file = FileSelectOpen(self, "From file: ", "",
                                        wildcard="(*.scan)|*.scan",
@@ -101,6 +100,7 @@ class LoadScan(wx.Dialog):
     def Init(self, workdir=None):
 
         # values
+        """initial values: working directory workdir (str, default current), scan from file"""
         self._workdir = os.getcwd() if workdir is None else workdir
 
         self.inp_spc2.SetManual(False)
@@ -118,6 +118,7 @@ class LoadScan(wx.Dialog):
 
     # Setters
     def SetMode(self, mode=None):
+        """from a .scan file (SET_FROMFILE) or user-defined (SET_MANUAL); None: from the check box"""
         if mode is None:
             mode = self.GetMode()
 
@@ -127,12 +128,14 @@ class LoadScan(wx.Dialog):
 
     def SetWorkDir(self, workdir=None):
 
+        """default folder (str) of the file dialogs"""
         if workdir is not None:
             self.inp_spc2.SetDefaultDir(workdir)
             self.inp_dtt.SetDefaultDir(workdir)
 
     def SetCCDType(self, ccd_type=None):
 
+        """image wildcard of detector ccd_type (str; None: from the detector box)"""
         if ccd_type is None:
             ccd_type = self.inp_dtt.GetValue()[0]
 
@@ -142,6 +145,7 @@ class LoadScan(wx.Dialog):
 
     # Getters
     def GetScan(self):
+        """dict of the scan (point.new_scan_dict keys) from the .scan file or from the inputs"""
         filetype = self.inp_spc2.filetype
 
         if self.GetMode() == SET_FROMFILE:
@@ -188,10 +192,12 @@ class LoadScan(wx.Dialog):
         return scan_dict
 
     def GetMode(self):
+        """SET_FROMFILE or SET_MANUAL"""
         return SET_MANUAL if self.ckb_manual.IsChecked() else SET_FROMFILE
 
     def GetFilename(self):
 
+        """path (str) of the .scan file (from file mode) or a name for the new scan"""
         if self.GetMode() == SET_FROMFILE:
 
             fn =  self.wgt_file.GetValue()
@@ -206,9 +212,11 @@ class LoadScan(wx.Dialog):
 
     # Event Handlers
     def OnOpenInputFile(self, event):
+        """use the folder of the chosen .scan file as working directory"""
         self.SetWorkDir(self.wgt_file.GetDefaultDir())
 
     def OnCheckBox(self, event):
+        """switch between the modes"""
         self.SetMode()
 
 

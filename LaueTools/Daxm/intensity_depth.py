@@ -488,6 +488,7 @@ def calibrate_detection(spots, H, missing, Hm, gt, calib: Dict[str, Any], z1: st
 
 
 def pd_index(values):
+    """pandas.Index of values (array-like); pandas imported on demand"""
     import pandas as pd
     return pd.Index(np.asarray(values))
 

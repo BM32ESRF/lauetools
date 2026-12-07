@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Wire calibration with the fluorescence of the sample (CalibFluo): the calibration pixels are on a grid
+of the detector; the source is the K fluorescence of the elements of the sample model versus depth."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -94,6 +93,10 @@ class CalibFluo(Calib):
 
     def gen_wire_points(self, wire, dims=None, method='grid', adjust=True):
 
+        """Calibration pixels of wire ``wire`` (int).
+
+        dims: [nx, ny] grid size (default [2, 2]); method: 'grid' only; adjust: passed to gen_points_grid.
+        Returns a list of (x, y) pixels."""
         if dims is None:
             dims = [2, 2]
 
@@ -140,6 +143,7 @@ class CalibFluo(Calib):
     # solver
     def run_init(self, verbose=0):
 
+        """prepare the fluorescence source (run_init_sample), then as Calib.run_init"""
         self.print_msg("- preparing sample...")
         self.run_init_sample(verbose=verbose-1)
 
@@ -148,6 +152,8 @@ class CalibFluo(Calib):
     def run_init_sample(self,verbose=0):
 
         # fluo src
+        """fluorescence source, the same for every pixel: src_I array (n_pix, n_elements, n_y) intensities versus
+        depth, src_E array (n_pix, n_elements) line energies (keV), src_y depths (mm)"""
         src_I, self.src_y, src_E, _ = self.model_src.get_source_fluo()
 
         # for consistency, duplicate for each point
@@ -162,6 +168,7 @@ class CalibFluo(Calib):
     # plots
     def plot_exp_wire(self, wid):
 
+        """grid (grid_dim) of plots of the measured profiles of wire wid (int)"""
         fig, axarr = mplp.subplots(self.grid_dim[1], self.grid_dim[0], sharex=True, sharey=True, squeeze=False)
 
         k = 0
@@ -189,6 +196,7 @@ class CalibFluo(Calib):
 
     def plot_calib_wire(self, wid, sim_I):
 
+        """grid (grid_dim) of plots of the measured and simulated (sim_I: list of 1D arrays) profiles of wire wid (int)"""
         fig, axarr = mplp.subplots(self.grid_dim[1], self.grid_dim[0], sharex=True, sharey=True, squeeze=False)
 
         k = 0

@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Page of an experimental DAXM scan in the GUI: controls (left) and image viewer (right)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -20,6 +17,7 @@ from LaueTools.Daxm.gui.panels.data.controls import PanelDataControls
 class PanelData(wx.Panel):
 
     # Constructors
+    """page of an experimental scan. parent: wx window; scan_dict: dict of a scan (point.new_scan_dict)"""
     def __init__(self, parent, scan_dict):
         wx.Panel.__init__(self, parent)
 
@@ -36,6 +34,7 @@ class PanelData(wx.Panel):
     def Create(self):
 
         # create panels
+        """build the figure and control panels"""
         self.fig_panel = PanelDataFigure(self)
 
         self.ctrl_panel = PanelDataControls(self)
@@ -58,11 +57,13 @@ class PanelData(wx.Panel):
 
     def Init(self):
         # run it
+        """fill the controls and draw the first image"""
         self.ctrl_panel.Update()
         self.fig_panel.Update()
 
     # Setters
     def SetFilename(self, filepath):
+        """show the .scan file path (str)"""
         self.ctrl_panel.SetFilename(filepath)
 
     # Getters
@@ -72,6 +73,7 @@ class PanelData(wx.Panel):
 
     # Event handlers
     def OnControlEvent(self, event):
+        """apply a ControlEvent to the scan (new scan object if its type changes; 'move': go to the position) and redraw"""
         if event.GetPart() == "move":
             self.scan.goto(*event.GetArgs()['position'])
         else:
@@ -87,11 +89,13 @@ class PanelData(wx.Panel):
         self.fig_panel.Update(part=event.GetPart())
 
     def OnFigureEvent(self, event):
+        """apply a FigureEvent (e.g. monitor region moved on the image) to the scan and update the controls"""
         self.scan.update(scan_dict=event.GetArgs(), part=event.GetPart())
         self.ctrl_panel.Update(part=event.GetPart())
 
     def OnOpen(self, event):
 
+        """load the scan from the .scan file of the event and update the page"""
         print("In PanelData: Loading scan from file: %s"%event.GetPath())
 
         self.scan.load(event.GetPath())
@@ -100,6 +104,7 @@ class PanelData(wx.Panel):
 
     def OnSave(self, event):
 
+        """save the scan to the .scan file of the event"""
         print("Saving scan to file: %s"%event.GetPath())
 
         self.scan.save(event.GetPath())

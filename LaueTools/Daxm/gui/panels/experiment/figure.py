@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Figure of a simulated DAXM scan: detector frame with beam centre, wire shadows and scan limits."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -27,6 +24,7 @@ from LaueTools.Daxm.utils.num import clamp
 class PanelExperimentFigure(wx.Panel):
 
     # Constructors
+    """matplotlib panel of the detector geometry of the simulated scan of the parent page"""
     def __init__(self, parent):
         wx.Panel.__init__(self, parent)
 
@@ -138,6 +136,7 @@ class PanelExperimentFigure(wx.Panel):
 
     # Getters
     def GetScan(self):
+        """scan object (SimScan) of the parent page"""
         return self._parent.GetScan()
         #return SimScan(inp=new_simscan_dict(), verbose=False)
 
@@ -171,6 +170,7 @@ class PanelExperimentFigure(wx.Panel):
     # Methods to selectively update panel
     def Update(self, part="all"):
 
+        """redraw after a change of part ('setup', 'wire', 'spec' or 'all')"""
         scan = self.GetScan()
 
         if part in ("setup", "all"):
@@ -201,6 +201,7 @@ class PanelExperimentFigure(wx.Panel):
     # Display
     def SetFigLimits(self, xlims=None, ylims=None):
 
+        """set the axes limits xlims, ylims (pixels; None: unchanged)"""
         if xlims is not None:
             self._img_xlims = xlims
 
@@ -226,6 +227,7 @@ class PanelExperimentFigure(wx.Panel):
 
     def ShowWireShadows(self):
 
+        """draw the shadow limits of the wires at the current frame"""
         scan = self.GetScan()
 
         xmin, xmax = 0, scan.get_img_params(['framedim'])[0]
@@ -293,6 +295,7 @@ class PanelExperimentFigure(wx.Panel):
 
     def ShowBeamCentre(self):
 
+        """draw or remove the detector centre marker"""
         if self._disp_centre:
 
             xcen, ycen = self.GetScan().get_ccd_params(['xcen', 'ycen'])
@@ -325,6 +328,7 @@ class PanelExperimentFigure(wx.Panel):
 
     def ShowScanLimits(self):
 
+        """draw or remove the limits of the region scanned by the wires"""
         for scan in self._disp_limits_lines:
             self._fig_axes.lines.remove(scan[0])
             self._fig_axes.lines.remove(scan[1])

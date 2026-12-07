@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Solutions of simple trigonometric equations."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -11,10 +9,12 @@ import math
 
 
 def solve_cos(a, b):
+    """two solutions (radians) of a * cos(t) = b: (acos(b/a), -acos(b/a))"""
     return math.acos(b / a), -math.acos(b / a)
 
 
 def solve_sin(a, b):
+    """two solutions (radians) of a * sin(t) = b: (asin(b/a), pi - asin(b/a))"""
     return math.asin(b / a), math.pi - math.asin(b / a)
 
 

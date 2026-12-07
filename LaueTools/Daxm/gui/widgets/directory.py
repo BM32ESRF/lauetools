@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython widgets to choose a directory (DAXM GUI)."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -17,6 +14,7 @@ from LaueTools.Daxm.utils.list import unique_order
 class DirPickerButton(wx.Button):
 
     # Constructor
+    """'...' button opening a directory dialog; callbacks get a wx.CommandEvent whose GetString() is the path"""
     def __init__(self, parent, default):
         wx.Button.__init__(self, parent, label="...", style=wx.BU_EXACTFIT)
 
@@ -29,6 +27,7 @@ class DirPickerButton(wx.Button):
     # Event handlers
     def OnPushButton(self, event):
 
+        """open the directory dialog and notify the chosen path"""
         dlg = wx.DirDialog(self.parent, message="Select directory",
                            defaultPath=self.default,
                            style=wx.DD_CHANGE_DIR)
@@ -42,10 +41,12 @@ class DirPickerButton(wx.Button):
 
     # Outside binding and notifying
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user (callback(event))"""
         self._observers.append(callback)
 
     def Notify(self, path):
 
+        """call the callbacks with a wx.CommandEvent carrying path (str)"""
         event = wx.CommandEvent()
         event.SetString(path)
 
@@ -54,6 +55,7 @@ class DirPickerButton(wx.Button):
 
 class DirSelect(wx.BoxSizer):
 
+    """label, text field and '...' button to choose an existing directory. label (str), value: initial path"""
     def __init__(self, parent, label, value):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -78,6 +80,7 @@ class DirSelect(wx.BoxSizer):
     # Set and get current directory
     def SetValue(self, fn):
 
+        """set the path fn (str) if it exists (else keep the previous one)"""
         if os.path.exists(fn):
             self.value = fn
 
@@ -98,15 +101,18 @@ class DirSelect(wx.BoxSizer):
 
     def GetValue(self):
 
+        """path (str)"""
         return self.value
 
     # Event handlers
     def OnPushButton(self, event):
 
+        """take the path chosen in the dialog"""
         self._SetValue(event.GetString())
 
     def OnTextEnter(self, event):
 
+        """take the path typed in the text field"""
         fn = self.text.GetValue()
 
         self._SetValue(fn)
@@ -114,16 +120,19 @@ class DirSelect(wx.BoxSizer):
     # Outside binding and notifying
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (callback(widget))"""
         self._observers.append(callback)
 
     def Notify(self):
 
+        """call the callbacks with the widget"""
         for callback in self._observers:
             callback(self)
 
     # Display methods
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self.text.Enable(status)
 
         self.button.Enable(status)
@@ -131,6 +140,7 @@ class DirSelect(wx.BoxSizer):
 class DirSelectHistory(wx.BoxSizer):
 
     # Constructor
+    """combo box of recent directories (most recent first) with a '...' button"""
     def __init__(self, parent, label, value="", size=(-1, -1)):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -155,12 +165,14 @@ class DirSelectHistory(wx.BoxSizer):
     # Method to manipulate the list of directories
     def SetValue(self, item):
 
+        """put item (str path) first in the history (no duplicates)"""
         self.cbx.Insert(item, 0)
 
         self.UniqueChoices()
 
     def SetChoices(self, choices):
 
+        """replace the history (list of str) and select the first"""
         self.ClearChoices()
 
         for item in choices:
@@ -170,14 +182,17 @@ class DirSelectHistory(wx.BoxSizer):
 
     def GetValue(self):
 
+        """selected path (str)"""
         return self.cbx.GetStringSelection()
 
     def GetChoices(self):
 
+        """history (list of str)"""
         return [self.cbx.GetString(i) for i in range(self.cbx.GetCount())]
 
     def ClearChoices(self):
 
+        """empty the history"""
         self.cbx.Clear()
 
         self.cbx.Append("")
@@ -188,6 +203,7 @@ class DirSelectHistory(wx.BoxSizer):
 
     def UniqueChoices(self):
 
+        """remove duplicates of the history (order kept)"""
         choices = self.GetChoices()
 
         choices = unique_order(choices)
@@ -196,11 +212,13 @@ class DirSelectHistory(wx.BoxSizer):
 
     def SetSelection(self, idx):
 
+        """select item idx (int)"""
         self.cbx.SetSelection(idx)
 
     # Event handlers
     def OnSelect(self, event):
 
+        """move the selected path first, notify"""
         choices = self.GetChoices()
 
         choices.insert(0, choices.pop(event.GetSelection()))
@@ -213,6 +231,7 @@ class DirSelectHistory(wx.BoxSizer):
 
     def OnPickDir(self, event):
 
+        """add the path chosen in the dialog first, notify"""
         self.SetValue(event.GetString())
 
         self.Notify()
@@ -220,10 +239,12 @@ class DirSelectHistory(wx.BoxSizer):
     # Display method
     def SetFocus(self):
 
+        """give the focus to the combo box"""
         self.cbx.SetFocus()
 
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self.cbx.Enable(status)
 
         self.btn.Enable(status)
@@ -231,10 +252,12 @@ class DirSelectHistory(wx.BoxSizer):
     # Outside binding and notifying
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (callback(widget))"""
         self._observers.append(callback)
 
     def Notify(self):
 
+        """call the callbacks with the widget"""
         for callback in self._observers:
             callback(self)
 
@@ -242,7 +265,7 @@ class DirSelectHistory(wx.BoxSizer):
 if __name__ == "__main__":
     app = wx.App(False)
     frame = wx.Frame(parent=None, title="Test")
-    bb = DirSelectHistory(frame, "Folder: ", "/home/renversa")
+    bb = DirSelectHistory(frame, "Folder: ", "/home/user")
 
     frame.SetSizer(bb)
     frame.Layout()

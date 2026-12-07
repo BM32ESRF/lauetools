@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython box of the DAXM GUI: sample model (one material and thickness, or a list of components with depth
+ranges and densities) and its inclination, with plots of absorption, source and fluorescence."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -35,6 +33,7 @@ INP_MODE_CUSTOM = 1
 class InputSample(wx.StaticBoxSizer):
 
     # Constructors
+    """Box 'Sample' of the sample model used by the calibration (source.SecondarySource). parent: wx window."""
     def __init__(self, parent):
         mainbox = wx.StaticBox(parent, wx.ID_ANY, "Sample")
 
@@ -64,6 +63,7 @@ class InputSample(wx.StaticBoxSizer):
 
     def Create(self):
         # Notebook
+        """build the widgets and the layout of the box"""
         self.notebook = wx.Notebook(self._parent)
 
         # regular
@@ -161,10 +161,13 @@ class InputSample(wx.StaticBoxSizer):
         self.fluo_btn.Bind(wx.EVT_BUTTON, self.OnFluoButton)
 
     def Init(self):
+        """one component in the custom list"""
         self.compo_dv.SetQty(1)
 
     # Getters
     def GetValue(self):
+        """(compo, incl): compo list of [material (str), [y0, y1] depth range (mm), density (g/cm3)]; incl inclination
+        of the sample surface to the beam (degrees, float)"""
         if self.GetMode() == INP_MODE_CUSTOM:
             compo = [obj.ToArray() for obj in self.compo_dv.GetObjects()]
             incl = float(self.incl2_spn.GetValue())
@@ -178,6 +181,7 @@ class InputSample(wx.StaticBoxSizer):
 
     def GetCompoInclined(self):
 
+        """components with depth ranges divided by sin(incl): distances along the beam (mm)"""
         compo, incl = self.GetValue()
         for elt in compo:
             elt[1] = [yi / np.sin(np.radians(incl)) for yi in elt[1]]
@@ -185,11 +189,13 @@ class InputSample(wx.StaticBoxSizer):
         return compo
 
     def GetMode(self):
+        """INP_MODE_REGULAR (one material) or INP_MODE_CUSTOM (list of components): page of the notebook (int)"""
         return self.notebook.GetSelection()
 
     # Setters
     def SetValue(self, compo, incl):
 
+        """set compo (list of material names (str) or [material, [y0, y1], density]) and incl (degrees)"""
         tmp = []
         for elt in compo:
             if isinstance(elt, str):
@@ -235,17 +241,21 @@ class InputSample(wx.StaticBoxSizer):
             self.incl_spn.SetValue(incl)
 
     def SetMode(self, mode):
+        """show the page mode (int)"""
         self.notebook.ChangeSelection(mode)
 
     # Event handlers
     def OnModifyAnything(self, event):
+        """notify"""
         self.Notify()
 
     def OnModifyQty(self, event):
+        """set the number of components of the custom list, notify"""
         self.compo_dv.SetQty(event.GetValue())
         self.Notify()
 
     def OnPressEdit(self, event):
+        """copy the regular material into the custom list (one component per element) to edit it"""
         self.SetMode(INP_MODE_CUSTOM)
 
         self.compo_dv.Clear()
@@ -262,28 +272,33 @@ class InputSample(wx.StaticBoxSizer):
 
     def OnAbsButton(self, event):
 
+        """plot the absorption of the sample"""
         src = mysrc.SecondarySource(arg=self.GetValue()[0])
 
         src.plot_absorption()
 
     def OnSourceButton(self, event):
 
+        """plot the beam transmitted in the sample versus depth"""
         src = mysrc.SecondarySource(arg=self.GetCompoInclined(), ystep=0.0005)
 
         src.plot_source()
 
     def OnFluoButton(self, event):
 
+        """plot the fluorescence of the sample versus depth"""
         src = mysrc.SecondarySource(arg=self.GetCompoInclined(), ystep=0.0005)
 
         src.plot_source_fluo()
 
     # Binders
     def Bind_to(self, callback):
+        """register callback(box), called at each change made by the user (observer pattern; see Notify)"""
         self._observers.append(callback)
 
     def Notify(self):
         # print self.GetValue()
+        """call the registered callbacks with this box as argument"""
         for callback in self._observers:
             callback(self)
 
@@ -291,6 +306,7 @@ class InputSample(wx.StaticBoxSizer):
 # Table for customized sample composition
 class WireList(olv.ObjectListView):
 
+    """editable list (ObjectListView) of the sample components: material, y0, y1 (mm), density (g/cm3)"""
     def __init__(self, parent, size=(-1, -1)):
 
         olv.ObjectListView.__init__(self, parent, wx.ID_ANY, size=size, sortable=False,
@@ -308,6 +324,7 @@ class WireList(olv.ObjectListView):
 
     def Create(self):
 
+        """define the columns of the list"""
         self.SetColumns([
             olv.ColumnDefn("mat", "centre", -1, "material", isSpaceFilling=True,
                            cellEditorCreator=MakeMaterialEditor),
@@ -320,18 +337,22 @@ class WireList(olv.ObjectListView):
         ])
 
     def Append(self, item):
+        """add a component item [material, [y0, y1], density] and select it"""
         self.AddObject(Component(*item))
         self.SetSelectionRow(self.GetItemCount()-1)
 
     def Pop(self):
+        """remove the last row"""
         self.RemoveObject(self.GetObjectAt(self.GetItemCount()-1))
 
     def Clear(self):
 
+        """remove all rows"""
         self.SetObjects([])
 
     def SetQty(self, qty):
 
+        """add (copies of the last one) or remove components to have qty (int) rows"""
         if qty > self.GetItemCount():
             if self.GetItemCount():
                 self.Append(self.GetObjectAt(self.GetItemCount()-1).ToArray())
@@ -346,22 +367,26 @@ class WireList(olv.ObjectListView):
 
     def GetSelectionRow(self):
 
+        """index (int) of the selected row"""
         item = self.GetSelectedObject()
 
         return self.GetIndexOf(item)
 
     def SetSelectionRow(self, sel):
 
+        """select row sel (int) and scroll to it"""
         item = self.GetObjectAt(sel)
 
         self.SelectObject(item, ensureVisible=True)
 
     def UnselectAll(self):
 
+        """deselect all rows"""
         self.DeselectAll()
 
     def Enable(self, status=True):
 
+        """enable or disable the list (status: bool); a disabled list shows 'This list is disabled'"""
         olv.ObjectListView.Enable(self, status)
 
         if status:
@@ -373,12 +398,14 @@ class WireList(olv.ObjectListView):
 
 
 def MakeMaterialEditor(parent, rowIndex, subItemIndex):
+    """cell editor of the material column (MaterialEditor)"""
     odcb = MaterialEditor(parent)
     return odcb
 
 
 class MaterialEditor(wx.Choice):
     # The user may not put another value than those in the choices list
+    """choice of the material among the elements and mixtures with absorption data"""
     def __init__(self, parent):
         wx.Choice.__init__(self, parent, -1, style=wx.CB_SORT,
                            choices=mysrc.list_available_all())
@@ -387,10 +414,12 @@ class MaterialEditor(wx.Choice):
 
     def SetValue(self, value):
         # Sets the value only if in the choices list
+        """select value (str) if it is one of the choices"""
         wx.Choice.SetSelection(self, wx.Choice.FindString(self, value))
 
     def GetValue(self):
         # Get the value from the editor
+        """selected material (str)"""
         strValue = wx.Choice.GetString(self, wx.Choice.GetSelection(self))
         return strValue
 
@@ -402,6 +431,7 @@ class MaterialEditor(wx.Choice):
 
 class Component(object):
 
+    """sample component: material (str), bounds [y0, y1] depth range (mm), density (g/cm3; 0: tabulated)"""
     def __init__(self, material, bounds=None, density=0):
 
         if bounds is None:
@@ -418,6 +448,7 @@ class Component(object):
 
     def SetBounds(self, bounds):
 
+        """set [y0, y1] (mm) if y0 < y1"""
         bounds = list(bounds)
 
         if bounds[0] < bounds[1]:
@@ -429,6 +460,7 @@ class Component(object):
 
     def SetY0(self, value):
 
+        """set y0 (mm) if <= y1"""
         if value <= self.y1:
             self.y0 = value
             self.bounds[0] = value
@@ -438,6 +470,7 @@ class Component(object):
 
     def SetY1(self, value):
 
+        """set y1 (mm) if > y0"""
         if value > self.y0:
             self.y1 = value
             self.bounds[1] = value
@@ -447,6 +480,7 @@ class Component(object):
 
     def SetDensity(self, value):
 
+        """set the density (g/cm3); value <= 0 gives the tabulated density of the material"""
         if value > 0:
             self.density = value
         elif self.material in dm.dict_density:
@@ -458,6 +492,7 @@ class Component(object):
             pass
 
     def ToArray(self):
+        """[material, [y0, y1], density]"""
         return [self.material, [self.y0, self.y1], self.density]
 
 

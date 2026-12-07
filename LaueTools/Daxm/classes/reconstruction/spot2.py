@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Former version of spot.py (SpotReconstructor), not used by the package; see spot.py."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -20,12 +18,43 @@ from LaueTools.Daxm.utils.list import is_list_of
 
 # Class definitions
 class RecError(Exception):
+    """error raised by SpotReconstructor.print_msg(..., mode='F')"""
     pass
 
 
 # Spot reconstruction class
 class SpotReconstructor:
     # Constructors
+    """Depth reconstruction of one region of interest (a Laue spot) of a wire scan.
+
+    For each pixel (x, y) of the box around XYcam, the measured profile S (intensity versus wire position,
+    background-corrected) is modelled as M . I, with I (n_depth,) the intensity diffracted from each depth bin
+    and M (n_positions, n_depth) the transmission of the wire for the ray from the depth bin to the pixel;
+    I >= 0 is solved by non-negative least squares (optionally regularized).
+
+    Parameters
+    ----------
+    scan : PointScan (or LineScan, MeshScan at the current point)
+    XYcam : (x, y)
+        centre pixel of the region (detector pixel coordinates).
+    halfboxsize : int or (hx, hy)
+        half sizes of the box (pixels): (2*hx+1) x (2*hy+1) pixels.
+    yrange : [ymin, ymax]
+        depth range along the beam (mm).
+    abscoeff : float
+        linear absorption coefficient (1/mm) of the wire at the energy of the spot.
+    wire : None, int, CircularWire or list of CircularWire
+        wire used; None or a list: the wire whose shadow covers the pixel best.
+    verbose : int
+
+    Results
+    -------
+    rec : ndarray (grid_nx, grid_ny, n_depth)
+        reconstructed intensity per pixel and depth bin; ygrid (n_depth,) depths (mm), increasing.
+    grid_xlim, grid_ylim : [min, max]
+        pixel limits of the box (included).
+
+    Former version, see spot.SpotReconstructor."""
     def __init__(self, scan, XYcam, halfboxsize, yrange, abscoeff, wire=None, verbose=True):
 
         # inputs
@@ -83,6 +112,7 @@ class SpotReconstructor:
 
     def init_hbs(self):
 
+        """halfboxsize as a list [hx, hy] (an int gives the same value for x and y)"""
         if isinstance(self.hbs, tuple):
             self.hbs = list(self.hbs)
 
@@ -91,6 +121,7 @@ class SpotReconstructor:
 
     def init_wire(self):
 
+        """wire: None (assigned, see init_wire_assign), int (index in scan.wire) or CircularWire"""
         if self.wire is None or is_list_of(self.wire, mywire.CircularWire):
             self.init_wire_assign()
 
@@ -105,6 +136,7 @@ class SpotReconstructor:
 
     def init_wire_assign(self, margin=0):
 
+        """use the wire of the scan whose shadow covers the Y pixel of XYcam best"""
         if is_list_of(self.wire, mywire.CircularWire):
             wire = self.wire
         else:
@@ -120,6 +152,8 @@ class SpotReconstructor:
 
     def init_grid(self):
 
+        """pixels of the box (grid_x, grid_y, clipped to the detector) and their detector points grid_Pcam (grid_nx, grid_ny,
+        3), mm"""
         par = self.scan.get_ccd_params()
 
         # center
@@ -155,6 +189,8 @@ class SpotReconstructor:
     def init_depth(self):
 
         # wire pos
+        """wire positions pw (mm) whose shadow crosses the box for depths in yrange, and the depth grid: yw (bin limits) and
+        ygrid (bin centres), mm"""
         self.pw_all = self.scan.wire_position
 
         pf, pb = self.wire.intersect_ray_fronts(self.yrange, self.Pcam)
@@ -172,6 +208,7 @@ class SpotReconstructor:
     def init_data(self):
 
         # extend map for background correction
+        """read the profiles of the box pixels (see init_data_general)"""
         if self.grid_rightb:
 
             pass
@@ -187,6 +224,8 @@ class SpotReconstructor:
 
     def init_data_general(self):
 
+        """frames_ini (raw), frames_bkg (background: linear along x, constant along y) and frames_cor (corrected): profiles
+        per pixel"""
         xlim, ylim = self.grid_xlim, self.grid_ylim
 
         xmin, xmax = xlim[0] - 1, xlim[1] + 1
@@ -213,6 +252,7 @@ class SpotReconstructor:
 
     def init_data_leftb(self):
 
+        """not used: background from the right border of the box"""
         xlim, ylim = self.grid_xlim, self.grid_ylim
         xlim[1] = xlim[1] + 4
 
@@ -238,6 +278,7 @@ class SpotReconstructor:
 
     def init_data_rightb(self):
 
+        """not used: background from the left border of the box"""
         xlim, ylim = self.grid_xlim, self.grid_ylim
         xlim[0] = xlim[0] - 4
 
@@ -264,6 +305,7 @@ class SpotReconstructor:
     # Reconstruction methods
     def reconstruct(self, regularize=False, reg_alpha=0.5, reg_method='ridge', oversamp=20, verbose=0):
 
+        """non-negative least squares (or regularized) depth distribution per pixel, see spot.SpotReconstructor.reconstruct"""
         if verbose>0:
             print('In reconstruct() of class SpotReconstructor.spot2.py')
 
@@ -344,6 +386,7 @@ class SpotReconstructor:
 
     def interpolate(self, yres=None, ystep=0.001):
 
+        """reconstruction at depths yres (mm), see spot.SpotReconstructor.interpolate"""
         if yres is None:
 
             yres = self.yrange
@@ -374,10 +417,12 @@ class SpotReconstructor:
 
     def get_rec_size(self):
 
+        """(grid_nx, grid_ny, n_depth)"""
         return self.grid_nx, self.grid_ny, len(self.ygrid)
 
     # Methods to print and plot
     def print_msg(self, msg, fmt=None, mode='I'):
+        """print '[spotrec] ' + msg if verbose; mode 'F' raises RecError"""
         if self.verbose:
 
             if type == 'F':

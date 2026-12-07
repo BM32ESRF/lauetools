@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Example frame with a wx.grid.Grid (not used by the GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -12,6 +9,7 @@ import wx
 import wx.grid
 
 class GridFrame(wx.Frame):
+    """frame showing a small wx.grid.Grid (example)"""
     def __init__(self, parent):
         wx.Frame.__init__(self, parent)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Depth reconstruction of a whole wire scan (ScanReconstructor): the regions of interest (spots) of the
+detector are reconstructed independently (SpotReconstructor, serially or with multiprocessing) and
+images per depth are generated from them."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -84,6 +84,7 @@ class ScanReconstructor:
 
     def free(self):
 
+        """delete the spot reconstructions (spots_rec) and free the memory"""
         del self.spots_rec[:]
 
         gc.collect()
@@ -98,6 +99,8 @@ class ScanReconstructor:
         # ----------------- regions -----------------
     def set_regions(self, peaks_XY, halfboxsize, verbose=0):
 
+        """Set the regions: peaks_XY array (n, 2) of centre pixels (or a .fit file path, str); halfboxsize:
+        int, or array (n, 2) of half sizes (pixels)."""
         if verbose>0:
             print('In set_regions()')
         self.set_peaks(peaks_XY, verbose=verbose-1)
@@ -106,6 +109,26 @@ class ScanReconstructor:
 
     def set_regions_fromsearch(self, I=None, max_size=100, min_size=3, thr=20, erode=2, dilate=2, merge=True, step:int=1, verbose=0):
 
+        """Find the regions on an image by thresholding and set them.
+
+        Parameters
+        ----------
+        I : ndarray [x, y], optional
+            image searched; default the top-hat image of the scan (maximum over the frames).
+        max_size, min_size : int
+            limits of the size of the blobs (pixels).
+        thr : float
+            intensity threshold.
+        erode, dilate : int
+            morphological steps (pixels).
+        merge : bool
+            merge overlapping boxes.
+        step : int
+            frame step of the top-hat image.
+
+        Returns
+        -------
+        mask : ndarray of bool, same shape as I"""
         if verbose>0:
             print('In set_regions_fromsearch()')
 
@@ -124,6 +147,7 @@ class ScanReconstructor:
 
     def init_peaks(self, peaks_XY=None, verbose=0):
 
+        """set the peaks (array (n, 2) of pixels, a .fit file path, or None: no peak)"""
         if peaks_XY is None:
 
             peaks_XY = []
@@ -132,6 +156,10 @@ class ScanReconstructor:
 
     def set_peaks(self, peaks_XY: Union[str, np.ndarray], verbose: int=0):
 
+        """Set the peaks to reconstruct and assign a wire to each.
+
+        peaks_XY: ndarray (n, 2) of (x, y) pixels, or str: path of a .fit file (see set_peaks_fromfitfile).
+        Resets the absorption coefficients (n, n_wires) to 0 and the half box sizes to 1."""
         if verbose>0:
             print('In set_peaks()')
         if isinstance(peaks_XY, str):  # load from file
@@ -152,6 +180,8 @@ class ScanReconstructor:
 
     def set_peaks_fromfitfile(self, fit_file, usecols=[7, 8], skiprows=5):
 
+        """set the peaks from columns usecols (default 7, 8: Xexp, Yexp) of a .fit file (fit_file str; skiprows header
+        lines)"""
         peaks_XY = np.loadtxt(fit_file, skiprows=skiprows, usecols=usecols)
 
         self.set_peaks(peaks_XY)
@@ -219,12 +249,15 @@ class ScanReconstructor:
 
     def set_abscoeff(self, abscoeff = None):
 
+        """set the absorption coefficients of the wire for the peaks: array (n_peaks_all,) or (n_peaks_all, n_wires), 1/mm"""
         self.peaks_abscoeff_all = abscoeff
 
         self.peaks_abscoeff = abscoeff[self.peaks_assigned]
 
     def set_abscoeff_fromenergy(self, energy):
 
+        """absorption coefficients from the energies of the peaks: energy array (n_peaks_all,) keV; result
+        (n_peaks_all, n_wires) (1/mm), and per assigned peak the value of its wire"""
         self.peaks_energy_all = energy
 
         self.peaks_abscoeff_all = np.zeros((self.peakqty_all, self.get_wireqty()))
@@ -349,10 +382,12 @@ class ScanReconstructor:
 
     def init_halfboxsize(self, hbs=5):
 
+        """set the same half box size hbs (int, pixels) for all peaks"""
         self.set_halfboxsize(hbs)
 
     def set_halfboxsize(self, hbs):
 
+        """half box sizes: int or float (same for all, x and y), or array (n_peaks_all, 2) of (hx, hy) pixels"""
         if isinstance(hbs, (float, int)):
             hbs = np.ones((self.peakqty_all, 2), dtype=int) * int(hbs)
 
@@ -364,6 +399,7 @@ class ScanReconstructor:
 
     def set_wire_fromfile(self, filename):
 
+        """set the wires from files (str, or list of str: one per wire) and assign the peaks again"""
         if not isinstance(filename, (list, tuple)):
             filename = [filename]
 
@@ -374,6 +410,9 @@ class ScanReconstructor:
 
     def assign_wire_peaks(self, verbose:int=0):
 
+        """Assign to each peak the wire whose shadow (during the scan, central column) covers its Y pixel best;
+        peaks outside all shadows are dropped. Sets peaks (n, 2), peakqty, peaks_assigned (bool, n_peaks_all),
+        peaks_wireid (n,), peaks_abscoeff (n,) and halfboxsize (n, 2)."""
         self.peaks = []
         self.peakqty = 0
         self.peaks_assigned = []
@@ -416,6 +455,24 @@ class ScanReconstructor:
 
     def reconstruct(self, yrange, halfboxsize=None, ystep=0.001, nproc=1, save_spot=None, rec_args={}, verbose:int=0):
 
+        """Reconstruct all assigned peaks.
+
+        Parameters
+        ----------
+        yrange : [ymin, ymax]
+            depth range along the beam (mm).
+        halfboxsize : int or (hx, hy), optional
+            the same box for all peaks (default: the box of each peak).
+        ystep : float
+            depth step (mm).
+        nproc : int
+            1: serial, more: parallel.
+        save_spot : str, optional
+            prefix of .npy files of each spot reconstruction.
+        rec_args : dict
+            arguments of SpotReconstructor.reconstruct (regularize, reg_alpha, reg_method, oversamp).
+
+        Sets spots_rec: list of SpotReconstructor."""
         if verbose>0:
             print("In reconstruct() of classes/reconstruction/scan.py.\n Running reconstruction on %d cpus"%(nproc,))
 
@@ -430,6 +487,7 @@ class ScanReconstructor:
 
     def reconstruct_serial(self, yrange, halfboxsize=None, ystep:mm=0.001, rec_args:dict={}, save_spot=None):
 
+        """reconstruct the peaks one after the other (arguments as reconstruct)"""
         self.spots_rec = []
         # enumerate(self.peaks)
         for i, spot in enumerate(self.peaks):
@@ -454,6 +512,8 @@ class ScanReconstructor:
 
 
     def reconstruct_parallel(self, yrange, halfboxsize, ystep=0.001, nproc=2, rec_args={}, save_spot=None, verbose:int=0):
+        """reconstruct the peaks with nproc processes after preloading all corrected images in memory (arguments as
+        reconstruct)"""
         if verbose > 0:
             print("In reconstruct_parallel() of classes/reconstruction/scan.py.")
             print(f'Number of peaks to reconstruct: {self.peakqty}')
@@ -571,6 +631,7 @@ class ScanReconstructor:
         return self.spots_rec
 
     def reconstruct_parallel_withprofile(self, yrange, halfboxsize, ystep=0.001, nproc=2, rec_args={}, save_spot=None, verbose:int=0):
+        """reconstruct the peaks serially under cProfile and print the most expensive calls (for optimization)"""
         if verbose > 0:
             print("In reconstruct_parallel() of classes/reconstruction/scan.py.")
             print('nb of peaks to reconstruct: "self.peakqty" ', self.peakqty)
@@ -602,6 +663,7 @@ class ScanReconstructor:
 
     def reconstruct_parallel_old(self, yrange, halfboxsize, ystep=0.001, nproc=2, rec_args={}, save_spot=None, verbose:int=0):
 
+        """former parallel reconstruction (multiprocessing Pool of fun_reconstruct_spot_old), kept for comparison"""
         if verbose>0:
             print("In reconstruct_parallel() of classes/reconstruction/scan.py.")
             print('nb of peaks to reconstruct: "self.peakqty" ', self.peakqty)
@@ -638,6 +700,8 @@ class ScanReconstructor:
 
     def reconstruct_spot(self, spot, reg_args={}):
 
+        """reconstruct spot number spot (int) of spots_rec (not those at the detector edges); reg_args: see
+        SpotReconstructor.reconstruct"""
         if not self.spots_rec[spot].grid_leftb and not self.spots_rec[spot].grid_rightb:
             recsize = self.spots_rec[spot].get_rec_size()
 
@@ -649,6 +713,10 @@ class ScanReconstructor:
 
     def generate_image_depth(self, y, verbose:int=0):
 
+        """Detector image at depth y (float, mm) from the reconstructed spots.
+
+        Returns ndarray (framedim[0], framedim[1]), [x, y]: reconstructed intensity in the boxes of the spots,
+        0 elsewhere."""
         if verbose>0:
             print("In generate_image_depth() of classes/reconstruction/scan.py.")
 
@@ -673,6 +741,25 @@ class ScanReconstructor:
         #     os.mkdir(directory)
         # except OSError:
         #     pass
+        """Write one detector image per depth step.
+
+        Parameters
+        ----------
+        prefix : str
+            file name prefix; files {prefix}_{index:0>nbdigits} in the detector format (CCDType of the scan).
+        first_index : int
+        directory : str
+        nbdigits : int
+        yrange : [ymin, ymax], optional
+            depth range (mm), default self.yrange.
+        ystep : float
+            depth step (mm).
+        templateh5filename : str, optional
+            template file for HDF5 detectors (Eiger: the first image of the scan).
+
+        Returns
+        -------
+        int : number of images written."""
         if 1: #verbose>0:
             print("In print_images() of classes/reconstruction/scan.py.")
             print('self.scan.ccd_type', self.scan.ccd_type)
@@ -699,6 +786,7 @@ class ScanReconstructor:
 
     # Methods to print and plot
     def print_msg(self, msg, fmt=None, mode='I'):
+        """print '[rec] ' + msg if verbose; fmt: values for msg.format; mode 'F' raises RecError"""
         if self.verbose:
 
             if type == 'F':
@@ -723,6 +811,7 @@ class ScanReconstructor:
 
 
 def print_msg(msg):
+    """print msg and flush stdout (messages of the worker processes)"""
     print(msg)
     sys.stdout.flush()
 
@@ -943,6 +1032,10 @@ def fun_reconstruct_spot_oldo(args):
     return recspot
 
 def fun_reconstruct_spot_old(args):
+    """Worker of reconstruct_parallel_old.
+
+    args: (scan, XYcam, yrange, wire, abscoeff, halfboxsize, i, N, rec_args, save_spot, verbose).
+    Returns the SpotReconstructor (reconstructed unless at a detector edge)."""
     scan, XYcam, yrange, wire, abscoeff, halfboxsize, i, N, rec_args, save_spot, verbose = args
 
     rec = SpotReconstructor(scan=scan,

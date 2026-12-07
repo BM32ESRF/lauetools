@@ -60,10 +60,12 @@ class FastProblem:
 
     @property
     def x0(self) -> np.ndarray:
+        """initial values of the free (non linear) variables: 1D array"""
         return self.x_full0[self.free]
 
     @property
     def bounds(self):
+        """(lower, upper) bounds of the free variables: two 1D arrays"""
         return self.lb_full[self.free], self.ub_full[self.free]
 
     def _profiles(self, x):
@@ -81,6 +83,11 @@ class FastProblem:
         return material, layer
 
     def residuals(self, xfree, store: bool = False) -> np.ndarray:
+        """Residuals for the free variables xfree (1D array).
+
+        For each profile, the linear parameters (kM, layer fraction, km) are solved exactly by non-negative least
+        squares on the simulated material (and layer) profiles; store=True writes them into x_full. Returns the
+        1D array of model - measured intensities, profiles concatenated."""
         x = self.x_full.copy()
         x[self.free] = xfree
         material, layer = self._profiles(x)

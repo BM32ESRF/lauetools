@@ -1,7 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-"""
+"""wxPython widgets to choose a file to open or to save (DAXM GUI)."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -12,6 +11,8 @@ import wx
 class FilePickerButton(wx.Button):
 
     # Constructor
+    """'...' button opening a file dialog. default_dir (str), wildcard (str, e.g. 'Images (*.tif)|*.tif'), style: wx.FD_*
+    flags"""
     def __init__(self, parent, default_dir, wildcard, style=wx.FD_DEFAULT_STYLE, tip=''):
         wx.Button.__init__(self, parent, label="...", style=wx.BU_EXACTFIT)
 
@@ -29,6 +30,7 @@ class FilePickerButton(wx.Button):
     # Setters
     def SetWildCard(self, wildcard=None):
 
+        """set the file dialog wildcard (str; None: all files)"""
         if wildcard is None:
             wildcard = wx.FileSelectorDefaultWildcardStr
 
@@ -36,6 +38,7 @@ class FilePickerButton(wx.Button):
 
     def SetDefaultDir(self, defaultdir):
 
+        """set the default directory (str) if it exists"""
         if os.path.isdir(defaultdir):
             self.default = defaultdir
 
@@ -57,6 +60,7 @@ class FilePickerButton(wx.Button):
 
     # Outside binding and notifying
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user (callback(event), event.GetString(): chosen path)"""
         self._observers.append(callback)
 
     def _Notify(self, path):
@@ -100,6 +104,7 @@ class FileSelectOpen(wx.BoxSizer):
     # Setters
     def SetValue(self, fn):
 
+        """set the path fn (str) if it exists (else keep the previous one)"""
         if os.path.exists(fn):
             self.value = fn
 
@@ -110,10 +115,12 @@ class FileSelectOpen(wx.BoxSizer):
 
     def SetWildCard(self, wildcard=None):
 
+        """set the file dialog wildcard (str)"""
         self._button.SetWildCard(wildcard)
 
     def SetDefaultDir(self, default_dir):
 
+        """set the default directory (str) of the dialog"""
         self._button.SetDefaultDir(default_dir)
 
     def _SetValue(self, fn):
@@ -129,14 +136,17 @@ class FileSelectOpen(wx.BoxSizer):
     # Getters
     def GetValue(self):
 
+        """path (str, '' if none)"""
         return self.value
 
     def IsBlank(self):
 
+        """True if no file is chosen"""
         return len(self.value) == 0
 
     def GetDefaultDir(self):
 
+        """default directory (str) of the dialog"""
         return self._button.default
 
     # Event handlers
@@ -153,6 +163,7 @@ class FileSelectOpen(wx.BoxSizer):
     # Outside binding and notifying
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (callback(widget))"""
         self._observers.append(callback)
 
     def _Notify(self):
@@ -163,6 +174,7 @@ class FileSelectOpen(wx.BoxSizer):
     # Display methods
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self._text.Enable(status)
 
         self._button.Enable(status)
@@ -170,6 +182,7 @@ class FileSelectOpen(wx.BoxSizer):
 
 class FileSelectSave(wx.BoxSizer):
 
+    """label, text field and '...' button to choose a file to write. label (str), value: initial path, wildcard (str)"""
     def __init__(self, parent, label, value, wildcard=wx.FileSelectorDefaultWildcardStr):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -195,6 +208,7 @@ class FileSelectSave(wx.BoxSizer):
     # Set and get current directory
     def SetValue(self, fn):
 
+        """set the path fn (str)"""
         self.value = fn
         self._text.ChangeValue(self.value)
 
@@ -206,6 +220,7 @@ class FileSelectSave(wx.BoxSizer):
 
     def GetValue(self):
 
+        """path (str)"""
         return self.value
 
     # Event handlers
@@ -222,6 +237,7 @@ class FileSelectSave(wx.BoxSizer):
     # Outside binding and notifying
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (callback(widget))"""
         self._observers.append(callback)
 
     def _Notify(self):
@@ -232,6 +248,7 @@ class FileSelectSave(wx.BoxSizer):
     # Display methods
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self._text.Enable(status)
 
         self._button.Enable(status)

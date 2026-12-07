@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython box of the DAXM GUI: monitor correction of the images (none, counter of the scan file, or mean
+intensity of a detector region) and offsets."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -25,6 +23,8 @@ EVT_MON_CHECK = "event_button_check"
 class InputMonitor(wx.StaticBoxSizer):
 
     # Constructors
+    """Box 'Monitor' of the intensity correction. parent: wx window. Events (Bind_to): EVT_MON_MODIFY,
+    EVT_MON_PLOT, EVT_MON_CHECK."""
     def __init__(self, parent):
         mainbox = wx.StaticBox(parent, wx.ID_ANY, "Monitor")
 
@@ -58,6 +58,7 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def Create(self):
 
+        """build the widgets and the layout of the box"""
         self.apply_ckb = wx.CheckBox(self._parent, wx.ID_ANY, label=" apply correction")
 
         self.dttoff_spn = LabelSpinCtrl(self._parent, label="detector offset: ",
@@ -152,11 +153,14 @@ class InputMonitor(wx.StaticBoxSizer):
         self.check_btn.Bind(wx.EVT_BUTTON, self.OnButtonCheckCorrection)
 
     def Init(self):
+        """mode: detector region"""
         self.SetMode(MON_DTT)
 
     # Getters
     def GetValue(self):
 
+        """(mode, roi, monitor_offset, detector_offset): mode 'detector', 'spec' or None; roi (xcen, ycen, xhalf, yhalf)
+        in pixels for 'detector', else []; offsets (int, counts)"""
         mode = self.GetModeString()
         roi = []
         monoff = self.mon4off_spn.GetValue()
@@ -169,6 +173,7 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def GetMode(self):
 
+        """MON_DTT, MON_SPEC or MON_NONE (int)"""
         mode = MON_NONE
         if self.apply_ckb.GetValue():
             mode = self.notebook.GetSelection()
@@ -177,12 +182,14 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def GetModeString(self):
 
+        """'detector', 'spec' or None"""
         mode_str = ["detector", "spec", None]
 
         return mode_str[self.GetMode()]
 
     def GetRegion(self):
 
+        """(xcen, ycen, xhalfwidth, yhalfwidth) of the detector region (pixels)"""
         xcen = self.xcen_spn.GetValue()
         ycen = self.ycen_spn.GetValue()
         sx = self.xwidth_spn.GetValue()
@@ -192,6 +199,7 @@ class InputMonitor(wx.StaticBoxSizer):
 
     # Setters
     def SetValue(self, mode, roi, monoff, ccdoff):
+        """set mode (str or None), roi (xcen, ycen, sx, sy pixels), monitor offset monoff and detector offset ccdoff"""
         self.SetModeFromString(mode)
         self.SetRegion(*roi)
         self.SetOffsetMonitor4(monoff)
@@ -199,6 +207,7 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def SetMode(self, mode=None):
 
+        """set mode (MON_DTT, MON_SPEC, MON_NONE; None: from the widgets) and show its page"""
         if mode is None:
             mode = self.GetMode()
 
@@ -214,6 +223,9 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def SetModeFromString(self, mode_str):
 
+        """Set the mode from 'detector' or 'spec' (other: none).
+
+        Note: the test uses the builtin str instead of mode_str, so the mode is always set to none."""
         mode = {"detector": MON_DTT,
                 "spec": MON_SPEC}
 
@@ -224,6 +236,7 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def SetRegion(self, x=None, y=None, sx=None, sy=None):
 
+        """set the region centre x, y and half widths sx, sy (pixels); None or 0 keeps the current value"""
         x0, y0, sx0, sy0 = self.GetRegion()
 
         if x or y:
@@ -238,11 +251,13 @@ class InputMonitor(wx.StaticBoxSizer):
 
     def SetRegionCentre(self, x, y):
 
+        """set the region centre (x, y pixels) and limit the half widths to the detector"""
         self.xcen_spn.SetValue(x)
         self.ycen_spn.SetValue(y)
         self.UpdateRegionLimits()
 
     def UpdateRegionLimits(self):
+        """limit the half widths so that the region stays on the detector"""
         xcen, ycen, _, _ = self.GetRegion()
         sx = min(self.framedimx - xcen, xcen)
         sy = min(self.framedimy - ycen, ycen)
@@ -250,19 +265,23 @@ class InputMonitor(wx.StaticBoxSizer):
         self.ywidth_spn.SetMax(sy - 1)
 
     def SetRegionSize(self, sx, sy):
+        """set the half widths sx, sy (pixels)"""
         self.xwidth_spn.SetValue(sx)
         self.ywidth_spn.SetValue(sy)
 
     def SetOffsetMonitor4(self, value):
 
+        """set the offset of the monitor counter (counts per second)"""
         self.mon4off_spn.SetValue(value)
 
     def SetOffsetDetector(self, value):
 
+        """set the detector offset (pedestal, counts)"""
         self.dttoff_spn.SetValue(value)
 
     def SetFrameDimension(self, Dx=None, Dy=None):
 
+        """set the detector size Dx, Dy (pixels; None: unchanged) and the limits of the region centre"""
         if Dx is not None:
             self.framedimx = Dx
 
@@ -275,29 +294,36 @@ class InputMonitor(wx.StaticBoxSizer):
 
     # Event handlers
     def OnModifyAnything(self, event):
+        """notify EVT_MON_MODIFY"""
         self.Notify(EVT_MON_MODIFY)
 
     def OnModifyRegion(self, event):
+        """update the region limits, notify"""
         self.UpdateRegionLimits()
         self.OnModifyAnything(event)
 
     def OnApplyCorrection(self, event):
+        """enable or disable the correction, notify"""
         self.SetMode()
         self.OnModifyAnything(event)
 
     def OnButtonPlotCorrection(self, event):
+        """notify EVT_MON_PLOT (plot the monitor and the correction)"""
         self.Notify(EVT_MON_PLOT)
 
     def OnButtonCheckCorrection(self, event):
+        """notify EVT_MON_CHECK (plot raw and corrected profiles)"""
         self.Notify(EVT_MON_CHECK)
 
     # Binders
     def Bind_to(self, event, callback):
 
+        """register callback(box) for event (one of the EVT_* constants of the module)"""
         self._observers[event].append(callback)
 
     def Notify(self, event):
 
+        """call the callbacks registered for event with this box as argument"""
         for callback in self._observers[event]:
             callback(self)
 

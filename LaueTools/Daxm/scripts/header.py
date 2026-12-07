@@ -7,7 +7,7 @@ from pathlib import Path
 
 # analysis_dir is advised to be located at the images folder
 # two subfolders will be created 'calibration', 'reconstruction'
-analysis_dir = "/home/micha/LaueProjects/DAXMSept21/GeDAXM"  
+analysis_dir = "/home/user/my_project/DAXM/Ge"  
 calib_dir = os.path.join(analysis_dir, "calibration")
 rec_dir = os.path.join(analysis_dir, "reconstruction")
 
@@ -15,7 +15,7 @@ rec_dir = os.path.join(analysis_dir, "reconstruction")
 prefix = "GeDAXM"
 
 # # ---------------------------------------
-# analysis_dir = "/media/micha/LaCie/a322847_guillou_daxm/ech13/ech13_map2d3d/scan_0002"   # images folder
+# analysis_dir = "/data/visitor/myproposal/bm32/YYYYMMDD/RAW_DATA/sample/sample_map2d3d/scan0002"   # images folder
 # calib_dir = os.path.join(analysis_dir, "calibration")
 # rec_dir = os.path.join(analysis_dir, "reconstruction")
 # prefix = "ech13_daxm_0"

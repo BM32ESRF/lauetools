@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Page of a simulated DAXM scan (geometry only) in the GUI."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -20,6 +17,7 @@ from LaueTools.Daxm.gui.panels.experiment.controls import PanelExperimentControl
 class PanelExperiment(wx.Panel):
 
     # Constructors
+    """page of a simulated scan (SimScan): controls and figure"""
     def __init__(self, parent):
         wx.Panel.__init__(self, parent)
 
@@ -35,6 +33,7 @@ class PanelExperiment(wx.Panel):
     def Create(self):
 
         # init simscan
+        """create the default simulated scan and the panels"""
         self.scan = SimScan(inp=new_simscan_dict(), verbose=False)
 
         # create panels
@@ -59,19 +58,23 @@ class PanelExperiment(wx.Panel):
 
     def Init(self):
         # run it
+        """draw the figure"""
         self.fig_panel.Update()
 
     # Getters
     def GetScan(self):
+        """scan object (SimScan)"""
         return self.scan
 
     # Event handlers
     def OnControlEvent(self, event):
+        """apply a ControlEvent to the scan and redraw"""
         self.scan.update(scan_dict=event.GetArgs(), part=event.GetPart())
         self.fig_panel.Update()
 
     def OnOpen(self, event):
 
+        """load the scan from the .scan file of the event and update the page"""
         print(("In PanelExperiment: Loading scan from file: %s"%event.GetPath()))
 
         self.scan.load(event.GetPath())
@@ -82,6 +85,7 @@ class PanelExperiment(wx.Panel):
 
     def OnSave(self, event):
 
+        """save the scan to the .scan file of the event"""
         print(("Saving scan to file: %s"%event.GetPath()))
 
         self.scan.save(event.GetPath())

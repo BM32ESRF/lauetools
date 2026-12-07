@@ -1,8 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Wire calibration of DAXM (base class Calib): fit of the wire parameters (radius, height, offset, axis
+and trajectory angles) so that simulated wire-scan profiles of selected pixels match the measured ones.
 
-"""
+Model of a profile of pixel i: I_sim(p) = kM_i * sum over energy components k of the integral over the
+source depth y of I0_k(y) * exp(-mu_k * chord(p, y)) + km_i, with chord the path length in the wire
+(geometry.calc_wire_abslength), I0_k(y) given by the sample model (source.SecondarySource) and kM_i,
+km_i a scale and an offset per pixel, fitted too.
+
+Variables of the fit (keys): 'R' radius of each wire, 'Re' one radius for all wires, 'h', 'p0' (mm), 'f1',
+'f2' (axis angles), 'u1', 'u2' (trajectory angles, shared by the wires), 'dm' depth limit of the source
+(mm). Angles are in radians inside, in degrees in files, bounds and reports. Subclasses: CalibFluo
+(fluorescence of the sample), CalibDiff (Laue spots, one energy per spot)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -36,6 +45,7 @@ from LaueTools.Daxm.utils.colors import gen_colormap
 
 # Class definitions
 class CalibError(Exception):
+    """error raised by Calib.print_msg(..., mode='F')"""
     pass
 
 
@@ -137,6 +147,7 @@ class Calib:
     def init(self):
 
         # init from args
+        """read the arguments (scan, sample), set up the geometrical model and the log; called by the subclasses"""
         self.treat_args()
 
         self.init_model()
@@ -148,6 +159,7 @@ class Calib:
 
     def treat_args(self):
 
+        """load the scan (moved to its central point) and the sample model from the constructor arguments"""
         self.print_msg("- Reading arguments...")
         # scan
         self.print_msg("  loading and centering scan...", mode='I')
@@ -167,6 +179,7 @@ class Calib:
 
     def init_model(self):
 
+        """model_geo: detector parameters (list of 6 floats, see get_ccd_params); model_wire: list of CircularWire"""
         self.print_msg("- Loading geometrical model...")
 
         self.model_geo = self.scan.get_ccd_params()
@@ -175,6 +188,11 @@ class Calib:
 
     def init_data(self, verbose=0):
 
+        """Read the measured profiles of the calibration pixels (data_XYcam).
+
+        Sets data_pw and data_I: lists (one item per wire) of lists (one per pixel) of 1D arrays: wire motor
+        positions (mm) and monitor-corrected intensities above the pedestal, limited to data_span radii around
+        the shadow of the wire on the pixel."""
         self.data_pw = [[] for _ in self.data_XYcam]
         self.data_I = [[] for _ in self.data_XYcam]
 
@@ -202,6 +220,7 @@ class Calib:
 
     def init_log(self):
 
+        """start the log of the calibrations with the current wire parameters and print them"""
         self.print_msg("- Initialize log...")
 
         self.log_append(self.scan.get_wires_dict())
@@ -211,6 +230,14 @@ class Calib:
     # Setters (angles in radians)
     def set_points(self, XYcam, halfboxsize=None):
 
+        """Set the calibration pixels and read their profiles.
+
+        Parameters
+        ----------
+        XYcam : list (one item per wire) of lists of (x, y)
+            pixels (detector pixel coordinates) used to calibrate each wire.
+        halfboxsize : [hx, hy], optional
+            half size of the box averaged around each pixel (default [2, 0])."""
         if halfboxsize is None:
             halfboxsize = [2, 0]
 
@@ -224,6 +251,8 @@ class Calib:
 
     def set_wires(self, wires_dict, traj_dict=None):
 
+        """set the parameters of all wires (list of dict, radians and mm) and, if given, the trajectory {'u1', 'u2'}
+        (radians)"""
         self.scan.set_wires(wires_dict)
 
         if traj_dict is not None:
@@ -231,17 +260,22 @@ class Calib:
 
     def set_wire(self, wid, wire_dict):
 
+        """set the parameters of wire wid (int) from wire_dict (dict, radians and mm)"""
         self.scan.set_wire(wid, wire_dict)
 
     def set_wire_traj(self, traj_dict):
 
+        """set the trajectory of all wires from traj_dict (dict with 'u1', 'u2' in radians; other keys ignored)"""
         self.scan.set_wire_traj({k: traj_dict[k] for k in ('u1', 'u2')})
 
     def set_span(self, span=5):
 
+        """set data_span (number of wire radii kept on each side of the shadow in the profiles, default 5)"""
         self.data_span = span
 
     def set_sample(self, sample):
+        """set the sample model (model_src) from the constructor argument: a SecondarySource is used as it is,
+        anything else is passed to SecondarySource()"""
         print("self.arg_src as input of SecondarySource", self.arg_src)
         print("type of self.arg_src as input of SecondarySource", type(self.arg_src))
         if isinstance(self.arg_src, mysrc.SecondarySource):
@@ -254,6 +288,8 @@ class Calib:
     # getters (angles in radians)
     def get_wires(self, keys=None):
 
+        """list (one per wire) of dicts of the wire parameters keys (default R, p0, h, f1, f2, u1, u2; mm, radians) as
+        floats"""
         if keys is None:
             keys = ['R', 'p0', 'h', 'f1', 'f2', 'u1', 'u2']
 
@@ -263,6 +299,7 @@ class Calib:
 
     def get_wires_traj(self):
 
+        """trajectory of the wires: dict {'u1': float, 'u2': float} (radians), from wire 0"""
         keys = ['u1', 'u2']
 
         wire0_par = self.scan.get_wire_params(0, keys)
@@ -271,6 +308,7 @@ class Calib:
 
     def get_wire(self, wid, keys=None):
 
+        """dict of the parameters keys (default R, p0, h, f1, f2, u1, u2; mm, radians) of wire wid (int)"""
         if keys is None:
             keys = ['R', 'p0', 'h', 'f1', 'f2', 'u1', 'u2']
 
@@ -311,6 +349,10 @@ class Calib:
 
     def load_wires(self, filename, directory="", verbose=0):
 
+        """Load wire parameters from a json file {'traj': {'u1', 'u2'}, 'wires': [{...}, ...]} (angles in degrees,
+        as written by save_wires) and apply them to the scan; the log records them.
+
+        filename, directory: str. verbose: print the values read."""
         fn = os.path.join(directory, filename)
 
         if os.path.isfile(fn):
@@ -368,6 +410,18 @@ class Calib:
 
     def run_arg(self, wire, var, bounds, verbose=0):
 
+        """Store the wires to calibrate (opt_wire) and the fitted variables and bounds (opt_var, opt_bnd).
+
+        Parameters
+        ----------
+        wire : list of int, optional
+            wire indices (default: all).
+        var : list of str, 'all' or None
+            among 'R', 'Re', 'h', 'p0', 'f1', 'f2', 'u1', 'u2', 'dm'; 'axis' or 'f' means f1 and f2, 'traj' or 'u'
+            means u1 and u2. Default ['Re', 'h', 'p0', 'f1', 'f2', 'u2']; 'all' adds u1. 'R' is ignored with 'Re'.
+        bounds : list, optional
+            one [low, high] per item of var, relative to the current value (mm, or degrees for angles), or None
+            for the default (var_bnd)."""
         if verbose>0:
             print('In run_arg ----------generic.py-----')
             print('wire:', wire)
@@ -425,6 +479,7 @@ class Calib:
 
     def run_init(self, verbose=0):
 
+        """prepare a fit: data (run_init_data), initial values (run_init_var), bounds (run_init_bounds), objective function"""
         self.print_msg("- preparing data...")
         self.run_init_data()
 
@@ -440,6 +495,9 @@ class Calib:
     def run_init_data(self):
         #print('self.src_y',self.src_y)
         # Pcam
+        """Gather the profiles of the wires to calibrate: exp_Pcam (n_pix, 3) detector points (mm), exp_wire (n_pix,)
+        wire indices, exp_pw and exp_I lists of n_pix 1D arrays (positions mm, intensities), exp_size total number
+        of points; and the absorption of the wires at the source energies (wire_mu)."""
         self.exp_Pcam = []
         self.exp_wire = []
         self.exp_pw = []
@@ -484,10 +542,16 @@ class Calib:
 
     def run_init_sample(self):
 
+        """prepare the source intensities of the sample model (src_I, src_y, src_E); implemented by the subclasses"""
         pass
 
     def run_init_var(self, var):
 
+        """Initial values of the fit.
+
+        var: list of str (fitted variables). Sets var_ini and var_cur (one dict per wire), var_lut (index in the
+        vector x of each fitted value, None if fixed), var_key and var_x0: the vector x0 is [wire variables ...,
+        'Re', 'u1', 'u2', 'dm' if fitted, then kM, km of each profile] (kM: max - min of the profile, km: its min)."""
         self.var_ini = [{'R': par[0],
                          'p0': par[1],
                          'h': par[2],
@@ -611,6 +675,7 @@ class Calib:
 
     def run_init_objfun(self, opt_var):
 
+        """objective function: calibration.objfun_depth_residuals if 'dm' is fitted, else calibration.objfun_residuals"""
         if 'dm' in self.opt_var:
 
             self.opt_objfun = calib.objfun_depth_residuals
@@ -621,6 +686,8 @@ class Calib:
 
     def run_optim(self, verbose=False):
 
+        """Run scipy.optimize.least_squares (trf, ftol = xtol = 1e-8) from var_x0 within [var_lb, var_ub]
+        (fixed variables: bounds widened by 1e-10). Returns the scipy OptimizeResult."""
         self.opt_residuals = np.zeros(self.exp_size)
         if verbose:
             print('In run_optim ----------------')
@@ -656,6 +723,8 @@ class Calib:
 
     def run_optim_fun(self, x):
 
+        """Residuals for the parameter vector x (1D array): unpack x, compute all simulated profiles and return
+        the 1D array (exp_size,) of sim * kM + km - measured, profiles concatenated."""
         self.run_optim_unpack(x)
 
         R = np.array([var['R'] for var in self.var_cur])
@@ -680,6 +749,13 @@ class Calib:
 
     def run_optim_sim(self, x)->List:
 
+        """Simulated profiles for the parameter vector x.
+
+        Returns
+        -------
+        list of n_pix 1D arrays
+            kM * (integral over depth of I0 * wire transmission, summed over energy components) + km, at the
+            wire positions of each measured profile."""
         self.run_optim_unpack(x)
 
         axis = [geom.calc_axis(var['f1'], var['f2']) for var in self.var_cur]
@@ -707,6 +783,8 @@ class Calib:
 
     def run_optim_unpack(self, x):
 
+        """Write the values of the vector x (1D array) into var_cur (wire parameters, via var_lut), var_dm, and
+        var_kM, var_km (the last 2 * n_pix values: kM, km of each profile)."""
         for i, lut in enumerate(self.var_lut):
             for key in lut.keys():
                 if lut[key] is not None:
@@ -723,6 +801,8 @@ class Calib:
 
     def run_result(self, res):
 
+        """from a least_squares result res: apply the fitted parameters, compute their errors and the simulated profiles, add
+        them to the log"""
         params, kM, km, dm = self.run_result_params(res.x)
 
         errors, error_dm, fval, gof = self.run_result_errors(res.fun, res.cost, res.jac)
@@ -733,6 +813,8 @@ class Calib:
 
     def run_result_params(self, x):
 
+        """apply the fitted vector x to the wires of the scan; returns (list of dicts of wire parameters, kM (n_pix,), km
+        (n_pix,), dm)"""
         self.run_optim_unpack(x)
 
         for i, wid in enumerate(self.opt_wire):
@@ -745,6 +827,25 @@ class Calib:
 
     def run_result_errors(self, residuals, chisq, jac):
 
+        """Errors and quality of the fit.
+
+        Parameters
+        ----------
+        residuals : ndarray (exp_size,)
+        chisq : float
+            least_squares cost.
+        jac : ndarray (exp_size, n_var)
+            jacobian at the solution.
+
+        Returns
+        -------
+        errors : list of dict
+            standard errors of the wire parameters (sqrt(fval * diag((J^T J)^-1))).
+        error_dm : float
+        fval : float
+            cost / (n_points - n_var).
+        gof : float
+            goodness of fit: mean of residual^2 / max(intensity, 1) times the box size (Poisson-like)."""
         nvar, ndat = len(self.var_x0), self.exp_size
 
         nu = ndat - nvar
@@ -777,6 +878,7 @@ class Calib:
 
     def run_result_simu(self, x):
 
+        """simulated profiles for the vector x, grouped by wire: list (one item per wire) of lists of 1D arrays"""
         result = [[] for _ in self.opt_wire]
 
         Isim = self.run_optim_sim(x)
@@ -789,6 +891,9 @@ class Calib:
     # Calibration log
     def log_append(self, wdict, wlist=None, var=None, errors=None, dm=None, error_dm=None, kM=None, km=None, sim_I=None, fval=None, gof=None, verbose=1):
 
+        """Add an entry to the calibration log: wire parameters wdict (list of dict), calibrated wires wlist,
+        fitted variables var, errors, dm and its error, kM, km, simulated profiles sim_I, fval, gof (None when the
+        parameters come from a file or are the initial ones)."""
         self.log_qty = self.log_qty + 1
         self.log_select = self.log_qty - 1
 
@@ -809,6 +914,7 @@ class Calib:
 
     def log_restart(self):
 
+        """clear the log and start it again with the current wire parameters"""
         self.print_msg("- Clearing calibration log...", mode="W")
 
         self.log_qty = 0
@@ -832,6 +938,7 @@ class Calib:
 
     def log_report(self, i=None):
 
+        """print log entry i (default: the selected one): initial values, a fit result, or current parameters"""
         if i is None:
             i = self.log_select
 
@@ -850,6 +957,7 @@ class Calib:
 
     def log_report_ini(self):
 
+        """print the initial wire parameters (R, h, p0 in mm; f1, f2, u1, u2 in degrees)"""
         var = ['R', 'h', 'p0', 'f1', 'f2', 'u1', 'u2']
         header = [key for key in var]
 
@@ -865,6 +973,7 @@ class Calib:
 
     def log_report_current(self, verbose:int=1):
 
+        """print the current wire parameters (R, h, p0 in mm; angles in degrees)"""
         var = ['R', 'h', 'p0', 'f1', 'f2', 'u1', 'u2']
         header = [key for key in var]
 
@@ -883,6 +992,7 @@ class Calib:
 
     def log_report_calib(self, i=None):
 
+        """print the fit of log entry i: variables, fval, goodness of fit, parameters with errors (angles in degrees)"""
         if i is None:
             i = self.log_select
 
@@ -913,6 +1023,7 @@ class Calib:
 
     def log_plot(self, i=-1):
 
+        """plot measured and simulated profiles of log entry i (default: the selected one)"""
         if i == -1:
             i = self.log_select
 
@@ -921,6 +1032,7 @@ class Calib:
     # Plotting functions
     def plot_points(self):
 
+        """plot the first image of the scan with the calibration pixels, one colour per wire"""
         fig = self.scan.plot_image(0)
 
         fig.suptitle("Calibration points.")
@@ -943,6 +1055,7 @@ class Calib:
 
     def plot_exp(self, wlist=None):
 
+        """plot the measured profiles of the wires in wlist (list of int, default all)"""
         if wlist is None:
             wlist = range(self.scan.wire_qty)
 
@@ -951,10 +1064,13 @@ class Calib:
 
     def plot_exp_wire(self, wid):
 
+        """plot the measured profiles of wire wid (int); implemented by the subclasses"""
         pass
 
     def plot_calib(self, wlist=None, sim_I=None):
 
+        """plot measured and simulated profiles (sim_I: list per wire of lists of 1D arrays; default: the selected log
+        entry)"""
         if wlist is None:
             wlist = range(self.scan.wire_qty)
 
@@ -966,6 +1082,7 @@ class Calib:
 
     def plot_calib_wire(self, wid, sim_I):
 
+        """plot measured and simulated profiles of wire wid (int); implemented by the subclasses"""
         pass
 
     # Miscellaneous
@@ -1008,6 +1125,7 @@ class Calib:
 
     # Methods to print and plot
     def print_msg(self, msg, fmt=None, mode='I'):
+        """print '[calib] ' + msg if verbose; fmt: tuple of values for msg.format; mode 'F' raises CalibError instead"""
         if self.verbose:
 
             if type == 'F':

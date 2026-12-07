@@ -1,8 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Crystal orientation descriptors and their conversions (Orientation): rotation matrix, Bunge Euler angles
+(phi1, Phi, phi2), axis-angle pair (r, theta), Rodrigues vector, unit quaternion (q0, q1, q2, q3).
+Angles in radians unless the name says deg.
 
-"""
+Known defects of the conversions (code unchanged): rtheta_to_rod calls r(i) instead of r[i]; mat[2, 1] of
+quat_to_mat has the sign of q0*q1 reversed; mat_to_euler uses the degenerate formula when Phi is not 0 or pi."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -16,12 +19,16 @@ CONVERSION_EPS = 1e-8
 
 
 class OrientationError(Exception):
+    """raised for a matrix that is not 3x3"""
     pass
 
 
 class Orientation(object):
 
     # Constructors
+    """Orientation of a crystal stored as a 3x3 rotation matrix (numpy.matrix, float32).
+
+    mat: ndarray (3, 3), default identity. Other constructors: Orientation.euler_deg, euler, rtheta, rod, quat."""
     def __init__(self, mat=None):
 
         if mat is None:
@@ -35,37 +42,44 @@ class Orientation(object):
     @classmethod
     def mat(cls, mat):
         # from rotation matrix
+        """Orientation from a rotation matrix (3, 3) (class method; on an instance, mat is the matrix)"""
         return cls(mat)
 
     @classmethod
     def euler_deg(cls, euler):
         # from euler angles in degrees according to bunge convention
+        """Orientation from Bunge Euler angles (phi1, Phi, phi2) in degrees"""
         return cls.euler(np.radians(euler))
 
     @classmethod
     def euler(cls, euler_rad):
         # from euler angles in radians
+        """Orientation from Bunge Euler angles (phi1, Phi, phi2) in radians"""
         return cls(cls.euler_to_mat(euler_rad))
 
     @classmethod
     def rtheta(cls, rtheta):
         # from rotation axis/angle pair
+        """Orientation from an axis-angle pair [r, theta]: r unit vector (3,), theta radians"""
         return cls(cls.rtheta_to_mat(rtheta))
 
     @classmethod
     def rod(cls, rod):
         # from rodrigues vector
+        """Orientation from a Rodrigues vector (3,): r * tan(theta / 2)"""
         return cls(cls.rod_to_mat(rod))
 
     @classmethod
     def quat(cls, quat):
         # from quaternion
+        """Orientation from a unit quaternion [q0, q1, q2, q3] (q0 scalar part)"""
         return cls(cls.quat_to_mat(quat))
 
     # Descriptor conversion methods
     @staticmethod
     def euler_to_mat(euler):
 
+        """rotation matrix (numpy.matrix (3, 3)) of Bunge Euler angles (phi1, Phi, phi2) in radians"""
         phi1, phi, phi2 = euler
 
         mat = np.identity(3, dtype=np.float32)
@@ -89,6 +103,7 @@ class Orientation(object):
     @staticmethod
     def mat_to_euler(mat):
 
+        """Bunge Euler angles [phi1, Phi, phi2] (radians) of a rotation matrix (3, 3)"""
         phi = np.arccos(mat[2, 2])
 
         if phi < CONVERSION_EPS or np.abs(phi - np.pi) < CONVERSION_EPS:
@@ -105,6 +120,7 @@ class Orientation(object):
     @staticmethod
     def rtheta_to_mat(rtheta):
 
+        """rotation matrix (numpy.matrix (3, 3)) of [r, theta]: r unit vector (3,), theta radians"""
         mat = np.identity(3, dtype=np.float32)
 
         r, theta = rtheta
@@ -126,6 +142,7 @@ class Orientation(object):
     @staticmethod
     def mat_to_rtheta(mat):
 
+        """axis-angle pair [r (list of 3 floats), theta (radians, 0 to pi)] of a rotation matrix (3, 3)"""
         theta = np.arccos(0.5*(mat[0, 0] + mat[1, 1] + mat[2, 2] - 1))
 
         if theta < CONVERSION_EPS:
@@ -153,6 +170,7 @@ class Orientation(object):
     @staticmethod
     def rtheta_to_quat(rtheta):
 
+        """unit quaternion [q0, q1, q2, q3] of [r, theta]"""
         r, theta = rtheta
 
         return [np.cos(0.5 * theta),
@@ -163,6 +181,7 @@ class Orientation(object):
     @staticmethod
     def quat_to_rtheta(quat):
 
+        """axis-angle pair [r, theta] of a unit quaternion [q0, q1, q2, q3]"""
         theta = 2.*np.arccos(quat[0])
 
         if theta > CONVERSION_EPS:
@@ -176,6 +195,7 @@ class Orientation(object):
     @staticmethod
     def quat_to_mat(quat):
 
+        """rotation matrix (numpy.matrix (3, 3)) of a unit quaternion [q0, q1, q2, q3]"""
         mat = np.identity(3, dtype=np.float32)
 
         mat[0, 0] = quat[0]**2 + quat[1]**2 - quat[2]**2 - quat[3]**2
@@ -193,6 +213,7 @@ class Orientation(object):
     @staticmethod
     def mat_to_quat(mat):
 
+        """unit quaternion [q0, q1, q2, q3] of a rotation matrix (3, 3)"""
         q0 = 0.5*np.sqrt(mat[0, 0] + mat[1, 1] + mat[2, 2])
 
         if q0 > CONVERSION_EPS:
@@ -219,6 +240,7 @@ class Orientation(object):
     @staticmethod
     def quat_to_euler(quat):
 
+        """Bunge Euler angles [phi1, Phi, phi2] (radians) of a unit quaternion"""
         phi = 2.*np.arctan2(np.sqrt(quat[1]**2 + quat[2]**2), np.sqrt(quat[0]**2 + quat[3]**2))
 
         if phi < CONVERSION_EPS:
@@ -240,6 +262,7 @@ class Orientation(object):
     @staticmethod
     def euler_to_quat(euler):
 
+        """unit quaternion [q0, q1, q2, q3] of Bunge Euler angles (radians)"""
         phi1, phi, phi2 = euler
 
         return [np.cos(0.5*phi)*np.cos(0.5*(phi1 + phi2)),
@@ -250,6 +273,7 @@ class Orientation(object):
     @staticmethod
     def rod_to_rtheta(rod):
 
+        """axis-angle pair [r, theta] of a Rodrigues vector (3,)"""
         theta = 2. * np.arctan(np.linalg.norm(rod))
 
         if theta > CONVERSION_EPS:
@@ -265,17 +289,21 @@ class Orientation(object):
     @staticmethod
     def rtheta_to_rod(rtheta):
 
+        """Rodrigues vector [3 floats] of [r, theta]"""
         r, theta = rtheta
 
         return [np.tan(0.5*theta)*r(i) for i in range(3)]
 
     @staticmethod
     def rod_to_mat(rod):
+        """rotation matrix (3, 3) of a Rodrigues vector (3,)"""
         return Orientation.rtheta_to_mat(Orientation.rod_to_rtheta(rod))
 
     @staticmethod
     def mat_to_rod(mat):
+        """Rodrigues vector of a rotation matrix (3, 3)"""
         return Orientation.rtheta_to_rod(Orientation.mat_to_rtheta(mat))
 
     def to_mat(self):
+        """rotation matrix (numpy.matrix (3, 3), float32)"""
         return self.mat

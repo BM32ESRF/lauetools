@@ -1,8 +1,13 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Circular wire of a DAXM scan: geometry (radius, axis, trajectory, height, offset), material
+absorption, and the ray-wire calculations used by calibration and depth reconstruction.
 
-"""
+Laboratory frame (mm): x horizontal, perpendicular to the incident beam; y along the incident beam;
+z vertical, towards the detector (top detector geometry). Source points lie on the beam: (0, ysrc, 0).
+Wire parameters: R radius (mm); f1, f2 angles of the wire axis (rad); u1, u2 angles of the trajectory (rad);
+h height of the wire axis above the beam at motor position p0 (mm); p0 reference motor position (mm).
+At motor position p the wire axis passes through ((p - p0) * traj + (0, 0, h))."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -71,6 +76,7 @@ def new_dict(material="W", R=0.025, h=1., p0=0., f1=0., f2=0., u1=0., u2=0., inc
 
 
 def new_dict_traj(u1=0., u2=0.)->Dict:
+    """dict of the wire trajectory angles {'u1': float, 'u2': float} (radians), values as plain floats"""
     return {'u1': to_float(u1),
             'u2': to_float(u2)}
 
@@ -122,6 +128,8 @@ def save_dict(wire_dict:dict, filename, directory=""):
 
 
 def list_available_material():
+    """list of str: names of materials with absorption data (predefined mixtures of dict_datamat.dict_mat
+    and elements of material/data/*.txt)"""
     mat = list(dm.dict_mat.keys())
 
     for item in abso.list_available_element():
@@ -214,11 +222,13 @@ class CircularWire:
     @classmethod
     def load(cls, filename, directory=""):
 
+        """CircularWire built from a wire file (json or plain text, see ``load_dict``)"""
         return cls(**load_dict(filename, directory=directory))
 
     # Methods to set and modify properties of the wire
     def set(self, R, f1, f2, u1, u2, h, p0, material):
 
+        """set all geometrical parameters (see ``set_par``, radians and mm) and, if not None, the material (str)"""
         self.set_par(R, f1, f2, u1, u2, h, p0)
 
         if material is not None:
@@ -226,9 +236,30 @@ class CircularWire:
 
     def set_fromfile(self, filename, directory=""):
 
+        """set the parameters from a wire file (json or plain text, see ``load_dict``)"""
         self.set(**load_dict(filename, directory=directory))
 
     def set_par(self, R:float, f1:float, f2:float, u1:float, u2:float, h:float, p0:float, material=None, verbose=0):
+        """Set the geometry of the wire.
+
+        Parameters
+        ----------
+        R : float
+            radius (mm).
+        f1, f2 : float
+            angles of the wire axis (radians).
+        u1, u2 : float
+            angles of the wire trajectory (radians).
+        h : float
+            height of the wire axis above the beam at motor position p0 (mm).
+        p0 : float
+            reference motor position (mm).
+        material : str, optional
+            ignored here (see ``set_material``).
+        verbose : int
+            > 0 prints the values.
+
+        Numbers may be python floats, numpy scalars or one-element arrays (converted to float)."""
         if verbose>0:
             print('In set_par(), R, f1, f2, u1, u2, h, p0', R, f1, f2, u1, u2, h, p0)
         R, f1, f2, u1, u2, h, p0 = (to_float(v) for v in (R, f1, f2, u1, u2, h, p0))
@@ -242,6 +273,9 @@ class CircularWire:
 
     def set_material(self, material:str):
 
+        """Set the wire material (str: element symbol such as 'W', or a mixture of dict_datamat.dict_mat)
+        and load its linear absorption coefficient (1/mm) versus energy (keV) in absfun_coeff, absfun_energy
+        (1D arrays of the same length, 1 to 30 keV by 0.01 keV)."""
         self.material = material
 
         abscoeff, energy, _ = abso.calc_absorption(material, absolute=True)
@@ -252,38 +286,46 @@ class CircularWire:
 
     def set_radius(self, R:float):
 
+        """set the wire radius R (float, mm)"""
         self.R = R
 
     def set_axis(self, f1=0., f2=0.):
 
+        """set the wire axis from angles f1, f2 (radians); self.axis: ndarray shape (3,), unit vector"""
         self.f1, self.f2 = f1, f2
 
         self.axis = geom.calc_axis(f1, f2)
 
     def set_axis_deg(self, f1=0., f2=0.):
 
+        """set the wire axis from angles f1, f2 in degrees"""
         self.set_axis(math.radians(f1), math.radians(f2))
 
     def set_traj(self, u1=0., u2=0.):
 
+        """set the wire trajectory from angles u1, u2 (radians); self.traj: ndarray shape (3,), unit vector"""
         self.u1, self.u2 = u1, u2
 
         self.traj = geom.calc_traj(u1, u2)
 
     def set_traj_deg(self, u1=0., u2=0.):
 
+        """set the wire trajectory from angles u1, u2 in degrees"""
         self.set_traj(math.radians(u1), math.radians(u2))
 
     def set_height(self, h:float):
 
+        """set h (float, mm): height of the wire axis above the beam at motor position p0"""
         self.h = h
 
     def set_offset(self, p0:float=0.):
 
+        """set p0 (float, mm): motor position at which the wire axis is at height h above the beam"""
         self.p0 = p0
 
     def set_pos(self, h:float, p0=0.):
 
+        """set the height h and the reference motor position p0 (floats, mm)"""
         self.set_height(h)
 
         self.set_offset(p0)
@@ -291,10 +333,12 @@ class CircularWire:
     # Methods to get attribute values
     def get_radius(self):
 
+        """wire radius R (float, mm)"""
         return self.R
 
     def get_material(self):
 
+        """wire material name (str)"""
         return self.material
 
     # Methods for geometry calculations
@@ -532,6 +576,19 @@ class CircularWire:
     # Methods used to plot stuff
     def plot_transmission(self, energy=None, fontsize=14, label=None, fig=None, show=True):
 
+        """Plot the transmission exp(-mu * chord) across the wire versus the distance from its axis (um).
+
+        Parameters
+        ----------
+        energy : list of float, optional
+            energies (keV), default [5, 10, 15, 20, 25].
+        fontsize : int
+        label : str, optional
+            name of the wire in the title.
+        fig : matplotlib Figure, optional
+            figure to draw in (new one if None).
+        show : bool
+            call fig.show()."""
         if energy is None:
             energy = [5., 10., 15., 20., 25.]
 

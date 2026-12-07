@@ -1,8 +1,22 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Wire scan of one sample point (DAXM): images versus wire position, monitor correction, detector and wire
+geometry.
 
-"""
+``StaticPointScan`` reads the scan (SPEC file, BLISS HDF5 file, or a custom command for simulations), the
+detector calibration, the wires and the image file names; ``PointScan`` adds the methods that modify it
+and save it to a .scan file (json). ``LineScan`` and ``MeshScan`` (line.py, mesh.py) add a position on a
+1D or 2D map of such scans.
+
+Conventions:
+
+- images are returned transposed with respect to the file: array[x, y], shape (framedim[0], framedim[1]),
+  first index along the detector X pixel axis, second along Y (LaueTools convention for the Laue pattern);
+- frame: index 0 ... number_images - 1 of an image in the scan; image index: frame + imageFirstIndex,
+  the number in the file name;
+- wire positions: motor positions in mm (wire_position, 1D array of length number_images);
+- detector_params: distance (mm), xcen, ycen (pixels), xbet, xgam (radians), pixelsize (mm);
+- intensities: counts, pedestal img_offset included unless stated."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -45,6 +59,7 @@ import LaueTools.Daxm.classes.wire as mywire
 from typing import Dict, Tuple, Union, List, Iterable
 radian = float
 class tuple_2int(Tuple[int, int]):
+    """type hint: tuple of two int"""
     pass
 
 
@@ -109,6 +124,7 @@ def load_scan_dict(filename:str, directory:str="")->Dict:
 
 # Class definitions
 class ScanError(Exception):
+    """error raised by StaticPointScan.print_msg(..., mode='F')"""
     pass
 
 
@@ -589,6 +605,13 @@ class StaticPointScan(object):
 
     def init_detector(self):
 
+        """Read the detector from self.input: 'CCDType' (key of dict_LaueTools.dict_CCD) and 'detCalib'.
+
+        Sets self.img_params (dict: framedim (nx, ny) pixels, i.e. transposed LaueTools dim, pixelsize (mm),
+        saturation, fliprot, header, formatdata, description, file_extension, offset) and
+        self.detector_params (dict: distance (mm), xcen, ycen (pixel), xbet, xgam (radians), pixelsize (mm)).
+        'detCalib' is either the path of a .det file (str) or 6 numbers [distance, xcen, ycen, xbet, xgam,
+        pixelsize] with angles in degrees."""
         self.ccd_type = self.input['CCDType']
         self.det_calib = self.input['detCalib']
 
@@ -715,6 +738,11 @@ class StaticPointScan(object):
 
     def init_data(self):
 
+        """Image files of the scan from self.input: 'imageFolder', 'imagePrefix', 'imageFirstIndex',
+        'imageDigits', 'imageOffset'.
+
+        Sets img_idx (1D int array, length number_images, image indices), img_filenames (list of str),
+        img_exist (1D bool array) and img_idx_use (1D int array of the frames whose file exists)."""
         self.print_msg("- Examining dataset...")
 
         self.img_folder = self.input['imageFolder']
@@ -737,6 +765,10 @@ class StaticPointScan(object):
 
     def init_mon(self):
 
+        """Monitor settings from self.input: 'monitor' (None, 'spec' or 'detector'), 'monitorROI'
+        (xcen, ycen, xhalfbox, yhalfbox in pixels, used by 'detector'), 'monitorOffset' (counts per second
+        subtracted from the 'spec' counter) and 'imageOffset' (pedestal, counts). The monitor itself is loaded
+        at the first get_monitor()."""
         self.print_msg("- Loading monitor...")
 
         self.monitor = self.input['monitor']
@@ -752,18 +784,32 @@ class StaticPointScan(object):
         self.set_monitor_offset(self.monitor_offset)
 
     def set_verbosity(self, verbose:bool=True):
+        """print messages (True) or not (False)"""
         self.verbose = verbose
 
     def get_type(self)->str:
+        """kind of scan: 'point' (LineScan: 'line', MeshScan: 'mesh')"""
         return "point"
 
     # Methods to get setup parameters
     def get_ccd_dict(self):
 
+        """dict of the detector geometry: distance (mm), xcen, ycen (pixel), xbet, xgam (radians), pixelsize (mm)"""
         return self.detector_params
 
     def get_ccd_params(self, keys:List[str]=None)->List[float]:
 
+        """Detector geometry values.
+
+        Parameters
+        ----------
+        keys : list of str, optional
+            among 'distance', 'xcen', 'ycen', 'xbet', 'xgam', 'pixelsize' (default: all six, in this order).
+
+        Returns
+        -------
+        list of float, or float if one key
+            distance and pixelsize in mm, xcen and ycen in pixels, xbet and xgam in radians."""
         if keys is None:
             keys = ['distance', 'xcen', 'ycen', 'xbet', 'xgam', 'pixelsize']
 
@@ -811,6 +857,7 @@ class StaticPointScan(object):
 
     def get_wire_dict(self, wire)->Dict:
 
+        """dict of the parameters of wire number ``wire`` (int): material, R, h, p0, f1, f2, u1, u2 (mm, radians)"""
         dic = self.wire_params[wire]
 
         dic.update(self.wire_traj)
@@ -819,6 +866,7 @@ class StaticPointScan(object):
 
     def get_wires_params(self, keys:List[str]=None):
 
+        """list (one item per wire) of the values of ``keys`` (default material, R, h, p0, f1, f2); see get_wire_params"""
         if keys is None:
             keys = ['material', 'R', 'h', 'p0','f1','f2']
 
@@ -859,6 +907,7 @@ class StaticPointScan(object):
 
     def get_wires_params_deg(self, keys=None):
 
+        """as get_wires_params, angles f1, f2, u1, u2 in degrees (default keys: material, R, h, p0)"""
         if keys is None:
             keys = ['material', 'R', 'h', 'p0']
 
@@ -866,6 +915,7 @@ class StaticPointScan(object):
 
     def get_wire_params_deg(self, wire=0, keys=None):
 
+        """as get_wire_params for wire number ``wire`` (int), angles f1, f2, u1, u2 in degrees"""
         if keys is None:
             keys = ['material', 'R', 'h', 'p0']
 
@@ -889,19 +939,23 @@ class StaticPointScan(object):
 
     def get_wire_traj_angle(self):
 
+        """angle (float, radians) of the wire trajectory with respect to the beam (input 'wireTrajAngle')"""
         return self.wire_traj_angle
 
     def get_wire_traj_angle_deg(self):
 
+        """angle (float, degrees) of the wire trajectory with respect to the beam"""
         return math.degrees(self.get_wire_traj_angle())
 
     def set_wires(self, wires_dict):
 
+        """set the parameters of all wires: wires_dict, list of dict (one per wire, keys as in wire.new_dict, radians)"""
         for i, wdict in enumerate(wires_dict):
             self.set_wire(i, wdict)
 
     def set_wires_deg(self, wires_dict):
 
+        """as set_wires, with the angles f1, f2 of each dict in degrees (the dicts are copied)"""
         for i in range(len(wires_dict)):
             wires_dict[i] = dict(wires_dict[i])
             wires_dict[i]['f1'] = math.radians(wires_dict[i]['f1'])
@@ -911,6 +965,10 @@ class StaticPointScan(object):
 
     def set_wires_fromfile(self, wire_files):
 
+        """Set the wires from files.
+
+        wire_files: str, path of one json file {'traj': {'u1', 'u2'}, 'wires': [dict, ...]} with angles in
+        degrees; or list of str, one wire file per wire (see wire.load_dict). Other types: nothing done."""
         if isinstance(wire_files, str):
 
             with open(wire_files, 'r') as pfile:
@@ -966,10 +1024,12 @@ class StaticPointScan(object):
 
     def set_wire_fromfile(self, wid, wire_file):
 
+        """set wire number wid (int) from a wire file (str, json or plain text, see wire.load_dict)"""
         self.set_wire(wid, mywire.load_dict(wire_file))
 
     def set_wire_traj(self, traj_dict):
 
+        """set the trajectory of all wires: traj_dict {'u1': float, 'u2': float} (radians)"""
         traj_dict = mywire.float_params(traj_dict)
 
         self.wire_traj.update(traj_dict)
@@ -979,6 +1039,7 @@ class StaticPointScan(object):
 
     def set_wire_traj_deg(self, traj_dict):
 
+        """set the trajectory of all wires: traj_dict {'u1', 'u2'} in degrees"""
         traj_dict = dict(traj_dict)
         traj_dict['u1'] = math.radians(traj_dict['u1'])
         traj_dict['u2'] = math.radians(traj_dict['u2'])
@@ -988,10 +1049,23 @@ class StaticPointScan(object):
     # Methods to get imaging parameters and raw/corrected images
     def get_img_dict(self):
 
+        """dict of the image properties (framedim, pixelsize, saturation, ..., offset), see init_detector"""
         return self.img_params
 
     def get_img_params(self, keys=None):
 
+        """Image properties.
+
+        Parameters
+        ----------
+        keys : list of str, optional
+            among 'framedim', 'pixelsize', 'saturation', 'fliprot', 'header', 'formatdata', 'description',
+            'file_extension', 'offset' (default: all).
+
+        Returns
+        -------
+        list, or a single value if one key
+            framedim is (nx, ny): numbers of pixels along X and Y (transposed LaueTools framedim)."""
         if keys is None:
             keys = ['framedim', 'pixelsize', 'saturation',
                     'fliprot', 'header', 'formatdata',
@@ -1005,10 +1079,12 @@ class StaticPointScan(object):
         return res
 
     def load_image(self, idx: int, exist: bool = False) -> np.ndarray:
+        """image of frame idx (int), array[x, y] (see get_image); used by preload_images_parallel"""
         print(f"Loading image {idx} in parallel")  # Debug line
         return self.get_image(idx, exist)
 
     def preload_images_parallel(self, indices: list, exist: bool = False) -> list:
+        """list of images (2D arrays [x, y]) of the frames in indices (list of int), read with threads"""
         with ThreadPoolExecutor() as executor:
             images = list(executor.map(self.load_image, indices))
         return images
@@ -1114,6 +1190,18 @@ class StaticPointScan(object):
             return img.transpose()
 
     def get_image_corr(self, idx: int, exist: bool = False) -> np.ndarray:
+        """Image corrected by the monitor.
+
+        Parameters
+        ----------
+        idx : int
+            frame (or index in img_idx_use if exist is True).
+        exist : bool
+
+        Returns
+        -------
+        ndarray, shape (framedim[0], framedim[1]), [x, y]
+            monitor_coeff[frame] * (image - img_offset) + img_offset (counts, pedestal kept)."""
         if exist:
             frame = self.img_idx_use[idx]
         else:
@@ -1125,6 +1213,7 @@ class StaticPointScan(object):
 
     def get_image_corr_old(self, idx:int, exist=False)->np.ndarray:
 
+        """former version of get_image_corr (no image cache), kept for comparison"""
         if exist:
             frame = self.img_idx_use[idx]
         else:
@@ -1134,14 +1223,20 @@ class StaticPointScan(object):
 
     def get_image_index(self, frame:int):
 
+        """image index (int) in the file name of a frame (int): imageFirstIndex + frame"""
         return self.img_idx0 + frame
 
     def get_image_filedir(self, frame:int):
 
+        """full path (str) of the image file of a frame (int)"""
         return os.path.join(self.img_folder, self.img_filenames[frame])
 
     def gen_image_filename(self, idx:int, relative=True, fullpath=True):
 
+        """Image file name.
+
+        idx: int, frame if relative is True, else image index of the file name. fullpath: True gives the path in
+        the image folder. Returns str."""
         if relative:
             idx = self.img_idx0 + idx
 
@@ -1289,6 +1384,7 @@ class StaticPointScan(object):
 
     def get_images_pixel_corr(self, xcam:int, ycam:int, halfboxsize=(1, 1), fun='mean'):
 
+        """as get_images_pixel, corrected by the monitor: 1D array (number_images,) of counts, pedestal kept"""
         return self.get_monitor() * (self.get_images_pixel(xcam=xcam,
                                                            ycam=ycam,
                                                            halfboxsize=halfboxsize,
@@ -1296,6 +1392,12 @@ class StaticPointScan(object):
 
     def get_images_tophat(self, step:int=1, verbose=0):
 
+        """Maximum over the frames 0, step, 2*step, ... of the monitor-corrected images.
+
+        Returns
+        -------
+        ndarray, shape (framedim[0], framedim[1]), [x, y]
+            pixel-wise maximum: every spot seen at any wire position (a 'top hat' image to find the spots)."""
         if verbose>0:
             print(f'In get_images_tophat with step={step}')
 
@@ -1309,11 +1411,14 @@ class StaticPointScan(object):
         return img0
 
     def preload_all_images(self):
+        """read all monitor-corrected images into self._all_images (dict frame -> 2D array [x, y]); memory: number_images full
+        frames"""
         self._all_images = {}
         for i in range(self.number_images):
             self._all_images[i] = self.get_image_corr(i)
 
     def get_images_tophat_allimages(self, step: int = 1, verbose: int = 0):
+        """as get_images_tophat, from the images kept in memory by preload_all_images"""
         if verbose > 0:
             print(f'In get_images_tophat with step={step}')
         if not hasattr(self, '_all_images'):
@@ -1328,6 +1433,7 @@ class StaticPointScan(object):
         return img0
 
     def profile_get_images_tophat(self, step: int = 1, verbose: int = 0):
+        """run get_images_tophat under cProfile, print the 20 most expensive calls, return its result"""
         pr = cProfile.Profile()
         pr.enable()
 
@@ -1344,6 +1450,7 @@ class StaticPointScan(object):
 
         return result
     def get_images_tophat_threaded(self, step: int = 1, verbose: int = 0):
+        """as get_images_tophat, images read with threads (all selected frames kept in memory)"""
         if verbose > 0:
             print(f'In get_images_tophat with step={step}')
 
@@ -1379,6 +1486,12 @@ class StaticPointScan(object):
 
     def clip_bbox(self, xy, hbs:Tuple[int]):
 
+        """Box of half size hbs = (hx, hy) pixels around xy = (x, y), clipped to the detector.
+
+        Returns
+        -------
+        xmin, xmax, ymin, ymax : int
+            slice limits (max excluded) on the axes of an image array [x, y]."""
         x, y = int(xy[0]), int(xy[1])
         hx, hy = hbs
 
@@ -1392,6 +1505,8 @@ class StaticPointScan(object):
     # Methods to manipulate the monitor
     def load_monitor(self):
 
+        """Compute the monitor according to self.monitor (None: ones; 'spec': counter of the scan file;
+        'detector': mean intensity in monitorROI) and the correction coefficients (update_img_corrcoeff)."""
         if self.monitor is None:
             self.print_msg("   no correction.")
             self.set_monitor_none()
@@ -1414,6 +1529,8 @@ class StaticPointScan(object):
 
     def get_monitor(self):
 
+        """correction coefficients of the frames (1D array, length number_images): image intensities above the
+        pedestal are multiplied by them; computed at the first call"""
         if not self.monitor_ready:
             self.load_monitor()
 
@@ -1421,10 +1538,12 @@ class StaticPointScan(object):
 
     def set_monitor_none(self):
 
+        """no monitor: monitor_val = ones (1D array, length number_images)"""
         self.monitor_val = np.ones(self.number_images)
 
     def set_monitor_spec(self):
 
+        """monitor_val from the scan file counter: counts / exposure (s) - monitor_offset (1D array, length number_images)"""
         expo = self.spec_expo if self.spec_expo > 0 else 1.0
 
         self.monitor_val = np.array(self.spec_monitor, dtype=np.double) / expo - self.monitor_offset
@@ -1440,6 +1559,7 @@ class StaticPointScan(object):
 
     def set_monitor_offset(self, value):
 
+        """set the monitor offset (float, counts per second) and update the correction coefficients"""
         self.monitor_offset = value
 
         self.update_img_corrcoeff()
@@ -1452,6 +1572,22 @@ class StaticPointScan(object):
 
     def fit_monitor_offset(self, nb_iter:int=10, setvalue:bool=False, plot:bool=False):
 
+        """Fit the monitor offset so that the monitor follows the mean detector intensity.
+
+        Parameters
+        ----------
+        nb_iter : int
+            iterations of calibration.fit_monitor_offset.
+        setvalue : bool
+            if True and the fit succeeds, use the fitted offset.
+        plot : bool
+            plot the detector intensity and the monitor.
+
+        Returns
+        -------
+        offset : float
+            fitted monitor offset (same unit as the counter values).
+        success : bool"""
         if not self.monitor_ready:
             self.load_monitor()
 
@@ -1516,12 +1652,25 @@ class StaticPointScan(object):
     # Methods to get scan profiles
     def get_profile_pixel_full(self, xycam:Iterable[int], halfboxsize:Tuple):
 
+        """Monitor-corrected intensity profile of one pixel over the whole scan.
+
+        xycam: (x, y) pixel; halfboxsize: (hx, hy), mean over the box (2*hx+1) x (2*hy+1).
+
+        Returns
+        -------
+        intensity : ndarray, shape (n_used,)
+            counts above the pedestal, for the frames whose image exists (img_idx_use).
+        positions : ndarray, shape (n_used,)
+            wire motor positions (mm) of these frames."""
         img = self.get_images_pixel_corr(xycam[0], xycam[1], halfboxsize) - self.img_offset
 
         return img[self.img_idx_use], self.wire_position[self.img_idx_use]
 
     def get_profile_pixel_centred(self, wire, xycam:Iterable[int], halfboxsize:Tuple, span=3):
 
+        """As get_profile_pixel_full, restricted to the wire positions around the shadow of wire ``wire`` (int)
+        on the pixel: from (first tangent - span * R) to (last tangent + span * R). Returns (intensity, positions),
+        1D arrays."""
         img, pw = self.get_profile_pixel_full(xycam, halfboxsize)
 
         p0 = self.calc_wire_intersect_ray(wire, *xycam)
@@ -1582,6 +1731,8 @@ class StaticPointScan(object):
 
     def get_profile_manypixels_full_old(self, xycam, halfboxsize):
 
+        """former version of get_profile_manypixels_full (sequential): returns I, pw, arrays of shape
+        (n_pixels, n_used)"""
         pw = np.array([np.array(self.wire_position) for _ in xycam])
 
         # Initialize the output array
@@ -1714,6 +1865,21 @@ class StaticPointScan(object):
 
     def calc_wire_range_scan(self, wire=0, ysrc=0, span='outer'):
 
+        """Range of detector rows covered by the shadow of a wire during the scan, at the central column.
+
+        Parameters
+        ----------
+        wire : int or CircularWire
+        ysrc : float
+            depth of the source along the beam (mm).
+        span : str
+            'outer': rows shadowed at some time of the scan; 'inner': rows shadowed by the whole wire
+            (both tangents) at some time.
+
+        Returns
+        -------
+        y0, y1 : float
+            Ycam limits (pixels)."""
         if isinstance(wire, int):
             wire = self.wire[wire]
 
@@ -1742,10 +1908,12 @@ class StaticPointScan(object):
 
     def calc_wire_range_scan_int(self, wire=0, ysrc=0):
 
+        """calc_wire_range_scan with span='inner'"""
         return self.calc_wire_range_scan(wire, ysrc, span='inner')
 
     def calc_wire_range_scan_ext(self, wire=0, ysrc=0):
 
+        """calc_wire_range_scan with span='outer'"""
         return self.calc_wire_range_scan(wire, ysrc, span='outer')
 
     def calc_wires_range_shadow(self, frame, ysrc=0, xcam=None):
@@ -1791,10 +1959,14 @@ class StaticPointScan(object):
 
     def calc_wires_position(self, frame, offset=0):
 
+        """list (one per wire) of the coordinates (x, y, z) (mm) of the wire axis reference point at frame (int);
+        offset (mm) is added to the motor position"""
         return [self.calc_wire_position(i_w, frame, offset) for i_w in range(self.wire_qty)]
 
     def calc_wire_position(self, i_wire:int, frame:int, offset=0):
 
+        """coordinates (x, y, z) (floats, mm) of the axis reference point of wire i_wire (int) at frame (int),
+        motor position + offset (mm)"""
         return self.wire[i_wire].calc_position(self.wire_position[frame] + offset)
 
     def calc_wire_intersect_ray(self, wire, xcam:int, ycam:int, ysrc=0):
@@ -1824,6 +1996,7 @@ class StaticPointScan(object):
 
     # Methods to print and plot
     def print_msg(self, msg, fmt=None, mode='I'):
+        """Print '[scan] ' + msg if verbose; fmt: tuple of values for msg.format; mode 'F' raises ScanError instead"""
         if self.verbose:
 
             if type == 'F':
@@ -1847,6 +2020,8 @@ class StaticPointScan(object):
                 print(msg)
 
     def plot_image(self, idx, img=None):
+        """matplotlib figure of an image (frame idx, or the 2D array img [x, y]); colour scale from the
+        pedestal to mean + 4 std of the first image"""
         print('in plot_image in point.py')
         if img is None:
             img = self.get_image(idx)
@@ -1872,6 +2047,7 @@ class StaticPointScan(object):
 
     def plot_monitor(self, fig=None, fontsize=14):
 
+        """plot the monitor values and the correction coefficients - 1 versus image index (in fig, or a new figure)"""
         if not self.monitor_ready:
             self.load_monitor()
 
@@ -1904,6 +2080,7 @@ class StaticPointScan(object):
 
     def plot_monitor_corrected(self, fig=None, fontsize:int=14):
 
+        """plot raw and corrected intensity profiles of 9 pixels (x, y in 500, 1000, 1500) versus image index"""
         if not self.monitor_ready:
             self.load_monitor()
 
@@ -1968,6 +2145,7 @@ class PointScan(StaticPointScan):
 
     def update_setup(self, scan_dict:Dict):
 
+        """update 'CCDType' and 'detCalib' from scan_dict (dict) and reload the detector and the images"""
         self.update_input(scan_dict, ['CCDType', 'detCalib'])
 
         self.init_detector()
@@ -1975,12 +2153,15 @@ class PointScan(StaticPointScan):
 
     def update_wire(self, scan_dict:Dict):
 
+        """update 'wire' and 'wireTrajAngle' (degrees) from scan_dict (dict) and rebuild the wires"""
         self.update_input(scan_dict, ['wire', 'wireTrajAngle'])
 
         self.init_wire()
 
     def update_spec(self, scan_dict:Dict):
 
+        """update the scan file keys ('specFile', 'scanNumber', 'scanCmd', 'filetype', 'hdf5scanId') from
+        scan_dict (dict), then reload scan, images and monitor"""
         self.update_input(scan_dict, ['specFile', 'scanNumber', 'scanCmd', 'filetype', 'hdf5scanId'])
 
         self.init_spec()
@@ -1989,6 +2170,8 @@ class PointScan(StaticPointScan):
 
     def update_data(self, scan_dict:Dict):
 
+        """update the image keys ('imageFolder', 'imagePrefix', 'imageFirstIndex', 'imageDigits') from
+        scan_dict (dict), then reload images and monitor"""
         self.update_input(scan_dict, ['imageFolder', 'imagePrefix', 'imageFirstIndex', 'imageDigits'])
 
         self.init_data()
@@ -1996,12 +2179,14 @@ class PointScan(StaticPointScan):
 
     def update_mon(self, scan_dict):
 
+        """update the monitor keys ('monitor', 'monitorROI', 'monitorOffset', 'imageOffset') from scan_dict (dict)"""
         self.update_input(scan_dict, ['monitor', 'monitorROI', 'monitorOffset', 'imageOffset'])
 
         self.init_mon()
 
     def update_input(self, scan_dict:Dict, keys=None):
 
+        """copy the keys (list of str; all if None) of scan_dict (dict) into self.input"""
         if keys is None:
 
             self.input.update(scan_dict)
@@ -2013,11 +2198,13 @@ class PointScan(StaticPointScan):
 
     # overloaded functions
     def goto_centre(self):
+        """nothing for a single point (LineScan and MeshScan move to the central point)"""
         pass
 
     # Methods to load from file and save to file
     def load(self, fname, directory=""):
 
+        """read a .scan file (json; fname str, in directory) and update everything; returns the dict read"""
         self.print_msg("Loading scan from: {}", fmt=fname)
 
         dat = load_scan_dict(fname, directory)
@@ -2028,6 +2215,7 @@ class PointScan(StaticPointScan):
 
     def save(self, fname, directory=""):
 
+        """write the scan (to_dict()) to a .scan file (json; fname str, in directory)"""
         self.print_msg("Saving scan to: {}", fmt=fname)
 
         dat = self.to_dict()
@@ -2036,6 +2224,10 @@ class PointScan(StaticPointScan):
 
     def to_dict(self, part="all"):
 
+        """Scan as a dict, the format of the .scan files.
+
+        part: 'setup', 'wire', 'spec', 'data', 'mon' or 'all' (keys of new_scan_dict, plus 'localhdf5file',
+        'fullcommand', 'scantype', 'filetype'). Wire angle in degrees."""
         dict_res = {'type':"point"}
 
         if part in ("setup", "all"):
@@ -2082,6 +2274,23 @@ class PointScan(StaticPointScan):
 def extract_pixels_for_image(idx, xycam, halfboxsize, self_ref):
 
     # Load the image
+    """Worker of get_profile_manypixels_full (multiprocessing).
+
+    Parameters
+    ----------
+    idx : int
+        frame.
+    xycam : sequence of (x, y)
+        pixels, length n_pixels.
+    halfboxsize : (hx, hy)
+        box half sizes (pixels).
+    self_ref : StaticPointScan
+
+    Returns
+    -------
+    idx : int
+    values : list of float, length n_pixels
+        mean monitor-corrected intensity in the box of each pixel."""
     img = self_ref.get_image_corr(idx)
 
     # Prepare region indices for all xycam positions

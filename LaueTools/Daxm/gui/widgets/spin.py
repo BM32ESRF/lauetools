@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython integer spin controls (DAXM GUI): spin control, labelled spin, pair of spins (interval), spin with slider."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -18,6 +15,8 @@ USE_WXSPINCTRL = False
 class MySpinCtrl(wx.BoxSizer):
 
     # Constructors
+    """Integer spin control (wx.BoxSizer of a text field and up/down buttons, repeat when held) with int
+    values within [min, max]; notifies the callbacks bound with Bind(wx.EVT_SPINCTRL, callback)."""
     def __init__(self, parent, id=wx.ID_ANY, value="", pos=wx.DefaultPosition, size=wx.DefaultSize,
                  style=wx.TE_PROCESS_ENTER, min=0, max=100, initial=0, name="wxSpinCtrl"):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
@@ -45,6 +44,7 @@ class MySpinCtrl(wx.BoxSizer):
     def Create(self, parent, id=wx.ID_ANY, value="", pos=wx.DefaultPosition, size=wx.DefaultSize,
                  style=wx.TE_PROCESS_ENTER, min=0, max=100, initial=0, name="wxSpinCtrl"):
 
+        """build the text field and the buttons (arguments as the constructor)"""
         self._parent = parent
         self._status = True
         self._timer_down = wx.Timer(parent)
@@ -82,26 +82,33 @@ class MySpinCtrl(wx.BoxSizer):
 
     # Getters
     def GetBase(self):
+        """10 (decimal)"""
         return 10
 
     def GetMax(self):
+        """upper limit (int)"""
         return self.Max
 
     def GetMin(self):
+        """lower limit (int)"""
         return self.Min
 
     def GetRange(self):
+        """(min, max) (int)"""
         return self.Min, self.Max
 
     def GetValue(self):
+        """current value (int)"""
         return self.Value
 
     # Setters
     def SetBase(self, base):
+        """not supported: returns False"""
         return False
 
     def SetMax(self, maxVal):
 
+        """set the upper limit (int); the value is clipped"""
         self.Max = maxVal
 
         if self.Value > maxVal:
@@ -114,6 +121,7 @@ class MySpinCtrl(wx.BoxSizer):
 
     def SetMin(self, minVal):
 
+        """set the lower limit (int); the value is clipped"""
         self.Min = minVal
 
         if self.Value < minVal:
@@ -126,6 +134,7 @@ class MySpinCtrl(wx.BoxSizer):
 
     def SetRange(self, minVal, maxVal):
 
+        """set (minVal, maxVal) (int); None keeps a limit"""
         if minVal is None:
             minVal = self.Min
 
@@ -140,10 +149,12 @@ class MySpinCtrl(wx.BoxSizer):
 
     def SetSelection(self, from_, to_):
 
+        """select the characters from_ to to_ of the text field"""
         self._text.SetSelection(from_, to_)
 
     def SetValue(self, value=None):
 
+        """set the value (int, clipped to the range; None: redisplay the current value)"""
         if value is None:
 
             value = self.Value
@@ -287,6 +298,7 @@ class MySpinCtrl(wx.BoxSizer):
 
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self._status=status
 
         self._text.Enable(status)
@@ -296,6 +308,7 @@ class MySpinCtrl(wx.BoxSizer):
     # Outside bindings
     def Bind(self, event, callback):
 
+        """register callback for wx.EVT_SPINCTRL (other events ignored)"""
         if event == wx.EVT_SPINCTRL:
             self._observers.append(callback)
 
@@ -313,6 +326,7 @@ else:
 
 class LabelSpinCtrl(wx.BoxSizer):
 
+    """label and MySpinCtrl. label (str), min, max, initial (int), size: of the text field"""
     def __init__(self, parent, label="", min=0, max=100, initial=0, size=wx.DefaultSize):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -325,30 +339,38 @@ class LabelSpinCtrl(wx.BoxSizer):
         self.Add(self._spin, 0, wx.ALIGN_CENTER_VERTICAL)
 
     def GetValue(self):
+        """value (int)"""
         return self._spin.GetValue()
 
     def SetValue(self, value):
+        """set the value (int)"""
         self._spin.SetValue(value)
 
     def SetMin(self, minVal):
+        """set the lower limit (int)"""
         self._spin.SetMin(minVal)
 
     def SetMax(self, maxVal):
+        """set the upper limit (int)"""
         self._spin.SetMax(maxVal)
 
     def Bind_to(self, callback):
+        """register callback(event) for the changes (wx.EVT_SPINCTRL)"""
         self._spin.Bind(wx.EVT_SPINCTRL, callback)
 
     def Enable(self, status=True):
+        """enable (True) or disable (False) the widget"""
         self._spin.Enable(status)
 
     def ForceNotify(self):
         # cleaner way ?
+        """call the callbacks as if the user had changed the value"""
         self._spin._Notify()
 
 
 class LabelTwoSpinsCtrl(wx.BoxSizer):
 
+    """label and two spins giving an interval [low, high] within bounds [min, max] (ints)"""
     def __init__(self, parent, label, value, bounds, size=(-1, -1)):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -372,26 +394,31 @@ class LabelTwoSpinsCtrl(wx.BoxSizer):
 
     def OnChange1(self, event):
 
+        """take the new low value"""
         val = [self.spin1.GetValue(), self.GetValue()[1]]
 
         self._SetValue(val)
 
     def OnChange2(self, event):
 
+        """take the new high value"""
         val = [self.GetValue()[0], self.spin2.GetValue()]
 
         self._SetValue(val)
 
     def GetValue(self):
 
+        """[low, high]"""
         return self.value
 
     def GetBounds(self):
 
+        """[min, max]"""
         return self.range
 
     def SetValue(self, val):
 
+        """set [low, high] if low <= high"""
         if val[0] <= val[1]:
 
             self.value = val
@@ -421,6 +448,7 @@ class LabelTwoSpinsCtrl(wx.BoxSizer):
 
     def SetBounds(self, minval=None, maxval=None):
 
+        """set the bounds minval, maxval (None: unchanged); the interval is clipped"""
         if minval is None:
             minval = self.range[0]
 
@@ -445,10 +473,12 @@ class LabelTwoSpinsCtrl(wx.BoxSizer):
 
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (callback(widget))"""
         self._observers.append(callback)
 
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self.spin1.Enable(status)
 
         self.spin2.Enable(status)
@@ -456,6 +486,7 @@ class LabelTwoSpinsCtrl(wx.BoxSizer):
 
 class SpinSliderCtrl(wx.BoxSizer):
 
+    """label, integer spin and slider kept in step. min, max, initial (int)"""
     def __init__(self, parent, label, min, max, initial, size=(-1, -1), style=wx.SL_HORIZONTAL):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -475,13 +506,16 @@ class SpinSliderCtrl(wx.BoxSizer):
         self._slider.Bind(wx.EVT_SLIDER, self._OnChangeValueSlider)
 
     def GetValue(self):
+        """value (int)"""
         return self._spin.GetValue()
 
     def SetValue(self, val):
+        """set the value (int) of the spin and the slider"""
         self._spin.SetValue(val)
         self._slider.SetValue(val)
 
     def SetMinValue(self, minval):
+        """set the lower limit (int); disabled when min == max"""
         value = self.GetValue()
 
         self._spin.SetRange(minval, None)
@@ -493,6 +527,7 @@ class SpinSliderCtrl(wx.BoxSizer):
             self._Notify()
 
     def SetMaxValue(self, maxval):
+        """set the upper limit (int); disabled when min == max"""
         value = self.GetValue()
 
         self._spin.SetRange(None, maxval)
@@ -504,6 +539,7 @@ class SpinSliderCtrl(wx.BoxSizer):
             self._Notify()
 
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user (callback(event))"""
         self._observers.append(callback)
 
     def _OnChangeValueSpin(self, event):
@@ -521,6 +557,7 @@ class SpinSliderCtrl(wx.BoxSizer):
             callback(self)
 
     def Enable(self, status):
+        """enable (True) or disable (False) the widget"""
         self._spin.Enable(status)
         self._slider.Enable(status)
 

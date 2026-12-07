@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython float spin controls (DAXM GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -16,6 +13,8 @@ from LaueTools.Daxm.gui.widgets.spin import USE_WXSPINCTRL
 class MySpinCtrlDouble(wx.BoxSizer):
 
     # Constructors
+    """Float spin control (wx.BoxSizer of a text field and up/down buttons, repeat when held) with float
+    values within [min, max]; notifies the callbacks bound with Bind(wx.EVT_SPINCTRLDOUBLE, callback)."""
     def __init__(self, parent, id=wx.ID_ANY, value="", pos=wx.DefaultPosition, size=wx.DefaultSize,
                  style=wx.TE_PROCESS_ENTER, min=0, max=100, initial=0, inc=1, name="wxSpinCtrl"):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
@@ -43,6 +42,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
     def Create(self, parent, id=wx.ID_ANY, value="", pos=wx.DefaultPosition, size=wx.DefaultSize,
                  style=wx.TE_PROCESS_ENTER, min=0, max=100, initial=0, inc=1, name="wxSpinCtrlDouble"):
 
+        """build the text field and the buttons (arguments as the constructor)"""
         self._parent = parent
         self._status = True
         self._timer_down = wx.Timer(parent)
@@ -80,26 +80,33 @@ class MySpinCtrlDouble(wx.BoxSizer):
 
     # Getters
     def GetDigits(self):
+        """number of decimals shown (int)"""
         return self.Digits
 
     def GetIncrement(self):
+        """step of the buttons (float)"""
         return self.Increment
 
     def GetMax(self):
+        """upper limit (float)"""
         return self.Max
 
     def GetMin(self):
+        """lower limit (float)"""
         return self.Min
 
     def GetRange(self):
+        """(min, max) (float)"""
         return self.Min, self.Max
 
     def GetValue(self):
+        """current value (float)"""
         return self.Value
 
     # Setters
     def SetDigits(self, digits=None):
 
+        """set the number of decimals (int > 0; None: current); ValueError otherwise"""
         if digits is None:
             digits = self.Digits
 
@@ -111,10 +118,12 @@ class MySpinCtrlDouble(wx.BoxSizer):
         self.SetValue()
 
     def SetIncrement(self, inc):
+        """set the step of the buttons (float)"""
         self.Increment = float(inc)
 
     def SetMax(self, maxVal):
 
+        """set the upper limit (float); the value is clipped"""
         self.Max = float(maxVal)
 
         if self.Value > maxVal:
@@ -123,6 +132,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
 
     def SetMin(self, minVal):
 
+        """set the lower limit (float); the value is clipped"""
         self.Min = float(minVal)
 
         if self.Value < minVal:
@@ -131,6 +141,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
 
     def SetRange(self, minVal, maxVal):
 
+        """set (minVal, maxVal) (float); None keeps a limit"""
         if minVal is None:
             minVal = self.Min
 
@@ -145,6 +156,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
 
     def SetValue(self, value=None):
 
+        """set the value (float, clipped to the range; None: redisplay the current value)"""
         if value is None:
 
             value = self.Value
@@ -275,6 +287,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
 
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self._status=status
 
         self._text.Enable(status)
@@ -284,6 +297,7 @@ class MySpinCtrlDouble(wx.BoxSizer):
     # Outside bindings
     def Bind(self, event, callback):
 
+        """register callback for wx.EVT_SPINCTRLDOUBLE (other events ignored)"""
         if event == wx.EVT_SPINCTRLDOUBLE:
             self._observers.append(callback)
 
@@ -301,6 +315,7 @@ else:
 
 class LabelSpinCtrlDouble(wx.BoxSizer):
 
+    """label and MySpinCtrlDouble. label (str), min, max, initial, inc (float), size of the text field"""
     def __init__(self, parent, label="", min=0, max=100, initial=0, inc=1, size=wx.DefaultSize):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -315,24 +330,30 @@ class LabelSpinCtrlDouble(wx.BoxSizer):
         self.SetDigits()
 
     def GetValue(self):
+        """value (float)"""
         return self._spin.GetValue()
 
     def SetValue(self, value):
+        """set the value (float)"""
         self._spin.SetValue(float(value))
 
     def SetMin(self, minVal):
+        """set the lower limit (float)"""
         self._spin.SetMin(float(minVal))
 
     def SetMax(self, maxVal):
+        """set the upper limit (float)"""
         self._spin.SetMax(float(maxVal))
 
     def SetIncrement(self, inc):
+        """set the step (float) and the matching number of decimals"""
         self._spin.SetIncrement(inc)
 
         self.SetDigits()
 
     def SetDigits(self, digits = None):
 
+        """set the number of decimals (int; None: from the step)"""
         if digits is None:
             # automatically set number of digits
             for i in range(8):
@@ -344,9 +365,11 @@ class LabelSpinCtrlDouble(wx.BoxSizer):
             self._spin.SetDigits(digits)
 
     def Bind_to(self, callback):
+        """register callback(event) for the changes (wx.EVT_SPINCTRLDOUBLE)"""
         self._spin.Bind(wx.EVT_SPINCTRLDOUBLE, callback)
 
     def Enable(self, status=True):
+        """enable (True) or disable (False) the widget"""
         self._spin.Enable(status)
 
 

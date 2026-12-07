@@ -157,6 +157,7 @@ class MapGrid:
 
     @property
     def step(self) -> float:
+        """grid step (float, microns): the larger of dx and dy"""
         return max(self.dx, self.dy)
 
     def nearest(self, x_um: float, y_um: float) -> Tuple[int, float]:
@@ -766,6 +767,7 @@ def obs_in_depth_ranges(obs, depth_ranges: Optional[Dict[str, Tuple[Optional[flo
 
 
 def fit_folder_name(material: str, suffix: str = '') -> str:
+    """name of the folder of the .fit files of a material: 'fitfiles_{material}' or 'fitfiles_{material}_{suffix}'"""
     return f'fitfiles_{material}' + (f'_{suffix}' if suffix else '')
 
 

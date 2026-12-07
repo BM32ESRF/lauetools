@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython box of the DAXM GUI: detector type and calibration (.det file or values typed in)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -20,6 +17,8 @@ from LaueTools.Daxm.gui.widgets.combobox import LabelComboBox
 class InputDetector(wx.StaticBoxSizer):
 
     # Constructors
+    """Box 'Detector': detector name (key of dict_LaueTools.dict_CCD) and geometry (.det file or user-defined
+    distance, Xcen, Ycen, xbet, xgam). parent: wx window; label: title."""
     def __init__(self, parent, label="Detector"):
         mainbox = wx.StaticBox(parent, wx.ID_ANY, label)
 
@@ -47,6 +46,7 @@ class InputDetector(wx.StaticBoxSizer):
     def Create(self):
 
         # widgets
+        """build the widgets and the layout of the box"""
         self.ccd_cbx = LabelComboBox(self._parent, label="Name:  ", value="sCMOS", choices=dlt.dict_CCD.keys())
 
         self.geo_fs = FileSelectOpen(self._parent, "Parameter file:", "",
@@ -94,11 +94,14 @@ class InputDetector(wx.StaticBoxSizer):
 
     def Init(self):
 
+        """user-defined values by default"""
         self.SetManual(True)
 
     # Getters
     def GetValue(self):
 
+        """(label, params): detector name (str) and either the .det file path (str) or [distance (mm), xcen, ycen
+        (pixel), xbet, xgam (deg), pixelsize (mm)] when user-defined or no file"""
         label = self.ccd_cbx.GetValue()
 
         if self.IsManual() or self.geo_fs.IsBlank():
@@ -116,11 +119,13 @@ class InputDetector(wx.StaticBoxSizer):
         return label, params
 
     def IsManual(self):
+        """True if the values are user-defined"""
         return self.manual_chk.IsChecked()
 
     # Setters
     def SetValue(self, label, params):
 
+        """set the detector name (str) and params: .det file path (str) or list [distance, xcen, ycen, xbet, xgam, ...]"""
         self.ccd_cbx.SetValue(label)
 
         if isinstance(params, str):
@@ -139,6 +144,7 @@ class InputDetector(wx.StaticBoxSizer):
 
     def SetManual(self, value):
 
+        """user-defined values (True) or .det file (False)"""
         value = bool(value)
 
         self.manual_chk.SetValue(value)
@@ -153,6 +159,9 @@ class InputDetector(wx.StaticBoxSizer):
 
     def SetParams(self, params=None):
 
+        """Show params [distance, xcen, ycen, xbet, xgam, ...] (default: read from the .det file).
+
+        Note: the xbet and xgam fields are filled with each other's value."""
         if params is None and not self.geo_fs.IsBlank():
             params, _ = rwa.readfile_det(self.geo_fs.GetValue(), nbCCDparameters=6, verbose=0)
 
@@ -167,11 +176,13 @@ class InputDetector(wx.StaticBoxSizer):
 
     def SetDefaultDir(self, default_dir):
 
+        """default folder (str) of the file dialog"""
         self.geo_fs.SetDefaultDir(default_dir)
 
     # Event handlers
     def OnToggleManual(self, event):
 
+        """switch user-defined / file, update the values, notify"""
         self.SetManual(event.IsChecked())
 
         self.SetParams()
@@ -180,26 +191,31 @@ class InputDetector(wx.StaticBoxSizer):
 
     def OnSelectFile(self, event):
 
+        """read the chosen .det file, notify"""
         self.SetParams()
 
         self.Notify()
 
     def OnModifyParam(self, event):
+        """notify"""
         self.Notify()
 
     # Binders
     def Bind_to(self, callback):
 
+        """register callback(box), called at each change made by the user (observer pattern; see Notify)"""
         self._observers.append(callback)
 
     def Notify(self):
 
+        """call the registered callbacks with this box as argument"""
         for callback in self._observers:
             callback(self)
 
     # Appearance
     def Enable(self, enable=True):
 
+        """enable (True) or disable all the widgets"""
         self.ccd_cbx.Enable(enable)
         self.manual_chk.Enable(enable)
 

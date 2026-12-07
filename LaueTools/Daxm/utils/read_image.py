@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Reading of DAXM images: file names (prefix + zero-padded index + extension), line subfolders of mesh
+scans, rectangles of images."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -20,9 +19,12 @@ from LaueTools.Daxm.utils.num import is_int
 from typing import List, Dict, Tuple, Union
 
 class tuple_2int(Tuple[int, int]):
+    """type hint: tuple of two int"""
     pass
 
 def split_filename(filename:str)->str:
+    """Parts of an image file name: (prefix, index, extension) as strings, e.g. 'img_0012.tif' gives
+    ('img_', '0012', 'tif')."""
     rule = re.compile(u'([a-zA-Z_0-9]+)\.(\d+)(\S+)')#,add argument flags=re.LOCALE  for python2!!
 
     parts = rule.findall(filename[::-1])[0]
@@ -32,11 +34,13 @@ def split_filename(filename:str)->str:
 
 def sprintf_filename(prefix:str, idx:int, extension:str, ndigits:int=4)->str:
 
+    """image file name prefix + idx zero-padded to ndigits + '.' + extension (str)"""
     return prefix + str(idx).zfill(ndigits) + '.' + extension
 
 
 def test_filename(prefix:str, idx:int, extension:str='tif', ndigits=4, folder:str='')->str:
 
+    """True if the image file prefix + idx (ndigits) + '.' + extension exists in folder"""
     filename = sprintf_filename(prefix, idx, extension, ndigits)
 
     return os.path.isfile(os.path.join(folder, filename))
@@ -44,6 +48,7 @@ def test_filename(prefix:str, idx:int, extension:str='tif', ndigits=4, folder:st
 
 def ccd_to_extension(CCDLabel:str)->str:
 
+    """file extension (str) of the images of detector CCDLabel (dict_LaueTools.dict_CCD)"""
     return dlt.dict_CCD[CCDLabel][-1]
 
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Spot search on DAXM images used by ScanReconstructor.set_regions_fromsearch: threshold with background
+estimation (apply_threshold, calc_background), boxes around the spots, 2D Gaussian fit of a spot.
 
-"""
+Images are 2D arrays [x, y] as the scan images."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -201,6 +202,10 @@ def calc_background(img, max_size=100, min_size=3, thr=20, erode=2, dilate=2):
 # -------------------------------- Bounding box and filtering -------------------------------
 def draw_bbox(img, mask, merge=True):
 
+    """Boxes around the regions of a mask.
+
+    img: ndarray 2D (not used); mask: ndarray of bool; merge: merge the boxes (see props_merge). Returns
+    (peaks_xy, peaks_hbs): arrays (n, 2) of int, box centres and half sizes (pixels)."""
     props = mask_to_props(img, mask)
 
     props = props_merge(props, merge)
@@ -210,6 +215,7 @@ def draw_bbox(img, mask, merge=True):
 
 def mask_to_props(img, mask):
 
+    """labelled regions of mask (bool 2D) as skimage RegionProperties, sorted by increasing box area; img not used"""
     props = measure.regionprops(measure.label(mask))
 
     bsize = [int((prop.bbox[2] - prop.bbox[0]) * (prop.bbox[3] - prop.bbox[1])) for prop in props]
@@ -221,6 +227,10 @@ def mask_to_props(img, mask):
 
 def props_merge(props, merge=False):
 
+    """Drop the regions whose box lies inside a larger box; with merge, fill the boxes and label again.
+
+    Note: the merge branch uses a variable mask that is not defined in this function (NameError when merge is
+    True and there are regions)."""
     new_props = []
     for i in range(len(props)):
         test = True
@@ -247,6 +257,7 @@ def props_merge(props, merge=False):
 
 def props_to_bbox(props):
 
+    """(peaks_xy, peaks_hbs): arrays (n, 2) of int, centres and half sizes (pixels) of the boxes of the regions"""
     peaks_xy, peaks_hbs = [], []
 
     if len(props):
@@ -263,6 +274,23 @@ def props_to_bbox(props):
 
 #------------------------ Peak fitting -------------------------------
 def blob_fit(img, xy, hbs, isotropic=False):
+    """Fit of a spot by a 2D Gaussian (moments if the fit fails).
+
+    Parameters
+    ----------
+    img : ndarray 2D
+    xy : (i, j)
+        centre pixel (array indices).
+    hbs : (hi, hj)
+        half sizes of the box (pixels).
+    isotropic : bool
+        one sigma instead of major/minor sigmas and angle.
+
+    Returns
+    -------
+    params : ndarray or list
+        [centre i, centre j (image indices), FWHM major, FWHM minor (pixels, 2.355 sigma), angle (rad, modulo
+        pi), amplitude, pedestal, integrated intensity above the pedestal]."""
     blob, x0, y0 = roi(img, xy, hbs)
 
     optim_res = blob_fit_gaussian(blob, isotropic=isotropic)
@@ -291,6 +319,15 @@ def blob_fit(img, xy, hbs, isotropic=False):
 
 
 def blob_moments(blob, x0=0, y0=0, threshold=True):
+    """Centroid, widths and orientation of a blob from its image moments.
+
+    blob: ndarray 2D; x0, y0: offsets added to the centre; threshold: subtract the 88th percentile first.
+
+    Returns
+    -------
+    list : [xc, yc, sigma major, sigma minor (pixels), theta (rad), total intensity]
+        xc is the centroid along the second array axis, yc along the first (note: blob_fit adds the first-axis
+        offset to xc)."""
     if threshold:
         thr = np.percentile(blob, 88)  # assuming normal distribution in a 6*std window
         blob = np.where(blob > thr, blob - thr, 0)
@@ -326,6 +363,20 @@ def blob_moments(blob, x0=0, y0=0, threshold=True):
 
 def blob_fit_gaussian(blob, params0=None, bounds=None, isotropic=False):
 
+    """Least-squares fit of a 2D Gaussian on a blob.
+
+    Parameters
+    ----------
+    blob : ndarray 2D
+    params0 : list, optional
+        [x_cen, y_cen, sigma_maj, sigma_min, theta, amplitude, pedestal]; default from blob_moments.
+    bounds : (lb, ub), optional
+    isotropic : bool
+        fit [x_cen, y_cen, sigma, amplitude, pedestal] with gaussian2d_iso.
+
+    Returns
+    -------
+    scipy OptimizeResult (x: fitted parameters, success)."""
     if params0 is None:
         params0 = blob_moments(blob, threshold=True)
         params0.append(0)  # pedestal parameter
@@ -372,6 +423,8 @@ def blob_fit_gaussian(blob, params0=None, bounds=None, isotropic=False):
 
 # -------------------------------- utils -------------------------------
 def roi(img, xy, hbs):
+    """Sub-image img[x0:x1, y0:y1] (float) of the box of half sizes hbs around xy (array indices), clipped to the
+    image; returns (array, x0, y0) with the offsets of the box."""
     x0 = max(xy[0] - hbs[0], 0)
     y0 = max(xy[1] - hbs[1], 0)
     x1 = min(xy[0] + hbs[0] + 1, img.shape[0])
@@ -382,6 +435,8 @@ def roi(img, xy, hbs):
 
 def gaussian2d(x_cen, y_cen, sigma_maj, sigma_min, theta, amplitude, pedestal):
     # pre-compute rotated centre
+    """Function f(x, y) of an elliptic 2D Gaussian: centre (x_cen, y_cen), sigmas sigma_maj, sigma_min (pixels),
+    rotation theta (rad), amplitude and pedestal (counts). x, y: scalars or arrays of the same shape."""
     rcen_x = x_cen * np.cos(theta) - y_cen * np.sin(theta)
     rcen_y = x_cen * np.sin(theta) + y_cen * np.cos(theta)
 
@@ -396,6 +451,7 @@ def gaussian2d(x_cen, y_cen, sigma_maj, sigma_min, theta, amplitude, pedestal):
 def gaussian2d_iso(x_cen, y_cen, sigma, amplitude, pedestal):
     # pre-compute rotated centre
 
+    """Function f(x, y) of an isotropic 2D Gaussian: centre (x_cen, y_cen), sigma (pixels), amplitude, pedestal."""
     def fun(x, y):
         xp = x - x_cen
         yp = y - y_cen
@@ -405,6 +461,7 @@ def gaussian2d_iso(x_cen, y_cen, sigma, amplitude, pedestal):
 
 
 def vprint(msg, verbose=False):
+    """print msg if verbose"""
     if verbose:
         print(msg)
 
@@ -418,7 +475,7 @@ if __name__ == "__main__":
     import matplotlib.pyplot as mplp
 
 
-    fifi = "/home/renversa/Research/data/blobsearch/test.tif"
+    fifi = "/home/user/my_project/blobsearch/test.tif"
 
     img, _, _ = rimg.readCCDimage(fifi, CCDLabel='sCMOS')
     img = np.transpose(img)

@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython text fields with a label (DAXM GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -17,6 +14,7 @@ COLOR_READONLY = wx.Colour(225, 225, 225)
 
 class LabelTxtCtrlEnter(wx.BoxSizer):
 
+    """label and text field; the value is taken when Enter is pressed (callbacks bound with Bind_to)"""
     def __init__(self, parent, label, value, style=0):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -39,10 +37,12 @@ class LabelTxtCtrlEnter(wx.BoxSizer):
 
     def GetValue(self):
 
+        """current value"""
         return self.value
 
     def SetValue(self, val):
 
+        """set the value (shown as str)"""
         self.value = val
 
         if not self._text.IsEditable():
@@ -63,14 +63,17 @@ class LabelTxtCtrlEnter(wx.BoxSizer):
         self._Notify()
 
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user"""
         self._observers.append(callback)
 
     def SetEditable(self, status=True):
 
+        """editable (True) or read only"""
         self._text.SetEditable(status)
 
     def Enable(self, status=True):
 
+        """enable (True) or disable (False) the widget"""
         self._text.Enable(status)
 
     def _OnTextEnter(self, event):
@@ -89,6 +92,7 @@ class LabelTxtCtrlEnter(wx.BoxSizer):
 
 class LabelTxtCtrl(wx.BoxSizer):
     
+    """label and text field; the value is taken when Enter is pressed (callbacks bound with Bind_to)"""
     def __init__(self, parent, label, value, style=wx.TE_PROCESS_ENTER):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
         
@@ -112,10 +116,12 @@ class LabelTxtCtrl(wx.BoxSizer):
 
     def GetValue(self):
 
+        """current value"""
         return self.value
 
     def SetValue(self, val):
 
+        """set the value (shown as str)"""
         self.value = val
 
         if not self._text.IsEditable():
@@ -136,14 +142,17 @@ class LabelTxtCtrl(wx.BoxSizer):
         self._Notify()
 
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user"""
         self._observers.append(callback)
 
     def SetEditable(self, status=True):
 
+        """editable (True) or read only"""
         self._text.SetEditable(status)
 
     def Enable(self, status=True):
                 
+        """enable (True) or disable (False) the widget"""
         self._text.Enable(status)
 
     def _OnTextEnter(self, event):
@@ -162,6 +171,8 @@ class LabelTxtCtrl(wx.BoxSizer):
 
 class LabelTxtCtrlNum(wx.BoxSizer):
     
+    """label and numeric text field (grey when read only); the value is taken when Enter is pressed (callbacks bound with
+    Bind_to)"""
     def __init__(self, parent, label, value, size=wx.DefaultSize, style=wx.TE_PROCESS_ENTER):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
 
@@ -188,10 +199,12 @@ class LabelTxtCtrlNum(wx.BoxSizer):
             
     def GetValue(self):
         
+        """current value"""
         return self.value
     
     def SetValue(self, val):        
         
+        """set the value (shown as str)"""
         self.value = val
         
         if not self._text.IsEditable():
@@ -206,9 +219,11 @@ class LabelTxtCtrlNum(wx.BoxSizer):
             self._text.ChangeValue(str(val))
 
     def Bind_to(self, callback):
+        """register callback, called at each change made by the user"""
         self._observers.append(callback)
 
     def SetEditable(self, status=True):
+        """editable (True) or read only"""
         self._text.SetEditable(status)
 
         if status:
@@ -218,6 +233,7 @@ class LabelTxtCtrlNum(wx.BoxSizer):
 
     def Enable(self, status=True):
                 
+        """enable (True) or disable (False) the widget"""
         self._text.Enable(status)
 
     def _SetValue(self, val):

@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Writing of reconstructed DAXM images in the detector formats (MarCCD, sCMOS tif, Eiger HDF5, ...)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -76,6 +74,7 @@ def write_image(data, filename, CCDLabel='MARCCD165', dirname=None, verbose=0, h
 
 def treat_fliprot(dataimage, fliprot):
 
+    """image (ndarray 2D) flipped or rotated according to the detector fliprot label (dict_CCD); returns the array"""
     if fliprot == "spe":
         dataimage = np.rot90(dataimage, k=3)
 
@@ -107,6 +106,7 @@ def treat_fliprot(dataimage, fliprot):
 
 def check_dimensions(data, dims):
 
+    """exit if data (ndarray 2D) does not have the shape dims (n0, n1)"""
     if data.shape[0] != dims[0] or data.shape[1] != dims[1]:
 
         sys.exit("Image dims ({}x{}) do not match required format dims ({}x{})!".format(data.shape[0],
@@ -116,16 +116,19 @@ def check_dimensions(data, dims):
 
 def calc_ndigits(img_qty):
 
+    """number of digits (int) of img_qty"""
     return int(np.floor(np.log10(img_qty)) + 1)
 
 
 def add_extension(filedir, ext):
 
+    """filedir + '.' + ext"""
     return filedir + "." + ext
 
 
 def get_header(CCDLabel):
 
+    """default file header (bytes) for detector CCDLabel: MarCCD or sCMOS; [] for the others"""
     if CCDLabel == 'MARCCD165':
 
         header =  header_marccd
@@ -143,6 +146,7 @@ def get_header(CCDLabel):
 
 def get_format(dtype):
 
+    """numpy dtype of dtype (str or type)"""
     return np.dtype(dtype)
 
 # prepare headers (done once at the import in case of several files to be generated)
@@ -151,6 +155,7 @@ __path__ = os.path.dirname(__file__)
 
 def readheader_scmos(filename, framedim=None):
 
+    """header of an sCMOS tif file: the bytes before the image data (framedim pixels of 2 bytes at the end of the file)"""
     if framedim is None:
         framedim = dlt.dict_CCD['sCMOS'][0]
 
@@ -165,5 +170,6 @@ header_scmos  = readheader_scmos(os.path.join(__path__, "header_scmos.txt"))
 #handle printing and verbosity 
 def print_msg(msg, verbose):
     
+    """print msg if verbose"""
     if verbose:
         print(msg)

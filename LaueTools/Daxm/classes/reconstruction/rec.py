@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Reconstruction of a DAXM scan (one point, a line or a mesh) into images per depth (RecManager):
+for each sample point, the spots are found, reconstructed in depth (ScanReconstructor) and written as
+detector images, one per depth step."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -47,6 +47,7 @@ class RecManager:
 
     def set_grid(self, x=None, y=None):
 
+        """set the sample positions of the map points: x, y 1D arrays (one value per point index; None: unchanged)"""
         if x is not None:
             self.grid_x = x
 
@@ -55,10 +56,12 @@ class RecManager:
 
     def set_calib_yref(self, yref):
 
+        """set the reference sample position (mm) of the wire calibration (CalibManager.set_yref)"""
         self.calib.set_yref(yref)
 
     def set_fitfile(self, fitfile):
 
+        """set the .fit file (str or None) whose peaks give the energies of the pixels near them"""
         self.fitfile = fitfile
 
     def reconstruct(self, depth_range, fileprefix, depth_step=0.001, nproc:int=1, directory="", rec_par={}, depth_range_print=None, addscan0001:bool=False, usefitfiles_peaks:bool=False, verbose:int=0):
@@ -157,7 +160,7 @@ class RecManager:
                         #fn = Single fit_file in 'self.fitfile'
                         for _k , fn in enumerate(self.fitfile):
                             #Alternate reusing code from 'scan.py set_abscoeff_fromfitfile'
-                            data = rwa.readfitfile_multigrains(fn)[4] #20250613 - Pick element for blc15488/ech15_Z1 p25um files
+                            data = rwa.readfitfile_multigrains(fn)[4] # element of the multigrain .fit file
                             
                            
                             if _k > 0:

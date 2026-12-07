@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 # -*- coding:  utf-8 -*-
-"""
-
-"""
+"""Material data of DAXM: predefined mixtures dict_mat {name: (elements, weight fractions, density
+g/cm3)}, densities dict_density {element: g/cm3}, K fluorescence data dict_fluo_K and yields dict_fluo_yield
+(X-ray Data Booklet)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 

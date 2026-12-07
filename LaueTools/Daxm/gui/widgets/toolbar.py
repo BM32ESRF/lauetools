@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Bar of toggle buttons with one selected (DAXM GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -19,6 +16,7 @@ IMG_W, IMG_H = 25, 25
 class RadioButtonBar(wx.GridSizer):
 
     # Constructors
+    """row of toggle buttons, one pressed at a time. buttons: list of button descriptions (label or icon)"""
     def __init__(self, parent, buttons):
         wx.GridSizer.__init__(self, rows=1, cols=len(buttons), vgap=1, hgap=0)
 
@@ -33,6 +31,7 @@ class RadioButtonBar(wx.GridSizer):
 
     def Create(self, parent, buttons):
 
+        """build the buttons"""
         self._parent = parent
         self._buttons = []
         self._buttons_id = []
@@ -59,10 +58,12 @@ class RadioButtonBar(wx.GridSizer):
 
     # Methods to set and get toggled button
     def GetToggle(self):
+        """index (int) of the pressed button"""
         return self.toggle
 
     def SetToggle(self, button_id):
 
+        """press button button_id (int) and release the others"""
         self.toggle = button_id
 
         for i, btn in enumerate(self._buttons):
@@ -85,6 +86,7 @@ class RadioButtonBar(wx.GridSizer):
     # Outside binding and notifying
     def Bind_to(self, callback):
 
+        """register callback, called at each change made by the user (pressed button)"""
         self._observers.append(callback)
 
     def _Notify(self):

@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Depth reconstruction of one region of interest of a DAXM wire scan (SpotReconstructor)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -19,12 +17,41 @@ from LaueTools.Daxm.utils.list import is_list_of
 
 # Class definitions
 class RecError(Exception):
+    """error raised by SpotReconstructor.print_msg(..., mode='F')"""
     pass
 
 
 # Spot reconstruction class
 class SpotReconstructor:
     # Constructors
+    """Depth reconstruction of one region of interest (a Laue spot) of a wire scan.
+
+    For each pixel (x, y) of the box around XYcam, the measured profile S (intensity versus wire position,
+    background-corrected) is modelled as M . I, with I (n_depth,) the intensity diffracted from each depth bin
+    and M (n_positions, n_depth) the transmission of the wire for the ray from the depth bin to the pixel;
+    I >= 0 is solved by non-negative least squares (optionally regularized).
+
+    Parameters
+    ----------
+    scan : PointScan (or LineScan, MeshScan at the current point)
+    XYcam : (x, y)
+        centre pixel of the region (detector pixel coordinates).
+    halfboxsize : int or (hx, hy)
+        half sizes of the box (pixels): (2*hx+1) x (2*hy+1) pixels.
+    yrange : [ymin, ymax]
+        depth range along the beam (mm).
+    abscoeff : float
+        linear absorption coefficient (1/mm) of the wire at the energy of the spot.
+    wire : None, int, CircularWire or list of CircularWire
+        wire used; None or a list: the wire whose shadow covers the pixel best.
+    verbose : int
+
+    Results
+    -------
+    rec : ndarray (grid_nx, grid_ny, n_depth)
+        reconstructed intensity per pixel and depth bin; ygrid (n_depth,) depths (mm), increasing.
+    grid_xlim, grid_ylim : [min, max]
+        pixel limits of the box (included)."""
     def __init__(self, scan, XYcam, halfboxsize, yrange, abscoeff, wire=None, verbose=0):
 
         # inputs
@@ -262,6 +289,8 @@ class SpotReconstructor:
     def init_data(self):
 
         # extend map for background correction
+        """read the profiles of the box pixels (frames_ini, background frames_bkg, corrected frames_cor), see
+        init_data_general"""
         if self.grid_rightb:
 
             pass
@@ -379,6 +408,21 @@ class SpotReconstructor:
 
     # --- Optimized reconstruct method ---
     def reconstruct(self, regularize: bool = False, reg_alpha: float = 0.5, reg_method: str = 'ridge', oversamp: int = 20, verbose: int = 0):
+        """Solve the depth distribution of each pixel of the box.
+
+        Parameters
+        ----------
+        regularize : bool
+            False: non-negative least squares. True: minimize |M x - S|^2 + reg_alpha * norm(x), x >= 0.
+        reg_alpha : float
+            weight of the regularization.
+        reg_method : str
+            'ridge' (sum of x^2) or 'lasso' (sum of |x|).
+        oversamp : int
+            sub-samples per depth bin to compute the transmission matrix M (n_positions, n_depth).
+        verbose : int
+
+        Sets rec (grid_nx, grid_ny, n_depth), ygrid increasing, is_reconstructed."""
         if verbose > 0:
             print('In optimized reconstruct() of class SpotReconstructor.spot.py')
 
@@ -443,6 +487,7 @@ class SpotReconstructor:
 
     def reconstruct_old(self, regularize:bool=False, reg_alpha:float=0.5, reg_method:str='ridge', oversamp:int=20, verbose:int=0):
 
+        """former version of reconstruct (one transmission call per depth sub-sample), same arguments and result"""
         if verbose>0:
             print('In reconstruct() of class SpotReconstructor.spot.py')
 
@@ -522,6 +567,15 @@ class SpotReconstructor:
 
     def interpolate(self, yres=None, ystep=0.001):
 
+        """Reconstruction interpolated at depths.
+
+        yres: None (yrange by ystep), float (one depth), or [ymin, ymax] (by ystep), mm.
+
+        Returns
+        -------
+        res : ndarray (grid_nx, grid_ny, n) or (grid_nx, grid_ny) for one depth
+            0 outside ygrid.
+        yres : 1D array or list of the depths (mm)."""
         if yres is None:
 
             yres = self.yrange
@@ -552,6 +606,7 @@ class SpotReconstructor:
 
     def to_npy(self, filename, yres=None, ystep=0.001):
 
+        """save the reconstruction interpolated at depths (see interpolate) in a .npy file (filename str)"""
         if self.is_reconstructed:
             rec, _ = self.interpolate(yres, ystep)
             np.save(filename, rec)
@@ -559,10 +614,12 @@ class SpotReconstructor:
 
     def get_rec_size(self):
 
+        """(grid_nx, grid_ny, n_depth): numbers of pixels along x, y and of depth bins"""
         return self.grid_nx, self.grid_ny, len(self.ygrid)
 
     # Methods to print and plot
     def print_msg(self, msg, fmt=None, mode='I'):
+        """print '[spotrec] ' + msg if verbose; fmt: values for msg.format; mode 'F' raises RecError"""
         if self.verbose:
             if type == 'F':
                 pref = ''

@@ -1,8 +1,11 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
+"""Geometry of DAXM: detector pixels in the laboratory frame, wire axis and trajectory, path lengths of
+the diffracted rays in the wire and in the sample.
 
-"""
+Laboratory frame (mm): x horizontal, perpendicular to the incident beam; y along the incident beam;
+z vertical, towards the detector (top detector geometry). Source points lie on the beam: (0, ysrc, 0).
+Angles are in radians, lengths in mm. The numba kernels take 2D arrays laid out as (wire positions, depths)."""
 
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
@@ -24,15 +27,19 @@ else:
 
 from typing import List, Tuple, Union, Iterable
 class Iterable6float(Iterable[float]):
+    """type hint: 6 floats (detector parameters distance, xcen, ycen, xbet, xgam, pixelsize)"""
     pass
 
 class numpyArrayORList_N_float(Iterable[float]):
+    """type hint: N floats (array or list)"""
     pass
 
 class numpyArrayNx3(Iterable[float]):
+    """type hint: array of 3D points"""
     pass
 
 class numpyArray3float(Iterable[float]):
+    """type hint: array of 3 floats (a 3D vector)"""
     pass
 
 def transf_pix_to_coo(ccd_parameters: Iterable6float,
@@ -41,12 +48,17 @@ def transf_pix_to_coo(ccd_parameters: Iterable6float,
     """Transform image pixel coordinates to laboratory coordinates
 
     ccd_parameters: 6 parameters describing geometry of detector:
-    distance_detector_sample, xcen (pix), ycen (pix), xbet (deg), xgam (deg), pixelsize (mm)
-    
+    distance_detector_sample (mm), xcen (pix), ycen (pix), xbet (radians), xgam (radians), pixelsize (mm)
+    (as StaticPointScan.get_ccd_params(); the angles of a .det file are in degrees: convert them)
+
+    xcam, ycam: pixel coordinates, scalars or 1D arrays of the same length N
+
     laboratory frame is defined as:
     x perp to incoming beam,
     y // incoming beam,
-    z pointing towards detector and perp to incimoing beam"""
+    z pointing towards detector and perp to incimoing beam
+
+    Returns ndarray of shape (3,) for scalar inputs, (3, N) for arrays: x, y, z (mm) of the pixels"""
     if len(ccd_parameters)<6:
         raise ValueError(f'ccd_parameters "{ccd_parameters}" must have at least 6 elements')
 
@@ -158,6 +170,29 @@ def calc_traj(u1:radians, u2:radians)->numpyArray3float:
         nopython=True, cache=True)
 def calc_wire_abslength(R, h, p0, axis, traj, p, ysrc, Pcam):
     # components of OwY vector
+    """Length (mm) of the path of diffracted rays inside a circular wire (numba kernel).
+
+    Parameters
+    ----------
+    R, h, p0 : float
+        wire radius, height of the wire axis above the beam at motor position p0, and that reference
+        motor position (mm).
+    axis : ndarray, shape (3,)
+        unit vector of the wire axis (see ``calc_axis``).
+    traj : ndarray, shape (3,)
+        unit vector of the wire translation (see ``calc_traj``).
+    p : ndarray of float64, shape (n_p, 1)
+        wire motor positions (mm).
+    ysrc : ndarray of float64, shape (1, n_y)
+        depths of the source points along the beam (mm).
+    Pcam : ndarray of float64, shape (3,)
+        point of the detector pixel in the laboratory frame (mm), from ``transf_pix_to_coo``.
+
+    Returns
+    -------
+    ndarray, shape (n_p, n_y)
+        chord length in the wire of the ray from (0, ysrc, 0) to Pcam, for each wire position and depth;
+        0 where the ray misses the wire."""
     dp = (p - p0)
     Ox = dp * traj[0]
     Oy = dp * traj[1]

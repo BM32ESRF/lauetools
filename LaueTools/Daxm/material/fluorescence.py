@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""K fluorescence of elements (yield, edge and line energies from dict_datamat) excited by a polychromatic beam."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -17,6 +15,24 @@ import LaueTools.Daxm.material.absorption as abso
 
 def calc_fluorescence(element, energy, intensity, vmass=-1, abs_coeff=None):
     
+    """Fluorescence intensity emitted by an element for incident spectra.
+
+    Parameters
+    ----------
+    element : str
+    energy : ndarray, shape (n_energy,)
+        energies (keV).
+    intensity : ndarray, shape (n_energy,) or (n, n_energy)
+        incident spectra.
+    vmass : float or array-like (n,), optional
+        mass per volume (g/cm3); -1: density of the pure element.
+    abs_coeff : ndarray, optional
+        absorption coefficient versus energy (computed if None).
+
+    Returns
+    -------
+    ndarray, shape (1,) or (n,)
+        fluorescence yield * integral over the energies above the K edge of vmass * mu * intensity."""
     if not hasattr(vmass, "__len__") and vmass == -1:
             
         vmass = dm.dict_density[element]
@@ -66,4 +82,5 @@ def get_fluorescence_data(element):
 
 def is_fluorescent(element):
     
+    """True if a K line is tabulated for element (str) in dict_datamat.dict_fluo_K"""
     return dm.dict_fluo_K[element][0]

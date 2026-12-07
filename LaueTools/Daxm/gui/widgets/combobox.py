@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""wxPython combo box with a label (DAXM GUI)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -21,6 +18,7 @@ else:
 
 class LabelComboBox(wx.BoxSizer):
     
+    """label and read-only combo box. parent: wx window; label (str); value: initial text; choices: list of str"""
     def __init__(self, parent, label, value="", choices=(), style=wx.DEFAULT,
                                         flag=wx.ALL, size=(-1,-1), tip=''):
         wx.BoxSizer.__init__(self, wx.HORIZONTAL)
@@ -42,10 +40,12 @@ class LabelComboBox(wx.BoxSizer):
 
     def GetValue(self):
         
+        """selected text (str)"""
         return self.cbx.GetStringSelection()
             
     def SetValue(self, txt):        
         
+        """set the text (str)"""
         self.cbx.SetValue(txt)
     
     def _SetValue(self, txt):        
@@ -58,6 +58,7 @@ class LabelComboBox(wx.BoxSizer):
                  
     def SetChoices(self, choices):
         
+        """replace the choices (list of str), keeping the current value if possible"""
         val = self.GetValue()
         
         self.ClearChoices()
@@ -79,6 +80,7 @@ class LabelComboBox(wx.BoxSizer):
 
     def ClearChoices(self):
         
+        """remove all choices"""
         self.cbx.Clear()
         
         self.cbx.Append("")
@@ -89,30 +91,37 @@ class LabelComboBox(wx.BoxSizer):
 
     def OnSelect(self, event):
         
+        """notify the callbacks"""
         self._Notify()
             
     def Bind_to(self, callback):
         
+        """register callback, called at each change made by the user (callback(combobox))"""
         self._observers.append(callback)
         
     def Enable(self, status=True):
                 
+        """enable (True) or disable (False) the widget"""
         self.cbx.Enable(status) 
         
     def Clear(self):
         
+        """remove all choices"""
         self.cbx.Clear()
         
     def Append(self, item):
         
+        """add a choice (str)"""
         self.cbx.Append(item)    
         
     def SetSelection(self, idx):
         
+        """select choice number idx (int)"""
         self.cbx.SetSelection(idx)
         
     def SetFocus(self):
         
+        """give the focus to the combo box"""
         self.cbx.SetFocus()
 
     def _Notify(self):

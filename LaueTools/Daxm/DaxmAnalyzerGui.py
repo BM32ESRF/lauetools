@@ -1,9 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Main window of the DAXM GUI (3D Laue micro-diffraction analyzer, wxPython): notebook of simulation pages
+and experimental scans. Start: daxmgui, or start()."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -63,20 +61,24 @@ class MainWindow(wx.Frame):
 
     def Run(self):
 
+        """show the window"""
         self.Show(True)
 
     def SetStatusText(self, msg):
 
+        """show msg (str) in the status bar"""
         self.statusbar.SetStatusText(msg)  
 
     def CreateStatusBar(self):
 
+        """create the status bar; messages published on the topic 'set_status_text' are shown there"""
         self.statusbar = wx.Frame.CreateStatusBar(self, 1) 
 
         pub.subscribe(self.SetStatusText, 'set_status_text')
 
     def CreatePanelManager(self):
 
+        """create the notebook of pages"""
         self.manager = PanelManager(self)
 
         self._mainbox.Add(self.manager, 1, wx.EXPAND)
@@ -89,16 +91,19 @@ class MainWindow(wx.Frame):
 
     def OnAbout(self, e):
 
+        """about dialog"""
         dlg = wx.MessageDialog(self, "... work in progress...", "About 3D Laue Micro-Diffraction GUI", wx.OK)
         dlg.ShowModal() # Show it
         dlg.Destroy() # finally destroy it when finished.
 
     def OnExit(self,e):
+        """close the window"""
         self.Close(True)  # Close the frame.  
 
 
 def showSplashScreen(duration=1500):
 
+    """show the splash screen for duration (ms)"""
     bmp = mycons.get_image_bmp("splash_screen_small.png")
 
     SplashScreen(bmp, splash_options,
@@ -109,6 +114,7 @@ def showSplashScreen(duration=1500):
     wx.Sleep(1)
 
 def start():
+    """start the DAXM GUI (wx application and main loop)"""
     app = wx.App(False)
     frame = MainWindow(None, "3D Laue Micro-Diffraction Analyzer")
     showSplashScreen()

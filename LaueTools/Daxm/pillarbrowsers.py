@@ -164,6 +164,10 @@ class FigureView:
                 pass
 
     def show(self, fig, live: bool = False):
+        """Show the matplotlib figure fig in the box, replacing the previous one.
+
+        live: False draws a static png image (ipywidgets.Image); True an interactive ipympl canvas (reused when it
+        already shows fig). Returns the widget shown."""
         import io
         import ipywidgets as widgets
         plt.close(fig)   # out of pyplot: not drawn again by the inline backend
@@ -461,6 +465,9 @@ class VoxelBrowser(_Browser):
         return self._projections[index]
 
     def current(self) -> Optional[Dict[str, Any]]:
+        """Voxel selected by the sliders: dict with index, dataset, ybeam (mm), sample coordinates x, y, z and beam
+        coordinates xb, yb, zb (floats), results of the point, indices of its spots within half the voxel size of
+        ybeam, mode, half; None when no point is selected."""
         row, index = self._row()
         if row is None:
             return None
@@ -1117,6 +1124,8 @@ class VoxelBrowser3D:
         return d[keep]
 
     def update(self, reset_range: bool = False):
+        """redraw the 3D scatter of the selected voxels coloured with the chosen quantity; reset_range: set the
+        colour range from the whole table"""
         if self._busy:
             return
         import matplotlib.pyplot as plt

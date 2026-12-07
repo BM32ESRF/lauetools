@@ -61,6 +61,8 @@ class CalibFluoLayer(CalibFluo):
 
     # sources: grid extended above the surface of the fluorescent material (no fluorescence there)
     def run_init_sample(self, verbose=0):
+        """fluorescence source of CalibFluo, extended above the surface: src_y gets negative depths down to
+        -layer_max (same step), src_I padded with zeros there (last axis: depth)"""
         CalibFluo.run_init_sample(self, verbose)
         y = np.ravel(self.src_y)
         step = float(np.median(np.diff(y)))
@@ -71,6 +73,8 @@ class CalibFluoLayer(CalibFluo):
 
     # variables: CalibFluo ones, then ld, then (kM, km, fL) per profile
     def run_init_var(self, var):
+        """Initial vector as CalibFluo, followed by the layer thickness 'ld' (mm along the beam; previous stage or
+        layer_thickness) and, per profile, (kM, km, fL): scale, offset and layer-to-material signal ratio (0.05)."""
         CalibFluo.run_init_var(self, var)
         nb = self.exp_qty
         head_x, head_k = list(self.var_x0[:-2 * nb]), list(self.var_key[:-2 * nb])
@@ -83,6 +87,8 @@ class CalibFluoLayer(CalibFluo):
         self.var_x0, self.var_key = x0, keys
 
     def run_init_bounds(self, bounds):
+        """Bounds as CalibFluo for the shared variables; 'ld' in [0.002, layer_max - 0.001] mm (fixed when
+        fit_thickness is False); fL in [0, 1]."""
         nb = self.exp_qty
         x0, keys = self.var_x0, self.var_key
         nhead = len(keys) - 1 - 3 * nb
@@ -103,6 +109,7 @@ class CalibFluoLayer(CalibFluo):
             self.var_ub += [ub[nhead + 2 * i], ub[nhead + 2 * i + 1], 1.]
 
     def run_optim_unpack(self, x):
+        """write the vector x into var_cur (wires), var_kM, var_km, var_fL (arrays (n_pix,)), var_ld (mm) and var_dm"""
         for i, lut in enumerate(self.var_lut):
             for key in lut.keys():
                 if lut[key] is not None:
@@ -125,6 +132,8 @@ class CalibFluoLayer(CalibFluo):
         return res
 
     def run_optim_fun(self, x):
+        """residuals (1D array, profiles concatenated) for the vector x, the source of each profile being the
+        material fluorescence plus fL times the layer profile"""
         self.run_optim_unpack(x)
         R = np.array([var['R'] for var in self.var_cur])
         h = np.array([var['h'] for var in self.var_cur])
@@ -137,6 +146,7 @@ class CalibFluoLayer(CalibFluo):
         return np.array(self.opt_residuals)
 
     def run_optim_sim(self, x) -> List:
+        """simulated profiles (list of n_pix 1D arrays) for the vector x, with the layer added to the sources"""
         self.run_optim_unpack(x)
         axis = [geom.calc_axis(var['f1'], var['f2']) for var in self.var_cur]
         traj = [geom.calc_traj(var['u1'], var['u2']) for var in self.var_cur]
@@ -155,6 +165,7 @@ class CalibFluoLayer(CalibFluo):
         return Isim
 
     def run_result(self, res):
+        """as CalibFluo.run_result, then log and print the layer thickness (um) and the layer fraction of the signal"""
         CalibFluo.run_result(self, res)
         self.run_optim_unpack(res.x)
         self.log_ld.append(self.var_ld)
@@ -165,5 +176,6 @@ class CalibFluoLayer(CalibFluo):
                                                      float(np.min(fraction)), float(np.max(fraction))))
 
     def log_restart(self):
+        """as CalibFluo.log_restart, also clears the layer log (log_ld, log_fL)"""
         CalibFluo.log_restart(self)
         self.log_ld, self.log_fL = [], []

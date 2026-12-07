@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Image viewer of an experimental DAXM scan: frame slider, colour scale, wire shadows, detector centre,
+scan limits and monitor region drawn on the image."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -32,6 +31,8 @@ from LaueTools.Daxm.utils.path import nbasename
 
 class PanelDataFigure(wx.Panel):
     # constructors
+    """matplotlib panel of the images of the scan of the parent page; changes made on the figure are sent as
+    FigureEvent to the callbacks (Bind_to)"""
     def __init__(self, parent):
         wx.Panel.__init__(self, parent)
 
@@ -195,6 +196,7 @@ class PanelDataFigure(wx.Panel):
 
     def Init(self):
 
+        """draw the first image with its colour bar and set the widgets"""
         self.UpdateValues()
 
         self.UpdateFig(self.GetScan().get_image(self._scan_frame - 1))
@@ -208,15 +210,18 @@ class PanelDataFigure(wx.Panel):
     # Getters
     def ToggledTool(self):
 
+        """True if the pan or zoom tool of the toolbar is active"""
         return self._fig_toolbar._active == "PAN" \
                or self._fig_toolbar._active == "ZOOM"
 
     def GetScan(self):
+        """scan object of the parent page"""
         return self._parent.scan
 
     # Updaters
     def Update(self, part="all"):
 
+        """update values, widgets and figure after a change of part of the scan ('setup', ..., 'all')"""
         self.UpdateValues()
 
         self.UpdateWidgets()
@@ -243,6 +248,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFig(self, img=None):
 
+        """draw img (2D array [x, y]; None: current frame) with limits, scale and colormap"""
         self.UpdateFigImage(img)
 
         self.UpdateFigLims()
@@ -253,6 +259,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFigImage(self, img=None):
 
+        """show img (2D array [x, y], displayed transposed: X horizontal) or the current frame"""
         if img is not None:
             self._img = img
             self._fig_axes.clear()
@@ -264,6 +271,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFigLims(self, xlims=None, ylims=None):
 
+        """set the axes limits xlims, ylims (pixels; None: unchanged) according to the orientation"""
         if xlims is not None:
             self._img_xlims = xlims
 
@@ -284,6 +292,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFigScale(self, vmax=None, vmin=None):
 
+        """set the colour scale vmin, vmax (counts; None: from the image statistics)"""
         if vmax is None:
             img = self._img #self.GetScan().get_image(self.scan_img_frame - 1)
 
@@ -300,6 +309,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFigScaleRange(self):
 
+        """adapt the range of the intensity sliders to the current scale"""
         if self._img_scale_max < self._img_Iopt*0.39:
 
             while self._img_scale_max < self._img_Iopt*0.39:
@@ -316,6 +326,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateFigColormap(self):
 
+        """apply the colormap and the normalization"""
         self._fig_plot.set_cmap(self._img_colormap)
 
         norm = mpl.colors.Normalize(vmin=self._img_scale_min,
@@ -325,12 +336,14 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateValues(self):
 
+        """update the view and scan values from the scan"""
         self.UpdateValuesView()
 
         self.UpdateValuesScan()
 
     def UpdateValuesView(self):
 
+        """intensity limits from the detector saturation"""
         scan = self.GetScan()
 
         # view
@@ -347,6 +360,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateValuesScan(self, frame=None):
 
+        """current frame (1-based; frame: new value), number of frames, wire position and file name"""
         scan = self.GetScan()
 
         if frame is not None:
@@ -372,12 +386,14 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateWidgets(self):
 
+        """update the view and scan widgets"""
         self.UpdateWidgetsView()
 
         self.UpdateWidgetsScan()
 
     def UpdateWidgetsView(self):
 
+        """set the intensity sliders"""
         self.UpdateFigScaleRange()
 
         self.min_sld.SetValue(self._img_scale_min)
@@ -390,6 +406,7 @@ class PanelDataFigure(wx.Panel):
 
     def UpdateWidgetsScan(self):
 
+        """set the frame slider, wire position and file name"""
         self.frame_sld.SetMaxValue(self._scan_qty)
 
         self.frame_sld.SetValue(self._scan_frame)
@@ -401,6 +418,7 @@ class PanelDataFigure(wx.Panel):
     # Event handlers
     def OnSelectColormap(self, event):
 
+        """apply the chosen colormap"""
         self._img_colormap = event.GetValue()
 
         self.UpdateFigColormap()
@@ -409,6 +427,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnSelectAxes(self, event):
 
+        """apply the chosen orientation of the axes"""
         self._img_orient = event.GetValue()
 
         self.UpdateFigLims()
@@ -417,6 +436,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnChangeImin(self, event):
 
+        """set the lower limit of the colour scale (<= upper limit)"""
         Imin = event.GetValue()
 
         if Imin > self._img_scale_max:
@@ -432,6 +452,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnChangeImax(self, event):
 
+        """set the upper limit of the colour scale (>= lower limit)"""
         Imax = event.GetValue()
 
         if Imax < self._img_scale_min:
@@ -451,6 +472,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnChangeFrame(self, event):
 
+        """show the chosen frame and its wire shadows"""
         self.UpdateValuesScan(event.GetValue())
 
         self.UpdateWidgetsScan()
@@ -463,6 +485,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnEnableShadow(self, event):
 
+        """show or hide the wire shadows"""
         self._disp_shadow = event.GetEventObject().IsChecked()
 
         self.ShowWireShadow()
@@ -471,6 +494,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnEnableCenter(self, event):
 
+        """show or hide the detector centre (xcen, ycen)"""
         self._disp_centre = event.GetEventObject().IsChecked()
 
         self.ShowDetectorCentre()
@@ -479,6 +503,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnEnableLimits(self, event):
 
+        """show or hide the limits of the region scanned by the wires"""
         self._disp_limits = event.GetEventObject().IsChecked()
 
         self.ShowScanLimits()
@@ -487,6 +512,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnEnableMonitor(self, event):
 
+        """show or hide the monitor region"""
         self._disp_monitor = event.GetEventObject().IsChecked()
 
         self.ShowMonitorRegion()
@@ -495,6 +521,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnMouseMotion(self, event):
 
+        """show X, Y and intensity of the pixel under the mouse in the status bar"""
         if event.inaxes == self._fig_axes:
 
             X, Y = event.xdata, event.ydata
@@ -509,6 +536,7 @@ class PanelDataFigure(wx.Panel):
 
     def OnKeyPress(self, event):
 
+        """key 'm' (monitor region shown): move the monitor region to the mouse position (FigureEvent 'mon')"""
         if (event.inaxes == self._fig_axes):
 
             if self._disp_monitor and event.key == 'm':
@@ -627,6 +655,7 @@ class PanelDataFigure(wx.Panel):
 
     def ShowDetectorCentre(self):
 
+        """draw or remove the detector centre marker"""
         if self._disp_centre:
 
             xcen, ycen = self.GetScan().get_ccd_params(['xcen', 'ycen'])
@@ -657,6 +686,7 @@ class PanelDataFigure(wx.Panel):
 
     def ShowWireShadow(self):
 
+        """draw or remove the shadow limits of the wires at the current frame (StaticPointScan.calc_wires_range_shadow)"""
         if self._disp_shadow:
 
             scan = self.GetScan()
@@ -726,6 +756,7 @@ class PanelDataFigure(wx.Panel):
                 item.set_visible(self._disp_shadow)
 
     def ShowScanLimits(self):
+        """draw or remove the limits of the region scanned by the wires"""
         print('_fig_axes.lines', self._fig_axes.lines)
         print('_fig_axes.lines type', type(self._fig_axes.lines))
         for scan in self._disp_limits_lines:
@@ -756,6 +787,7 @@ class PanelDataFigure(wx.Panel):
 
     def ShowMonitorRegion(self):
 
+        """draw or remove the rectangle of the monitor region"""
         if self._disp_monitor and len(self.GetScan().monitor_roi):
 
             xcen, ycen, sx, sy = self.GetScan().monitor_roi
@@ -789,10 +821,12 @@ class PanelDataFigure(wx.Panel):
 
     # Binders
     def Bind_to(self, callback):
+        """register callback(FigureEvent)"""
         self._observers.append(callback)
 
     def Notify(self, event):
         # print self.GetValue()
+        """call the callbacks with event (FigureEvent)"""
         for callback in self._observers:
             callback(event)
 
@@ -800,6 +834,7 @@ class PanelDataFigure(wx.Panel):
 # Event class
 class FigureEvent(wx.CommandEvent):
 
+    """event of the figure panel: part of the scan and args dict of new values (see ControlEvent)"""
     def __init__(self, part=None, args=None):
         wx.CommandEvent.__init__(self)
 
@@ -813,7 +848,9 @@ class FigureEvent(wx.CommandEvent):
         self.args = args
 
     def GetPart(self):
+        """part of the scan changed (str)"""
         return self.part
 
     def GetArgs(self):
+        """dict of the new values"""
         return self.args

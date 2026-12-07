@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Wire calibration with Laue spots (CalibDiff): each calibration pixel lies on a spot of known energy;
+the source is the incident beam transmitted at that energy through the sample."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -19,6 +18,7 @@ from LaueTools.Daxm.utils.geom import closest_point
 
 class CalibDiff(Calib):
 
+    """Wire calibration from Laue spot profiles. scan, sample, verbose: see generic.Calib."""
     def __init__(self, scan, sample, verbose=True):
         Calib.__init__(self, scan,  sample, verbose)
 
@@ -31,6 +31,10 @@ class CalibDiff(Calib):
     # Set calibration points from grid
     def set_points(self, XYcam, energy, halfboxsize=[5, 0]):
 
+        """Set the calibration pixels and their energies.
+
+        XYcam: list (one item per wire) of lists of (x, y) pixels; energy: list (one item per wire) of lists of
+        energies (keV) of the spots at these pixels; halfboxsize: [hx, hy] pixels averaged (default [5, 0])."""
         Calib.set_points(self, XYcam, halfboxsize)
 
         self.data_XYcam_energy = energy
@@ -118,6 +122,7 @@ class CalibDiff(Calib):
     # Solver
     def run_init(self):
 
+        """prepare the source (run_init_sample), then as Calib.run_init"""
         self.print_msg("- preparing sample...")
         self.run_init_sample()
 
@@ -126,6 +131,8 @@ class CalibDiff(Calib):
     def run_init_sample(self):
 
         # "transmitted" src
+        """source of each pixel: intensity versus depth of the beam transmitted at the spot energy.
+        src_I: array (n_pix, 1, n_y); src_E: array (n_pix, 1) (keV); src_y: depths (mm)"""
         src_E = np.concatenate(self.data_XYcam_energy)
 
         src_I, self.src_y, = self.model_src.get_source_trans(src_E)#, interpolate=True)
@@ -143,6 +150,7 @@ class CalibDiff(Calib):
     # Plots
     def plot_exp_wire(self, wid):
 
+        """grid of plots of the measured profiles of wire wid (int)"""
         qty = len(self.data_pw[wid])
 
         #Nx, Ny = int(np.ceil(np.sqrt(4.*qty/3.))), int(np.ceil(np.sqrt(3.*qty/4.)))
@@ -176,6 +184,7 @@ class CalibDiff(Calib):
 
     def plot_calib_wire(self, wid, sim_I):
 
+        """grid of plots of the measured and simulated (sim_I: list of 1D arrays) profiles of wire wid (int)"""
         qty = len(self.data_pw[wid])
 
         #Nx, Ny = int(np.ceil(np.sqrt(4. * qty / 3.))), int(np.ceil(np.sqrt(3. * qty / 4.)))

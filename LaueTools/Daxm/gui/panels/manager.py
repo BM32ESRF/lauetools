@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-
-"""
+"""Notebook of the pages of the DAXM GUI (simulation pages and experimental scans)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -29,6 +26,8 @@ TB_COLOR_FG = "WHITE"
 
 class PanelManager2(aui.AuiNotebook):
 
+    """AUI notebook of the pages: 'simulation' (PanelExperiment) and 'experiment' (PanelData, scan loaded with the LoadScan
+    dialog)"""
     def __init__(self, parent):
         aui.AuiNotebook.__init__(self, parent, wx.ID_ANY,
                                  agwStyle=aui.AUI_NB_CLOSE_ON_ALL_TABS
@@ -44,6 +43,7 @@ class PanelManager2(aui.AuiNotebook):
 
     def Create(self):
 
+        """open a first simulation page"""
         self.SetFont(wx.Font(10, wx.DEFAULT, wx.NORMAL, wx.NORMAL))
 
         self.NewPage("simulation")
@@ -78,6 +78,7 @@ class PanelManager2(aui.AuiNotebook):
     # new pages
     def NewPage(self, type):
 
+        """add a page of type 'simulation' or 'experiment' (str)"""
         page, name, bitmap = None, None, None
 
         if type == "simulation":
@@ -101,10 +102,12 @@ class PanelManager2(aui.AuiNotebook):
 
     def NewPageSimulation(self, event=None):
 
+        """(page, name, bitmap) of a new simulation page"""
         return PanelExperiment(self.parent), "Simulation", mycons.get_icon_bmp("pencil.png")
 
     def NewPageExperiment(self, event=None):
 
+        """(page, name, bitmap) of a new page of a scan chosen in the LoadScan dialog (None if cancelled)"""
         dlg = LoadScan(self.parent)
 
         if dlg.ShowModal() == wx.ID_OK:
@@ -123,11 +126,14 @@ class PanelManager2(aui.AuiNotebook):
     # event handlers
     def OnNewPageSimulation(self, event):
 
+        """add a simulation page"""
         self.NewPage("simulation")
 
     def OnNewPageExperiment(self, event):
 
+        """add a page of an experimental scan"""
         self.NewPage("experiment")
 
     def OnRightClick(self, event):
+        """show the menu of new pages"""
         self.parent.PopupMenu(self.newmenu)

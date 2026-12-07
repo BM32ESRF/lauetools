@@ -195,6 +195,7 @@ class WireGeometry:
 
     @property
     def nb_wires(self) -> int:
+        """number of wires (int)"""
         return len(self.wires)
 
     @property
@@ -3238,6 +3239,7 @@ class PeakListBrowser:
         self.update()
 
     def update(self):
+        """draw the peak list file chosen by the slider (detector and gnomonic views)"""
         import matplotlib.pyplot as plt
         path = self.files[self.slider.value]
         self.label.value = f'<code>{path}</code>'

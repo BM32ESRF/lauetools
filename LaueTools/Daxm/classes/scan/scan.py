@@ -1,8 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-
-"""
+"""Factory of the DAXM scan objects: PointScan, LineScan or MeshScan from a dict or a .scan file (json)."""
 __author__ = "Loic Renversade, CRG-IF BM32 @ ESRF"
 __version__ = '$Revision$'
 
@@ -63,6 +61,10 @@ def new_scan(scan_inp, verbose=False)->'ScanObject':
 
 def new_scan_fromdict(scan_dict=None, verbose=True):
 
+    """Scan object from a dict.
+
+    scan_dict: dict with key 'type' ('point', 'line' or 'mesh') and the keys of point.new_scan_dict; None gives
+    a default point scan. Returns PointScan, LineScan or MeshScan."""
     if scan_dict is None:
 
         scan_dict = {"type":"point"}
@@ -81,6 +83,8 @@ def new_scan_fromdict(scan_dict=None, verbose=True):
 
 def new_scan_fromfile(scan_file, directory="", verbose=True, addscan0001=False):
 
+    """Scan object from a .scan file (json): scan_file (str) in directory (str). Returns PointScan,
+    LineScan or MeshScan according to its 'type'."""
     if 1:#verbose:
         print(scan_file, directory)
     scan_dict = load_scan_dict(scan_file, directory)

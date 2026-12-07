@@ -733,6 +733,8 @@ def load_rec(path: str) -> Dict[str, Any]:
 
 
 def geometry_of_rec(rec: Dict[str, Any]) -> QD.WireGeometry:
+    """quickdaxm.WireGeometry of a reconstruction dict rec (keys calibfile, detfile, positions, optional yref (mm),
+    sample_tilt (degrees, default 40))"""
     return QD.WireGeometry.from_files(rec['calibfile'], rec['detfile'], rec['positions'], rec.get('yref', 0.),
                                       sample_tilt=rec.get('sample_tilt', 40.))
 
@@ -1186,6 +1188,8 @@ class BoxBrowser:
 
     # --- display
     def update(self, keep_ybeam: bool = False):
+        """redraw the 3D view and the slices of the spot (or of its archipelago of touching spots); keep_ybeam: keep
+        the depth slider, else go to the brightest depth of the spot"""
         import matplotlib.pyplot as plt
         rec, k = self.rec, self.spot
         ybeam = rec['ybeam']
