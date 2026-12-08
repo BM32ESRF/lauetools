@@ -2,7 +2,7 @@
 Export Jupyter notebooks to HTML and PDF with their saved outputs (e.g. when the export menu of JupyterLab does
 not work: no LaTeX, no headless browser).
 
-    lauetools-export-notebook 2_postprocess_maps.local.ipynb            # HTML and PDF next to the notebook
+    lauetools-export-notebook 02_postprocess_maps.local.ipynb            # HTML and PDF next to the notebook
     python -m LaueTools.notebook_export a.ipynb b.ipynb --to pdf --outdir reports
     python -m LaueTools.notebook_export a.ipynb --execute                # run the notebook first (copy)
 

@@ -3,11 +3,11 @@
 Module of LaueTools project to index and refine a series of Laue patterns (.cor files -> .fit files)
 with multiprocessing, driven by a YAML configuration file.
 
-Used by the notebooks of LaueTools/notebooks/indexation/:
+Used by the notebooks of LaueTools/notebooks/3_indexing/:
 
-- 1_index_refine.ipynb      : .cor files -> .fit files
-- 2_postprocess_maps.ipynb  : .fit files -> maps and statistics (strain, lattice parameters, orientation)
-- 3_segmentation_grains.ipynb : .fit files -> grains (clusters), KAM, GROD, boundaries
+- 01_index_refine.ipynb      : .cor files -> .fit files
+- 02_postprocess_maps.ipynb  : .fit files -> maps and statistics (strain, lattice parameters, orientation)
+- 03_segmentation_grains.ipynb : .fit files -> grains (clusters), KAM, GROD, boundaries
 
 Typical use::
 
@@ -60,8 +60,6 @@ from LaueTools import indexing_neighbours as IN
 
 os.environ["OMP_NUM_THREADS"] = "1"   # 1 or 2 or 4
 
-import socket
-print("hostname =", socket.gethostname(), flush=True)
 # --------------------------------------------------------------------------------------
 #  CONFIGURATION
 # --------------------------------------------------------------------------------------
@@ -607,7 +605,7 @@ def show_config(cfg: dict, sections=None, changes: bool = True, maxlist: int = 1
 # --------------------------------------------------------------------------------------
 #  WRITE CONFIGURATION FILES (no manual editing of YAML indentation)
 # --------------------------------------------------------------------------------------
-TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / 'indexation' / 'config_template.yaml'
+TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / '3_indexing' / 'config_template.yaml'
 
 
 def _leaf_keys(tree: dict = DEFAULT_CONFIG, path: tuple = ()) -> Dict[str, tuple]:
@@ -1995,7 +1993,7 @@ def grain_refinement_tasks(result, analyzer, cluster_ids: Optional[List[int]] = 
                            verbose: bool = True) -> Dict[int, Dict[int, list]]:
     """images and starting UB matrices to refine again each grain (cluster of orientations) of a segmentation
 
-    result, analyzer: from orientationclustering.analyze_ub_matrices() (notebook 3_segmentation_grains)
+    result, analyzer: from orientationclustering.analyze_ub_matrices() (notebook 03_segmentation_grains)
     cluster_ids: clusters to refine (default: clusters with at least min_size matrices, largest first)
     region: 'points': map points where the cluster was found
             'envelope': + points inside the envelope of the cluster (see OC.cluster_envelope(), closing

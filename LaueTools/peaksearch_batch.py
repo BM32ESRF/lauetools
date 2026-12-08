@@ -3,8 +3,8 @@
 Module of LaueTools project to search the peaks (Laue spots) of a series of images (images -> .dat and .cor files)
 with multiprocessing, driven by a YAML configuration file.
 
-Used by the notebook LaueTools/notebooks/peaksearch/peaksearch_map.ipynb. Its results (.cor files) are the input
-of LaueTools/notebooks/indexation/ (indexing_batch.py), see indexing_config().
+Used by the notebook LaueTools/notebooks/2_peaksearch/peaksearch_map.ipynb. Its results (.cor files) are the input
+of LaueTools/notebooks/3_indexing/ (indexing_batch.py), see indexing_config().
 
 Typical use::
 
@@ -16,7 +16,7 @@ Typical use::
     allresults = PB.run_multiprocessing(PB.select_images(cfg), params, nb_cpus=cfg['run']['nb_cpus'])
     summary = PB.summarize_results(allresults, cfg['scan']['mapdims'])
     PB.save_results(cfg, params, allresults, summary)
-    PB.indexing_config(cfg, '../indexation/configs/my_experiment.yaml', key_material='Zn')   # next step: indexing
+    PB.indexing_config(cfg, '../3_indexing/configs/my_experiment.yaml', key_material='Zn')   # next step: indexing
 
 Map conventions are those of indexing_batch.py: mapdims = (fast, slow), invmapdims = (slow, fast),
 image index = row * mapdims[0] + col
@@ -141,7 +141,7 @@ _PATH_KEYS = (('scan', 'image_folder'), ('scan', 'detfile'), ('scan', 'hdf5_logf
 # keys of the 'peaksearch' section that are not arguments of readmccd.PeakSearch()
 _NOT_PEAKSEARCH_ARGS = ('pspfile', 'background', 'fit_without_background', 'blacklist_file')
 
-TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / 'peaksearch' / 'config_template.yaml'
+TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / '2_peaksearch' / 'config_template.yaml'
 
 
 def read_pspfile(pspfile: Union[str, Path]) -> dict:
@@ -306,7 +306,7 @@ def new_config(newfile: Union[str, Path], template: Optional[Union[str, Path]] =
                overwrite: bool = False, **changes) -> dict:
     """create a configuration file from a template, with some parameters changed (no manual YAML editing)
 
-    template: config_template.yaml of LaueTools/notebooks/peaksearch (default) or the configuration file of another
+    template: config_template.yaml of LaueTools/notebooks/2_peaksearch (default) or the configuration file of another
     experiment. changes: parameters given by their name, whatever their section, e.g.
         PB.new_config('configs/myexp.yaml', image_folder='/data/.../scan0001', prefix='img_', mapdims=[51, 51],
                       dat_folder='/data/.../datfiles', detfile='/data/.../calib.det', IntensityThreshold=300)
@@ -381,12 +381,12 @@ def save_config(cfg: dict, newfile: Union[str, Path], params: Optional['PeakSear
 
 def indexing_config(cfg: dict, newfile: Union[str, Path], template: Optional[Union[str, Path]] = None,
                     overwrite: bool = False, check: bool = True, **changes) -> dict:
-    """write the configuration file of the indexation (notebooks/indexation, indexing_batch.py) of the .cor files
+    """write the configuration file of the indexation (notebooks/3_indexing, indexing_batch.py) of the .cor files
     of this peak search: cor_folder, prefix, nbdigits, CCDLabel, detfile, image_folder, hdf5_logfile, map and
     motors (and subfolders: nbfiles_per_folder, subfolder_prefix) are copied from cfg. `changes`: other parameters of the indexation, e.g. key_material='Zn',
     fit_folder='/data/.../fitfiles', nbGrainstoFind=2.
 
-    template: config_template.yaml of notebooks/indexation (default) or the configuration of another indexation.
+    template: config_template.yaml of notebooks/3_indexing (default) or the configuration of another indexation.
     check: check_config() of the new configuration (False before the peak search: no .cor file yet)
     Returns the indexation configuration (IB.load_config()).
     """

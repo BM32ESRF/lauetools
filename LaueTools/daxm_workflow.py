@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 r"""
 daxm_workflow: workflows of DAXM wire scans driven by a YAML configuration file
-(template: LaueTools/notebooks/daxm/config_template.yaml), from a notebook, the command line, in
+(template: LaueTools/notebooks/x_daxm/config_template.yaml), from a notebook, the command line, in
 this process or as a job on this machine or on a SLURM partition (scripts/workflowlauncher).
 
 Workflows:
@@ -42,7 +42,7 @@ from LaueTools import generaltools as GT
 from LaueTools import IOLaueTools as IOLT
 from LaueTools.Daxm import quickdaxm as QD
 
-TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / 'daxm' / 'config_template.yaml'
+TEMPLATE_CONFIG = Path(__file__).parent / 'notebooks' / 'x_daxm' / 'config_template.yaml'
 
 DEFAULT_CONFIG = {
     'name': 'daxm scan',
@@ -2897,7 +2897,7 @@ def index_layers(settings: dict, key_material: str, nb_grains: int = 1, nb_cpus:
                  listfiles: Optional[Sequence[str]] = None, **indexing):
     """indexation and strain refinement of the .cor files of the depth layers of a grid (LaueTools indexation,
     indexing_batch), with the configuration file <grid folder>/configs/indexing_<material>.yaml (written at the
-    first call from the template of notebooks/indexation, then kept: edit it for other parameters; indexing:
+    first call from the template of notebooks/3_indexing, then kept: edit it for other parameters; indexing:
     parameters changed by name, e.g. e_max=24). .fit files in <grid folder>/fitfiles_<material>
 
     :param resource: 'kernel' (this process, nb_cpus), or a SLURM machine of indexing_batch.SLURM_MACHINES
@@ -3512,7 +3512,7 @@ def run_reconstruction_points(points, indices=None, calibfile=None, detfile='aut
     redo: points already reconstructed (rec.h5) are not reconstructed again, points already indexed are not indexed
     again (index=False first, index=True later: only the indexation of the existing slices).
 
-    :param indexing: changes of the indexation parameters (indexing section of the template of notebooks/indexation),
+    :param indexing: changes of the indexation parameters (indexing section of the template of notebooks/3_indexing),
         e.g. dict(e_max_MR=25, e_max=26); points indexed with other changes are indexed again (rec_is_indexed())
     :param changes: parameters of the configurations of the points (quick daxm), e.g. ybeam_range=[-30, 60]
     :param summary_file: name of the summary in points_folder() (one per job: summary_rec_part<k>.csv)
@@ -3961,7 +3961,7 @@ def index_slices(cfg: dict, materials: Sequence[str] = ('Cr', 'Zr'), nb_grains: 
     """indexation from scratch of the .cor files of the depth slices of the scan of cfg, each slice trying all the
     materials (sequence of indexing_sequence, strategy 'best_of': at each grain, the material indexing the most
     spots is kept; 'ordered': materials in this order). Configuration <results folder>/configs/indexing_slices.yaml
-    (written at each call from the template of notebooks/indexation; indexing: its parameters changed by name, e.g.
+    (written at each call from the template of notebooks/3_indexing; indexing: its parameters changed by name, e.g.
     e_max=24); .fit files in <results folder>/indexing_slices/fitfiles_<material>. See slices_ub_table().
 
     :param nb_grains: max nb of grains per slice (all materials)

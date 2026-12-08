@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Unknown cell of a measured Laue pattern (list of spots .cor): LaueTools.unknowncell on experimental data, notebook
-notebooks/indexation/13_unknown_cell_cor.ipynb
+notebooks/3_indexing/x13_unknown_cell_cor.ipynb
 
 The positions X, Y and the intensities of the .cor file are used, with the detector geometry written in the file or another
 one. The indexer works on directions: any calibrated geometry (kf_direction 'Z>0') is accepted.

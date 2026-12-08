@@ -2,7 +2,7 @@
 """
 Notebook GUI (ipywidgets) to test the indexing of Laue patterns of SEVERAL grains of a KNOWN cell (twins, variants,
 random grains) on simulated patterns (LaueTools.multigrain_sim): see
-notebooks/indexation/15_multigrain_indexing_test.ipynb
+notebooks/3_indexing/x15_multigrain_indexing_test.ipynb
 
 Lauetools project
 """

@@ -23,7 +23,7 @@ Method (index_unknown()):
 
 Frame: q of LaueGeometry.from_twchi_to_qunit() (x along the incoming beam). Geometry kf_direction = 'Z>0' only.
 Spots must be sorted by decreasing intensity. One grain, accurate detector calibration. See
-notebooks/indexation/12_unknown_cell_four_spots.ipynb
+notebooks/3_indexing/x12_unknown_cell_four_spots.ipynb
 
 Lauetools project
 """

@@ -2,7 +2,7 @@
 r"""
 Intensities of the spots of a simulated Laue pattern (BM32 white beam), for any unit cell.
 
-Same model as LaueTools.Daxm.intensity_depth (notebook notebooks/daxm/5_intensity_depth), for a grain from z1 to z2
+Same model as LaueTools.Daxm.intensity_depth (notebook notebooks/x_daxm/5_intensity_depth), for a grain from z1 to z2
 (micron, depths below the surface inclined by 40 deg on the beam):
 
     I = sum over the harmonics of S(E) |F|^2 lambda^4 / sin^2(theta) x P x int_{z1}^{z2} exp(-G mu(E) z) dz / sin(tilt)

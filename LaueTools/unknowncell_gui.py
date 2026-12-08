@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Notebook GUI (ipywidgets) to test the four-spot indexing of a Laue pattern of unknown cell (LaueTools.unknowncell) on
-simulated patterns: see notebooks/indexation/12_unknown_cell_four_spots.ipynb
+simulated patterns: see notebooks/3_indexing/x12_unknown_cell_four_spots.ipynb
 
 Live figure (zoom, hover) with `%matplotlib widget`, static one otherwise.
 

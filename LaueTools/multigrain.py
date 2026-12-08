@@ -21,7 +21,7 @@ every image, then at each image steps 2 - 3 above among the screened clusters (r
 gives the steps of one image (detect_grains(), best_setting(), refine_exclusive()), the references of the clusters
 (references_from_clusters()), labels merged by orientation (label_groups()), maps from the grain table of the
 refinement (cluster_maps()) and the comparison with the previous indexation (compare_previous_fits()).
-Notebook: notebooks/indexation/14_multigrain_map.ipynb. Test on simulated patterns: multigrain_sim.py (notebook 15).
+Notebook: notebooks/3_indexing/x14_multigrain_map.ipynb. Test on simulated patterns: multigrain_sim.py (notebook 15).
 
     cfg = IB.load_config('configs/indexing.yaml')
     refs = MG.references_from_clusters(previous_fit_folder, cfg['material']['key_material'], cfg['scan']['mapdims'],

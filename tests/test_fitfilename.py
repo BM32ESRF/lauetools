@@ -53,7 +53,7 @@ def test_two_dotted_images_give_two_fitfiles(tmp_path):
     rng = np.random.default_rng(5)
     corfiles = [_write_simulated_cor(corfolder, rng, name=f'MgO.r1_{i:04d}') for i in range(2)]
 
-    template = Path(IB.__file__).parent / 'notebooks' / 'indexation' / 'config_template.yaml'
+    template = Path(IB.__file__).parent / 'notebooks' / '3_indexing' / 'config_template.yaml'
     cfgfile = tmp_path / 'cfg.yaml'
     cfgfile.write_text(template.read_text())
     fitfolder = tmp_path / 'fit'

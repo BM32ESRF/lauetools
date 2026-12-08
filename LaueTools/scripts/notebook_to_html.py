@@ -6,7 +6,7 @@ Without --execute, the saved outputs are used (nothing is re-executed):
 
 - ipympl figures (%matplotlib widget): the PNG snapshot saved with the widget is kept
   (the widget state is not saved in the notebook, so the widget view itself cannot be rendered)
-- ipywidgets cluster browsers of notebooks/indexation/3_segmentation_grains.ipynb
+- ipywidgets cluster browsers of notebooks/3_indexing/03_segmentation_grains.ipynb
   (OC.visualize_cluster_interactive, OC.cluster_grod_interactive): replaced by a static PNG of their
   initial view (first cluster, default settings), computed again from the .fit files (option --segmentation)
 - other widgets without image (e.g. tqdm progress bars): replaced by a short text
@@ -30,10 +30,10 @@ by a YAML file::
     defaults: true      # built-in patterns
     harvest: true       # names harvested from /data/visitor/ paths
 
-Typical use (in notebooks/indexation/)::
+Typical use (in notebooks/3_indexing/)::
 
-    python -m LaueTools.scripts.notebook_to_html 1_index_refine.ipynb --anonymize
-    python -m LaueTools.scripts.notebook_to_html 2_postprocess_maps.ipynb 3_segmentation_grains.ipynb \\
+    python -m LaueTools.scripts.notebook_to_html 01_index_refine.ipynb --anonymize
+    python -m LaueTools.scripts.notebook_to_html 02_postprocess_maps.ipynb 03_segmentation_grains.ipynb \\
         --anonymize --execute -p CONFIG=configs/my_experiment.yaml
 
 the .html files are written next to the notebooks (or in --output-dir)
@@ -53,8 +53,8 @@ anonymized text outputs). The working notebook is kept as <name>.local.ipynb (ig
 in <name>.local.ipynb, and publish it again. Without RULES.yaml, the first anonymize_rules.local.yaml found in
 the folder of the notebook or in its parent folders is used::
 
-    python -m LaueTools.scripts.notebook_to_html --publish quickstart/laue_maps_quickstart.ipynb
-    python -m LaueTools.scripts.notebook_to_html --publish quickstart/laue_maps_quickstart.local.ipynb   # later
+    python -m LaueTools.scripts.notebook_to_html --publish 0_quickstart/laue_maps_quickstart.ipynb
+    python -m LaueTools.scripts.notebook_to_html --publish 0_quickstart/laue_maps_quickstart.local.ipynb   # later
 """
 import base64
 import copy
@@ -85,6 +85,10 @@ DEFAULT_PATTERNS: List[Tuple[str, str]] = [
     (rf'((?:RAW|PROCESSED)_DATA/<sample>)/(?!<){_NOQUOTE}+', r'\1/<dataset>'),
     (r'\bfrcrg-[\w-]+', '<node>'),                                     # ESRF cluster nodes
     (r'\blbm32\w*', '<host>'),                                         # BM32 computers
+    (r'\bhpc\d+-\d+\b', '<node>'),                                    # ESRF cluster nodes (hpc6-02)
+    (r'\bmagnifix\d*-\d+\b', '<node>'),                              # magnifix nodes (not the partition)
+    (r'(?<=hostname = )(?!<)[\w.-]+', '<host>'),                        # any printed host name
+    (r'(?<=hostname: )(?!<)[\w.-]+', '<host>'),
 ]
 HARVEST_REGEX = re.compile(rf'/data/visitor/(?P<proposal>{_NOQUOTE}+)/{_NOQUOTE}+/(?P<date>\d{{8}})'
                            rf'(?:/(?:RAW|PROCESSED)_DATA/(?P<sample>{_NOQUOTE}+)(?:/(?P<dataset>{_NOQUOTE}+))?)?')
@@ -233,7 +237,7 @@ def install_static_mode(rules: Optional[List[Tuple[str, str]]] = None, browsers:
 def segmentation_snapshots(configfile: Union[str, Path], fit_folder: Optional[Union[str, Path]] = None,
                            threshold: float = 0.8, min_size: int = 15,
                            rules: Optional[List[Tuple[str, str]]] = None) -> Dict[str, bytes]:
-    """PNG of the initial view of the 2 cluster browsers of 3_segmentation_grains.ipynb (saved outputs mode)
+    """PNG of the initial view of the 2 cluster browsers of 03_segmentation_grains.ipynb (saved outputs mode)
 
     same clustering as the notebook (threshold in deg, min_size = MIN_CLUSTER_SIZE).
     fit_folder: None: output fit_folder of the configuration file
@@ -574,7 +578,7 @@ def main(argv=None):
                         help='[--publish] keep the (anonymized) text outputs in <name>.ipynb')
     parser.add_argument('--segmentation', metavar='CONFIG', default=None,
                         help='[saved outputs] YAML configuration file: static views of the cluster browsers '
-                             '(3_segmentation_grains)')
+                             '(03_segmentation_grains)')
     parser.add_argument('--fit-folder', default=None, help='[--segmentation] default: fit_folder of the configuration')
     parser.add_argument('--threshold', type=float, default=0.8, help='[--segmentation] THRESHOLD (deg)')
     parser.add_argument('--min-size', type=int, default=15, help='[--segmentation] MIN_CLUSTER_SIZE')

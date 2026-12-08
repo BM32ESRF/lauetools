@@ -14,7 +14,7 @@ monitored over all the images of a map
   plot_grain_segmentation(), grains_table(), brightest_rois(), GrainBrowser: map of a grain, its ROIs on the Laue pattern and in gnomonic
   coordinates), spots of a grain fitted in one image and written as a .dat/.cor file to index it (grain_peaks())
 
-Used by notebooks/mosaicgrainimaging/mosaic_grainimaging.ipynb and notebooks/quickstart/laue_maps_quickstart.ipynb
+Used by notebooks/1_optional_mosaicgrainimaging/mosaic_grainimaging.ipynb and notebooks/0_quickstart/laue_maps_quickstart.ipynb
 
 ROI centers (X, Y) are pixel indices of the image array, image[Y, X] (first pixel at (0, 0)), as in
 LaueTools.scripts.workflows.read_rois(). Peak positions of the peak search start at (1, 1): X - 1, Y - 1
@@ -789,7 +789,7 @@ def read_map_peaklists(params: Dict[str, Any], corfolder=None, nb_cpus: Optional
     folder = peaklist_folder(params, corfolder)
     if not folder.is_dir():
         raise FileNotFoundError(f'no folder of peak lists {folder}: peak search of the map first '
-                                f'(notebooks/peaksearch), or give corfolder')
+                                f'(notebooks/2_peaksearch), or give corfolder')
     prefix, nbdigits = params['prefix'], params.get('nbdigits', 4)
     files = {}
     folders = [folder] + sorted(d for d in folder.iterdir() if d.is_dir() and '_previous_' not in d.name)

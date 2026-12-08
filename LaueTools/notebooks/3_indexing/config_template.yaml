@@ -1,0 +1,149 @@
+# =====================================================================================
+#  LaueTools - configuration of indexing & refinement of a 2D map of Laue patterns
+#
+#  1) copy this file (e.g. configs/my_experiment.yaml) and edit it
+#  2) set CONFIG = 'configs/my_experiment.yaml' in the first cell of the notebooks
+#
+#  Paths: absolute, or relative to the folder of this file. '~' and $VARIABLES are expanded.
+#  Parameters left out take their default value (see LaueTools/indexing_batch.py DEFAULT_CONFIG)
+# =====================================================================================
+name: my experiment
+description: >
+  sample, material, beamtime ...
+
+scan:
+  # folder of .cor files (results of peaksearch, see ../2_peaksearch/peaksearch_map.ipynb)
+  cor_folder: /data/visitor/<proposal>/bm32/<date>/PROCESSED_DATA/<sample>/<dataset>/scan0001/corfiles
+  prefix: img_              # img_0023.cor -> 'img_'
+  nbdigits: 4               # img_0023.cor -> 4
+  # OPTION for large maps: .cor files in subfolders of n files <cor_folder>/<subfolder_prefix><start>_<end>
+  # (as written by the peaksearch with output: nbfiles_per_folder: n). null: all .cor files in cor_folder
+  nbfiles_per_folder: null
+  subfolder_prefix: images_
+  CCDLabel: sCMOS           # sCMOS, sCMOS_4M, EIGER_4MCdTe, ...
+  detfile: null             # calibration .det file (information only: calibration is in .cor files)
+  image_folder: null        # folder of images (information only)
+  hdf5_logfile: null        # BLISS hdf5 file (optional, to read the scan command)
+  # map dimensions: from BLISS command  dmesh motor1 v v nbsteps1 motor2 v v nbsteps2 exposure_time
+  # mapdims = [nbsteps1 + 1, nbsteps2 + 1] = [nb points fast motor, nb points slow motor]
+  mapdims: [51, 51]
+  fast_motor: yech          # labels of plots axes
+  slow_motor: xech
+  stepsizes: [1., 1.]       # [fast, slow] step sizes (micron) for plots
+
+output:
+  # .fit files written by indexing and read by postprocessing (created if needed)
+  fit_folder: ~/LaueResults/my_experiment/fitfiles
+  results_folder: null      # allresults_<stamp>.pickle folder (default: fit_folder)
+  results_stamp: null       # default: key_material
+  # false (default): all .fit files in fit_folder. true (with scan: nbfiles_per_folder): .fit files in subfolders
+  # of fit_folder with the same names as the subfolders of .cor files
+  fit_subfolders: false
+
+material:
+  key_material: MgO         # key of LaueTools dict of materials (or of mymaterials below)
+  # own materials: {key: [key, [a, b, c, alpha, beta, gamma], extinction rules]}
+  # extinction rules: 'no', 'fcc', 'bcc', 'dia', 'wurtzite', ... (see dict_LaueTools, CrystalParameters)
+  mymaterials: null
+  #  MyPhase: [MyPhase, [4.4, 5.3, 3.8, 90, 88, 90], 'no']
+
+indexing:
+  e_min: 5                  # keV
+  e_max: 22                 # keV, for strain refinement
+  e_max_MR: 19              # keV, matching rate of candidate UB matrices (from scratch or previous ones) and spots
+                            # linked for the first refinement step (next steps: e_max)
+  nbGrainstoFind: 1         # nb of grains (orientations) to find per image
+  depth: 0                  # micron (normal to sample surface, >0 below it): spots shifted along Y pixel. Top reflection geometry only; xbet, xgam neglected
+  stop_Nb_Matches: 40       # stop exploring when a solution has this nb of matches (speed)
+  maxnbspots_MReval: 10000
+  MIN_NUMBERSPOTS_FOR_INDEXING: 6
+  MAX_NUMBERSPOTS_FOR_INDEXING: 10000
+  # spots removed from each .cor file before indexing (e.g. spots of the substrate). The .cor files without
+  # them are written in <fit_folder>/purged_corfiles. null, or a .cor, .dat or .fit file (relative to this file),
+  # or a list of pixel positions [[X1, Y1], [X2, Y2], ...], or a list of files
+  blacklist: null
+  blacklist_tolerance: 2.   # pixel, spots closer than this to a blacklisted spot are removed
+  MatchingRate_List: null   # min matching rates (%) to go on refining; default [2, 2, ...]
+  # null: refinement steps = 'list matching tol angles' (below) with MatchingRate_List, all with e_max.
+  # Or steps [e_max (keV), matching tolerance angle (deg), min nb of matches]: e_max increases from the energy of
+  # indexing (e_max_MR) to the full range while the tolerance decreases (low symmetry or large unit cells), e.g.
+  # [[19, 0.3, 10], [23, 0.2, 12], [27, 0.1, 15]]  (python: IB.refinement_ramp(19, 27, 3, (0.3, 0.1), (10, 15)))
+  # Then e_max, 'list matching tol angles' and MatchingRate_List are not used
+  refinement_steps: null
+  dict_indexrefine:
+    # spots set A: n (-> 0..n-1, in this file only), 'to12' (0..12), '80to90' (80..90), 'start:stop' (start..stop-1),
+    # or list [0, 2, 58]. CAUTION max(A) <= MAXINDEXPROBED
+    central spots indices: 10
+    # or set A proposed for each image among its spots likely to have low Miller indices (as in the Autoindexation
+    # GUI): zones (spots at the intersections of most zone axes), triplets (spots of most recognised triplets of low
+    # indices directions: accurate lattice parameters needed) or zones+triplets. Then set B = set A (pairs of proposed
+    # spots only, a small nlutmax as 4 is enough) unless 'spots set B' is given
+    # neighbours (zone lines and empty neighbourhood of the spots, no lattice parameters, reflection geometry) or
+    # intense+neighbours (with the 'proposal nb spots' most intense spots)
+    #central spots indices: zones
+    proposal nb spots: 10        # nb of spots proposed by each method
+    proposal zones tol: 0.05     # deg, max distance of a spot to a zone axis (0.03 - 0.08)
+    proposal triplets tol: 0.03  # deg, tolerance on the angles of a triplet
+    proposal nb probed: 200      # proposal among the first (most intense) spots
+    MAXINDEXPROBED: 25      # spots set B = 0 .. MAXINDEXPROBED (included). Former name: NBMAXPROBED
+    # or spots set B given explicitly (same syntax as set A, e.g. 'to40' or [0, 3, 5, 12]): only pairs of spots
+    # (one of A, one of B) are tested and MAXINDEXPROBED is not used. null: set B defined by MAXINDEXPROBED
+    spots set B: null
+    AngleTolLUT: 0.2        # deg, tolerance to recognise angles in the angular LUT
+    nlutmax: 4              # max Miller index in the angular LUT
+    MATCHINGRATE_ANGLE_TOL: 0.2
+    MinimumMatchingRate: 5
+    MinimumNumberMatches: 10
+    list matching tol angles: [0.2, 0.15, 0.1]   # refinement steps tolerance (deg)
+
+run:
+  nb_cpus: 32               # null: all cpus - 1
+  ignorefitfileresults: true  # true: reanalyse all; false: only images without _g0.fit
+  # false: indexing from scratch
+  # fromfitfile: refine the UB matrix of existing _g0.fit file of each image
+  # [name1, name2] (names of ub_matrices below): refine these matrices first
+  usepreviousUB: false
+  skipindexing: false       # true: only refine usepreviousUB matrices (no indexing from scratch)
+  writefitfile: true
+  verboselevel: 0
+  test_image_index: 0       # image for single image tests
+
+selection:
+  image_range: null         # [start, stop] (stop included); null: all .cor files
+  roi: null                 # [center image index, [half size fast, half size slow]]
+
+postprocess:
+  grainindex: 0             # read ####_g<grainindex>.fit files
+  MinimumNbIndexedSpots: 20
+  LargestMeanPixelResidue: 0.6
+  reference_image_index: null   # for misorientation maps
+  symmetry: auto            # auto (exact rotations of the lattice of each material: cubic, hexagonal ...), cubic, a material name, or null (raw angles)
+  laue_group: auto          # IPF colors: auto (from lattice parameters), m-3m, 6/mmm, -3m1 (trigonal: Al2O3), 4/mmm, mmm
+
+ub_matrices: {}
+#  myUB: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+# null: one material (key_material). Or sequence of indexing steps (substrate, several materials): each step indexes
+# grains of its material on the spots not yet indexed; .fit files in <folders_root>/fitfiles_<folder>
+# (notebooks 01b_index_refine_substrate.ipynb, 01c_index_refine_multimaterials.ipynb; LaueTools/indexing_sequence.py)
+sequence: null
+#  strategy: ordered            # ordered | round_robin | best_of
+#  max_grains: 6                # max nb of grains per image (all materials)
+#  max_grains_per_material: 3
+#  min_gain_indexed_spots: 8    # a kept grain (round_robin: a round) must index at least this nb of spots
+#  best_of_criterion: nb_indexed   # best_of: nb_indexed or matching_rate
+#  folders_root: null           # null: parent folder of output: fit_folder
+#  steps:
+#  - name: substrate
+#    key_material: Al2O3
+#    folder: substrate          # fitfiles_substrate (default: key_material)
+#    nbGrainstoFind: 1
+#    usepreviousUB: [Al2O3_ref] # names of ub_matrices tested first
+#    dict_indexrefine: {central spots indices: to9, MAXINDEXPROBED: 30}   # changes of indexing: dict_indexrefine
+#    accept: {min_nb_indexed: 20, min_matching_rate: 20, max_pixdev: 1.}
+#    next: always               # ordered: always | if_found | if_not_found
+#  - name: sample
+#    key_material: Al
+#    nbGrainstoFind: 3
+#    e_max_MR: 19
+#    e_max: 27

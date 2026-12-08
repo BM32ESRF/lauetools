@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Indexation of whole maps with the 'pairs, then refine' strategy (best of the hklclassifier benchmark on a Cr/Zr map,
-see indexing_benchmark.py and notebooks/indexation/8*_hklclassifier_benchmark*.ipynb):
+see indexing_benchmark.py and notebooks/3_indexing/x08*_hklclassifier_benchmark*.ipynb):
 
 1. hkl predictions of all the spots of all the images by one classifier per material (2D CNN on the GPU, or
    LaueNN-GPU), in the main process;
@@ -11,11 +11,11 @@ see indexing_benchmark.py and notebooks/indexation/8*_hklclassifier_benchmark*.i
 
 Results in <map folder>/<name> (default name 'pairs_refine'): fitfiles_<material>/*.fit, allresults_<name>.pickle (in
 fitfiles_<last material>), records.json (per image: cpu time, grains), progress.txt; and the configuration
-configs/indexing_<name>.yaml of the postprocessing notebooks (2_postprocess_maps ...). A job stopped by its time
+configs/indexing_<name>.yaml of the postprocessing notebooks (02_postprocess_maps ...). A job stopped by its time
 limit is resumed by the next one (resume=True: images already done are kept).
 
 As a SLURM job on a GPU node:  submit_map(config, models, gres='gpu:1') (python -m LaueTools.indexing_pairs_refine
-settings.json); notebook notebooks/indexation/9_index_maps_pairs_refine_gpu.ipynb.
+settings.json); notebook notebooks/3_indexing/x09_index_maps_pairs_refine_gpu.ipynb.
 """
 from __future__ import annotations
 

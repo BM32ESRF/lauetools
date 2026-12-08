@@ -811,7 +811,7 @@ class MainFrame_indexrefine(wx.Frame):
             wx.MessageBox("Can not write the YAML configuration file:\n%s" % err, "Error")
             return
         wx.MessageBox("Configuration file written:\n%s\n\nUse it in the notebooks "
-                      "(notebooks/indexation/1_index_refine.ipynb) or with\n"
+                      "(notebooks/3_indexing/01_index_refine.ipynb) or with\n"
                       "python -m LaueTools.indexing_batch --config %s" % (cfg["configfile"], cfg["configfile"]),
                       "INFO")
 

@@ -66,6 +66,7 @@ lauetools-copy = "LaueTools.cli:copy_resources"
 lauetools-copy-materials = "LaueTools.cli:copy_materials"
 lauetools-add-material = "LaueTools.cli_add_material:main"
 lauetools-export-notebook = "LaueTools.notebook_export:main"
+lauetools-advisor = "LaueTools.indexing_advisor:main"
 
 # commands without terminal (on Windows: .exe without console window)
 [project.gui-scripts]
@@ -81,6 +82,7 @@ LaueTools = [
     "unknowncell_ranker.npz",  # ranking of the spots (unknowncell.py)
     "unknowncell_ranker_materials.npz",
     "materials.yaml",  # materials library (see dict_LaueTools.Materials)
+    "advisor_records.yaml",  # results of previous analyses used by indexing_advisor.py
     "scripts/*",  # Include scripts
     "icons/*",     # Include icons (assuming they are small)
     # Include only small example images (e.g., < 1 MB each)
@@ -92,30 +94,31 @@ LaueTools = [
     # Include output-free notebooks (if any)
     "notebooks/*.ipynb",
     # indexing notebooks and their YAML configuration files
-    "notebooks/indexation/*.ipynb",
-    "notebooks/indexation/*.yaml",
-    "notebooks/indexation/*.md",
-    "notebooks/indexation/configs/*.yaml",
+    "notebooks/3_indexing/*.ipynb",
+    "notebooks/3_indexing/*.yaml",
+    "notebooks/3_indexing/*.md",
+    "notebooks/3_indexing/configs/*.yaml",
     # peak search notebook and its YAML configuration files
-    "notebooks/peaksearch/*.ipynb",
-    "notebooks/peaksearch/*.yaml",
-    "notebooks/peaksearch/*.md",
-    "notebooks/peaksearch/configs/*.yaml",
+    "notebooks/2_peaksearch/*.ipynb",
+    "notebooks/2_peaksearch/*.yaml",
+    "notebooks/2_peaksearch/*.md",
+    "notebooks/2_peaksearch/configs/*.yaml",
     # daxm notebooks and their YAML configuration template
-    "notebooks/daxm/*.ipynb",
-    "notebooks/daxm/*.yaml",
-    "notebooks/daxm/*.md",
+    "notebooks/x_daxm/*.ipynb",
+    "notebooks/x_daxm/*.yaml",
+    "notebooks/x_daxm/*.md",
     # mosaic grain imaging notebook (intensities of detector ROIs over a map)
-    "notebooks/mosaicgrainimaging/*.ipynb",
-    "notebooks/mosaicgrainimaging/*.md",
+    "notebooks/1_optional_mosaicgrainimaging/*.ipynb",
+    "notebooks/1_optional_mosaicgrainimaging/*.md",
     # quickstart notebook (scans of the experiment -> grain maps)
-    "notebooks/quickstart/*.ipynb",
-    "notebooks/quickstart/*.md",
+    "notebooks/README.md",  # order of the notebook folders
+    "notebooks/0_quickstart/*.ipynb",
+    "notebooks/0_quickstart/*.md",
     # simulation and spot-shape notebooks
-    "notebooks/simulation/*.ipynb",
-    "notebooks/simulation/*.md",
-    "notebooks/spotshape/*.ipynb",
-    "notebooks/spotshape/*.md",
+    "notebooks/x_simulation/*.ipynb",
+    "notebooks/x_simulation/*.md",
+    "notebooks/x_spotshape/*.ipynb",
+    "notebooks/x_spotshape/*.md",
 ]
 
 # Exclude all other heavy files

@@ -79,7 +79,7 @@ def test_indexing_uses_file_pixelsize(tmp_path):
     corfolder.mkdir()
     corfile = _write_simulated_cor(corfolder, np.random.default_rng(3))
 
-    template = Path(IB.__file__).parent / 'notebooks' / 'indexation' / 'config_template.yaml'
+    template = Path(IB.__file__).parent / 'notebooks' / '3_indexing' / 'config_template.yaml'
     cfgfile = tmp_path / 'cfg.yaml'
     cfgfile.write_text(template.read_text())
     cfg = IB.load_config(cfgfile, overrides={

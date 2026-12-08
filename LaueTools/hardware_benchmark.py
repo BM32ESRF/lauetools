@@ -1,5 +1,5 @@
 """Hardware benchmark of the pairs_refine indexation of one map on the SLURM nodes of magnifix (notebook
-indexation/10_hardware_benchmark_pairs_refine)
+3_indexing/x10_hardware_benchmark_pairs_refine)
 
 Each test indexes the same map (same models, sequence, settings) on n nodes of one kind: the images are split in n
 contiguous ranges, one job per node (whole node: all its cpus and GPUs, mem=0), results of each part in

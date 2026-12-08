@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""
 Test of the indexing of a Laue pattern made of SEVERAL grains of a KNOWN cell (twins, variants of a martensite,
-random grains) on simulated patterns: notebooks/indexation/15_multigrain_indexing_test.ipynb (GUI: multigrain_gui)
+random grains) on simulated patterns: notebooks/3_indexing/x15_multigrain_indexing_test.ipynb (GUI: multigrain_gui)
 
 1. simulate_grains(): grains of one material, orientations related by laws (twin: rotation about a direct [uvw] or
    reciprocal (hkl) axis; variants of a cubic parent: parent_variants(); pseudo-symmetric settings) or random, volume

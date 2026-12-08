@@ -28,15 +28,16 @@ def load_config():
 
 # resources installed with LaueTools that a user can copy to his own folder:
 # name: (source relative to LAUETOOLSFOLDER, destination relative to the chosen folder, patterns)
-# the notebooks folders are copied with their layout (they use relative paths: configs/, ../indexation/)
+# the notebooks folders are copied with their layout (they use relative paths: configs/, ../3_indexing/)
 RESOURCES = {
-    "notebooks": [("notebooks/quickstart", "notebooks/quickstart", ["*.ipynb", "*.md"]),
-                  ("notebooks/peaksearch", "notebooks/peaksearch", ["*.ipynb", "*.md", "*.yaml"]),
-                  ("notebooks/indexation", "notebooks/indexation", ["*.ipynb", "*.md", "*.yaml"]),
-                  ("notebooks/mosaicgrainimaging", "notebooks/mosaicgrainimaging", ["*.ipynb", "*.md"]),
-                  ("notebooks/daxm", "notebooks/daxm", ["*.ipynb", "*.md", "*.yaml"]),
-                  ("notebooks/simulation", "notebooks/simulation", ["*.ipynb", "*.md"]),
-                  ("notebooks/spotshape", "notebooks/spotshape", ["*.ipynb", "*.md"])],
+    "notebooks": [("notebooks", "notebooks", ["README.md"]),
+                  ("notebooks/0_quickstart", "notebooks/0_quickstart", ["*.ipynb", "*.md"]),
+                  ("notebooks/2_peaksearch", "notebooks/2_peaksearch", ["*.ipynb", "*.md", "*.yaml"]),
+                  ("notebooks/3_indexing", "notebooks/3_indexing", ["*.ipynb", "*.md", "*.yaml"]),
+                  ("notebooks/1_optional_mosaicgrainimaging", "notebooks/1_optional_mosaicgrainimaging", ["*.ipynb", "*.md"]),
+                  ("notebooks/x_daxm", "notebooks/x_daxm", ["*.ipynb", "*.md", "*.yaml"]),
+                  ("notebooks/x_simulation", "notebooks/x_simulation", ["*.ipynb", "*.md"]),
+                  ("notebooks/x_spotshape", "notebooks/x_spotshape", ["*.ipynb", "*.md"])],
     "tutorials": [("notebooks", "tutorials", ["*.ipynb"])],
     "scripts": [("scripts", "scripts", ["*.py"])],
     "images": [("LaueImages", "LaueImages", ["small_example_*"])],
@@ -91,7 +92,7 @@ def copy_examples(dest, what=("notebooks", "tutorials", "scripts", "images"), fo
         print(f"Great! {len(copied)} LaueTools files copied to: {dest}")
         if "notebooks" in what:
             print("To start: jupyter lab "
-                  + os.path.join(dest, "notebooks", "quickstart", "laue_maps_quickstart.ipynb"))
+                  + os.path.join(dest, "notebooks", "0_quickstart", "laue_maps_quickstart.ipynb"))
     return copied, skipped
 
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 Module of LaueTools project: complete analysis of 2D maps of Laue patterns, from the list of scans of a BLISS
-experiment to orientation and grain maps, with few settings (notebooks/quickstart/laue_maps_quickstart.ipynb).
+experiment to orientation and grain maps, with few settings (notebooks/0_quickstart/laue_maps_quickstart.ipynb).
 
 Steps (each one uses the dedicated modules, with YAML configuration files written in PROCESSED_DATA):
 
@@ -1110,11 +1110,17 @@ for _spec in NOTEBOOK_SETTINGS.values():
 # notebook file name (without extension) -> NOTEBOOK_SETTINGS key
 NOTEBOOK_KINDS = {'1_wires_calibration': 'wires_calibration', '2_quick_daxm': 'quick_daxm',
                   '4_daxm_reconstruction': 'daxm_reconstruction', 'peaksearch_map': 'peaksearch_map',
-                  '1_index_refine': 'index_refine', '1b_index_refine_substrate': 'index_refine_substrate',
-                  '1c_index_refine_multimaterials': 'index_refine_multimaterials',
-                  '1d_index_refine_neighbours': 'index_refine_neighbours', '2_postprocess_maps': 'postprocess_maps',
-                  '3_segmentation_grains': 'segmentation_grains', 'mosaic_grainimaging': 'mosaic_grainimaging',
+                  '01_index_refine': 'index_refine', '01b_index_refine_substrate': 'index_refine_substrate',
+                  '01c_index_refine_multimaterials': 'index_refine_multimaterials',
+                  '01d_index_refine_neighbours': 'index_refine_neighbours', '02_postprocess_maps': 'postprocess_maps',
+                  '03_segmentation_grains': 'segmentation_grains', 'mosaic_grainimaging': 'mosaic_grainimaging',
                   'laue_maps_quickstart': 'quickstart', 'laue_maps_quickstart_jsm': 'quickstart'}
+# names of the notebooks before 3.3.4 (folders without numbers): copies made by users keep them
+NOTEBOOK_KINDS.update({old: NOTEBOOK_KINDS[new] for old, new in (
+    ('1_index_refine', '01_index_refine'), ('1b_index_refine_substrate', '01b_index_refine_substrate'),
+    ('1c_index_refine_multimaterials', '01c_index_refine_multimaterials'),
+    ('1d_index_refine_neighbours', '01d_index_refine_neighbours'), ('2_postprocess_maps', '02_postprocess_maps'),
+    ('3_segmentation_grains', '03_segmentation_grains'))})
 SETTINGS_BLOCKS = {
     'A': 'A. START: where the {item} comes from (always)',
     'B': 'B. WHICH {ITEM}? (CONFIG = None: chosen in the table of the experiment)',
@@ -1394,7 +1400,7 @@ def map_config(maps, index, kind: str = 'indexing', name: Optional[str] = None, 
     if must_exist or name:
         raise FileNotFoundError(f'no configuration file {path}' + (f' (files there: {others})' if others else '')
                                 + ': this map is not analysed yet (quickstart notebook, or peaksearch_map.ipynb '
-                                'and 1_index_refine.ipynb)')
+                                'and 01_index_refine.ipynb)')
     if not key_material and kind == 'indexing':
         raise ValueError('new settings files of this map: set KEY_MATERIAL (material to index)')
     detfile = map_detfile(maps, index, detfile, output_root)
@@ -1402,7 +1408,7 @@ def map_config(maps, index, kind: str = 'indexing', name: Optional[str] = None, 
     GT.printgreen(f"new configuration file of the map: CONFIG = '{path}'")
     if kind == 'indexing' and 'peaks' not in str(maps.loc[index, 'done']):
         GT.printyellow('no peak search results for this map yet (.cor files): run the peak search first '
-                       '(quickstart notebook, or ../peaksearch/peaksearch_map.ipynb with CONFIG = '
+                       '(quickstart notebook, or ../2_peaksearch/peaksearch_map.ipynb with CONFIG = '
                        f"'{paths['peaksearch']}')")
     return str(path)
 
