@@ -7857,14 +7857,14 @@ a.anchor-link {
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># experiment and scan (BLISS hdf5 logfile of a dataset)</span>
 <span class="n">CCDLabel</span> <span class="o">=</span> <span class="s1">'EIGER_4MCdTe'</span>
-<span class="n">h5logfile</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5'</span>
+<span class="n">h5logfile</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5'</span>
 <span class="n">scan_idx</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># index of scan in logfile.dfallscans</span>
 
 <span class="c1"># ROIs centers (X, Y detector pixels), one of:</span>
 <span class="c1">#   - list of (X, Y): [[1177, 1803]] or [[X1, Y1], [X2, Y2], ...]</span>
 <span class="c1">#   - peak list file .dat, .cor or .fit: '/path/to/peaks.cor'  (or {'file': '/path/to/peaks.cor', 'maxnbrois': 50})</span>
 <span class="c1">#   - automatic grid: {'grid': 200} or {'grid': (stepX, stepY), 'xlim': (xmin, xmax), 'ylim': (ymin, ymax)}</span>
-<span class="n">roicenters</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1857.cor'</span>
+<span class="n">roicenters</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1857.cor'</span>
 <span class="c1"># ROI half sizes along X and Y</span>
 <span class="n">boxsize_X</span><span class="p">,</span> <span class="n">boxsize_Y</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">6</span>
 
@@ -7975,7 +7975,7 @@ a.anchor-link {
 <pre><span class="ansi-green-intense-fg">scan dictionary created for key 0 :) </span>
 fscan2d xps 1.37415 0.002 131 yps -7.602 0.002 231 1 1.00004 
 map dimensions (fast, slow): (231, 131) 
-images folder: /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001
+images folder: /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001
 </pre>
 </div>
 </div>
@@ -8128,7 +8128,7 @@ possible counters: ['mosaic', 'mean', 'max', 'ptp', 'sum', 'pixelval', 'XYmax', 
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>ROI counters collected in 388.1 s
-results saved in /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/roicounters_d6aea39f89d9.h5
+results saved in /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/roicounters_d6aea39f89d9.h5
 </pre>
 </div>
 </div>
@@ -8205,7 +8205,7 @@ For SLURM, <code>ssh {submit host}</code> must work without password if SLURM is
 <span class="ansi-green-fg">    669</span> jobid = res.stdout.strip().split(<span class="ansi-yellow-fg">'</span><span class="ansi-yellow-fg">;</span><span class="ansi-yellow-fg">'</span>)[<span class="ansi-green-fg">0</span>].split()[-<span class="ansi-green-fg">1</span>]
 <span class="ansi-green-fg">    670</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> nbnodes &gt; <span class="ansi-green-fg">1</span>:  <span style="color: rgb(95,135,135)"># job status: RUNNING with progress of parts, until merged results (COMPLETED)</span>
 
-<span class="ansi-red-fg">RuntimeError</span>: cannot submit SLURM job with: sbatch --parsable /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/roicounters_eiger4m_1857.slurm
+<span class="ansi-red-fg">RuntimeError</span>: cannot submit SLURM job with: sbatch --parsable /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/roicounters_eiger4m_1857.slurm
 sbatch: error: Warning! Please do not use --exclusive. Your job might be accounted for more CPUs than it actually uses, sometimes many times more. There are better ways to specify using whole nodes, for instance using all cpus on the node or all memory on the node.
 sbatch: error: Batch job submission failed: Requested node configuration is not available</pre>
 </div>

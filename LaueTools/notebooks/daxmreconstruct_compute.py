@@ -88,7 +88,7 @@ def main():
     
     rec_par = {'regularize':False}
     
-    #20250716 - Command from original rec.py provided by Robin for 1um step
+    # command of the original rec.py (DAXM reconstruction) for a 1 um step
     
     #We also need to update the scan_rec_dir at each iteration in order to write the .fit files in the correct repo of each scan
     scan_rec_dir = os.path.join(analysis_dir, "reconstruction")

@@ -7956,7 +7956,7 @@ Author: J.-S. Micha</p>
 <span class="k">if</span> <span class="mi">0</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
     <span class="c1"># for slurm machines</span>
-    <span class="c1"># sys.path.insert(0,'/home/&lt;user&gt;/lauetools_devNotebooks/lauetools')</span>
+    <span class="c1"># sys.path.insert(0,'/home/&lt;user&gt;;user&gt;/lauetools_devNotebooks/lauetools')</span>
     <span class="c1"># # for &lt;host&gt; machine (test temp)</span>
     <span class="c1">#sys.path.insert(0,'&lt;inhouse path&gt;')</span>
 
@@ -8095,7 +8095,7 @@ No user materials.yaml found. Using default materials.yaml
     <span class="c1"># dmesh motor1 value value nbsteps1 motor2 value value nbsteps2 exposure_time</span>
     <span class="c1"># so mapdims = (nbsteps motor1 + 1, nbsteps motor2 + 1) = (fast motor, slow motor)</span>
     <span class="n">mapdims</span> <span class="o">=</span> <span class="p">(</span><span class="mi">151</span><span class="p">,</span><span class="mi">151</span><span class="p">)</span>   <span class="c1"># fast   , slow     here yech , xech</span>
-    <span class="n">subfolderscandata</span> <span class="o">=</span> <span class="s1">'/PROCESSED_DATA/&lt;sample&gt;/&lt;sample&gt;_montee_500/scan0005'</span>
+    <span class="n">subfolderscandata</span> <span class="o">=</span> <span class="s1">'/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;sample&gt;_montee_500/scan0005'</span>
 
     <span class="c1"># map dimensions</span>
     <span class="c1"># they can be found from BLISS command</span>
@@ -8118,7 +8118,7 @@ No user materials.yaml found. Using default materials.yaml
     
     
     <span class="c1"># calibration parameters file</span>
-    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/calibGe001_&lt;sample&gt;_RT_mardi.det'</span><span class="p">)</span>
+    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibGe001_&lt;sample&gt;_RT_mardi.det'</span><span class="p">)</span>
     
     <span class="n">invmapdims</span> <span class="o">=</span> <span class="n">mapdims</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">mapdims</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     
@@ -8164,10 +8164,10 @@ No user materials.yaml found. Using default materials.yaml
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>images folder:  
-    =====&gt; /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001
+    =====&gt; /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001
 .fit files will be written in this folder: 
-    =====&gt; /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles
-datfilefolder /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles
+    =====&gt; /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles
+datfilefolder /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles
 </pre>
 </div>
 </div>
@@ -8200,7 +8200,7 @@ datfilefolder /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&l
     <span class="n">maindatafolder</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;'</span>
 
     <span class="c1"># subfolder where images .h5are</span>
-    <span class="n">subfolderscandata</span> <span class="o">=</span> <span class="s1">'/PROCESSED_DATA//RAW_DATA/&lt;sample&gt;/&lt;sample&gt;_map2D/scan0001'</span>
+    <span class="n">subfolderscandata</span> <span class="o">=</span> <span class="s1">'/PROCESSED_DATA//RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;sample&gt;_map2D/scan0001'</span>
 
     <span class="n">mainprocessed_data</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">maindatafolder</span><span class="o">+</span><span class="s1">'//'</span><span class="o">+</span><span class="s1">'PROCESSED_DATA'</span><span class="p">)</span>
     
@@ -8216,7 +8216,7 @@ datfilefolder /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&l
     
     
     <span class="c1"># calibration parameters file</span>
-    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/calib_Ge_001_EIGER4M.det'</span><span class="p">)</span>
+    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calib_Ge_001_EIGER4M.det'</span><span class="p">)</span>
     <span class="c1"># map dimensions</span>
     <span class="c1"># they can be found from BLISS command</span>
     <span class="c1"># dmesh motor1 value value nbsteps1 motor2 value value nbsteps2 exposure_time</span>
@@ -8475,7 +8475,7 @@ images folder:
     
     <span class="n">HDF5_LOGFILE_EXISTS</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="k">if</span> <span class="n">HDF5_LOGFILE_EXISTS</span><span class="p">:</span>
-        <span class="n">pathHDF5</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">maindatafolder</span><span class="p">,</span><span class="s1">'blc15488_bm32.h5'</span><span class="p">)</span>
+        <span class="n">pathHDF5</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">maindatafolder</span><span class="p">,</span><span class="s1">'&lt;proposal&gt;_bm32.h5'</span><span class="p">)</span>
         
     <span class="c1"># -----------------automatically generated folder ---------------------------------</span>
     <span class="c1"># -----------------automatically generated folder ---------------------------------</span>
@@ -8493,7 +8493,7 @@ images folder:
     
     <span class="c1">#mainprocessed_data = '/data/projects/&lt;project&gt;/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/'</span>
     <span class="c1">#studysubfolder = subfolderscandata</span>
-    <span class="c1">#/data/projects/&lt;project&gt;/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;sample&gt;_map2Dexpo0p1sec/scan0001/</span>
+    <span class="c1">#/data/projects/&lt;project&gt;/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;sample&gt;_map2Dexpo0p1sec/scan0001/</span>
     <span class="c1">#workdir = str(Path(mainprocessed_data+'//'+studysubfolder))</span>
     <span class="c1">#datfilefolder = str(Path(mainprocessed_data+'/'+subfolderscandata+'//'+'corfiles'))</span>
     <span class="n">datfilefolder</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">maindatafolder</span><span class="o">+</span><span class="s1">'/'</span><span class="o">+</span><span class="n">subfolderscandata</span><span class="o">+</span><span class="s1">'//'</span><span class="o">+</span><span class="s1">'img_CORfiles'</span><span class="p">))</span>
@@ -8555,7 +8555,7 @@ images folder:
     <span class="n">sizeofzeropadding</span> <span class="o">=</span> <span class="mi">4</span>  <span class="c1"># means myprefix_0023.tif  myprefix_9253.tif  myprefix_65253.tif</span>
     
     <span class="c1"># calibration parameters file</span>
-    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">maindatafolder</span><span class="o">+</span><span class="s1">'/'</span><span class="o">+</span><span class="s1">'sample1_test/sample1_test_Ge_20240628/scan0001/Ge111calib_28june2024.det'</span><span class="p">)</span>
+    <span class="n">detfile</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">maindatafolder</span><span class="o">+</span><span class="s1">'/'</span><span class="o">+</span><span class="s1">'sample1_test/sample1_test_Ge_YYYYMMDD/scan0001/Ge111calib_DDmonthYYYY.det'</span><span class="p">)</span>
     
     <span class="c1"># map dimensions</span>
     <span class="c1"># they can be found from BLISS command</span>
@@ -8744,7 +8744,7 @@ images folder:
     <span class="n">HDF5_LOGFILE_EXISTS</span><span class="o">=</span><span class="kc">False</span>
     <span class="c1"># parent folder of all dataset data (from .cor files coming from peaksearch results on images)</span>
     <span class="n">maindatafolder</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA'</span>
-    <span class="c1">#/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0002</span>
+    <span class="c1">#/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0002</span>
     <span class="c1"># subfolder where images .tiff are</span>
     <span class="n">subfolderscandata</span> <span class="o">=</span> <span class="s1">'ZrO2/&lt;dataset&gt;/scan0002'</span>
     
@@ -9558,7 +9558,7 @@ images folder:
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>hostname = hpc6-03
+<pre>hostname = &lt;host&gt;
 </pre>
 </div>
 </div>
@@ -10158,7 +10158,7 @@ images folder:
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>filename /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor
+<pre>filename /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor
 skipindexing False
 [1]
 largestspotindex_setA 1
@@ -10166,8 +10166,8 @@ dict_indexrefine['NBMAXPROBED']: 10
 
 In importdatafromfile():  verbose level=2
 Import Data for DATASET indexation procedure
-fullpathfile in importdatafromfile() /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor
-nb of spots in .cor file /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor  is  3001
+fullpathfile in importdatafromfile() /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor
+nb of spots in .cor file /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor  is  3001
 add_props.shape (9, 3001)
 current used MATCHINGRATE_FOR_PREVIOUSRESULTS 1.0
 
@@ -10300,7 +10300,7 @@ within angular tolerance 0.500
 nbgrains_found, nbGrainstoFind 3 3
 67 spots have been indexed over 3001
 indexing rate is --- : 2.2 percents
-indexation of /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor is completed
+indexation of /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_1300.cor is completed
 for the 3 grain(s) that has(ve) been indexed as requested
 Leaving Index and Refine procedures...
 
@@ -10339,7 +10339,7 @@ UB matrix found: np.array([[0.7645019111083382, 0.6303802205371292, -0.042247993
 
 Info:   Treated by IndexSpotsSet().
 Elapsed time: 9.35 seconds
-.fit files written in /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
+.fit files written in /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
 </pre>
 </div>
 </div>
@@ -10366,8 +10366,8 @@ Elapsed time: 9.35 seconds
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[32]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles',
- PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO'))</pre>
+<pre>('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles',
+ PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO'))</pre>
 </div>
 </div>
 </div>
@@ -10622,7 +10622,7 @@ res [0, [(500, array([[ 0.858773328658908, -0.486781455292126, -0.17178284450662
        [ 0.467667584246948,  0.591977231143658,  0.655562842013584]])), (501, array([[ 0.899894060452717,  0.365980119438684,  0.236547277899061],
        [-0.37940526766752 ,  0.92264114703732 ,  0.009248691214488],
        [-0.214972840085773, -0.096599288117705,  0.969775808150584]])), (502, None)], [(500, [19, 35.18518518518518]), (501, [38, 67.85714285714286]), (502, [5, 9.25925925925926])], ' Treated by IndexSpotsSet().', [0, 1, 15, 23, 39, 41, 45, 66, 73, 108, 114, 124, 125, 182, 188, 259, 381, 444, 490]]
-dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
+dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
 For eiger4m_0001.cor
 grain #500, nb indexed spots: 11,  #spotindex [0, 20, 31, 49, 72, 80, 109, 141, 1015, 1169, 1468]
 but with multiprocessing 
@@ -10634,7 +10634,7 @@ res [1, [(500, array([[ 0.838255324232575,  0.526811569455443, -0.15410627427323
        [ 0.136005337994587,  0.071552834002806,  0.988039490709095]])), (501, array([[ 0.899959557208937,  0.365918428463084,  0.236427040779233],
        [-0.379436512654554,  0.922557173550671,  0.009365037461841],
        [-0.214920359849225, -0.096603249118686,  0.970136723077353]])), (502, None)], [(500, [11, 20.754716981132077]), (501, [39, 69.64285714285714]), (502, [4, 7.6923076923076925])], ' Treated by IndexSpotsSet().', [0, 20, 31, 49, 72, 80, 109, 141, 1015, 1169, 1468]]
-dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
+dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
 For eiger4m_0002.cor
 grain #500, nb indexed spots: 8,  #spotindex [0, 30, 37, 58, 120, 156, 222, 961]
 but with multiprocessing 
@@ -10646,7 +10646,7 @@ res [2, [(500, array([[ 0.83818408058909 ,  0.52354163293633 , -0.15660839267938
        [ 0.138149281801505,  0.07276623152783 ,  0.987626568450318]])), (501, array([[ 0.899950429173442,  0.367591313628048,  0.235971275190348],
        [-0.379723074444173,  0.923417099211722,  0.009481941264076],
        [-0.214667734074611, -0.097487114564649,  0.971315586386673]])), (502, None)], [(500, [8, 15.384615384615385]), (501, [34, 61.81818181818182]), (502, [4, 7.547169811320755])], ' Treated by IndexSpotsSet().', [0, 30, 37, 58, 120, 156, 222, 961]]
-dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
+dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
 For eiger4m_0003.cor
 grain #500, nb indexed spots: 0,  #spotindex []
 but with multiprocessing 
@@ -10660,7 +10660,7 @@ res [3, [(500, array([[ 0.839075156167765,  0.523613758098997, -0.15641612608080
        [-0.214745083996036, -0.097389153316728,  0.971061052681504]])), (502, array([[ 0.856878682411169, -0.489008393603182, -0.17390589973337 ],
        [ 0.217689830830703,  0.642197468634585, -0.735304963389078],
        [ 0.469814836945913,  0.590855576439676,  0.655730761248294]]))], [(500, [11, 21.153846153846153]), (501, [34, 61.81818181818182]), (502, [14, 26.41509433962264])], ' Treated by IndexSpotsSet().', []]
-dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
+dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO
 </pre>
 </div>
 </div>
@@ -10973,7 +10973,7 @@ dirnameout_fitfile /data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DA
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>imin:imax + 1, jmin:jmax + 1 0 21 0 23
-First 5 .Cor files to be analyszed of listfiles ['/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0000.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0001.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0002.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0003.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0004.cor']
+First 5 .Cor files to be analyszed of listfiles ['/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0000.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0001.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0002.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0003.cor', '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/eiger4m_0004.cor']
 Nb of .cor files in listfiles 2601
 mapdims (51, 51)
 nb of max of .cor files in the map 2601
@@ -11020,7 +11020,7 @@ nb of max of .cor files in the map 2601
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[44]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO')</pre>
+<pre>PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO')</pre>
 </div>
 </div>
 </div>
@@ -11371,7 +11371,7 @@ nb of max of .cor files in the map 2601
     <span class="n">fullpathsaving</span> <span class="o">+=</span> <span class="s1">'sample1_test/sample1_test_sample5-30m-new2-coarse-large/scan0001/'</span>
     <span class="n">fullpathsaving</span> <span class="o">+=</span> <span class="s1">'datfiles_notebook/allresults_G218.pickle'</span>
     
-    <span class="n">fullpathsaving</span> <span class="o">=</span><span class="s1">'/data/projects/&lt;project&gt;/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;/&lt;sample&gt;_map2Dexpo0p1sec/scan0001/img_CORfiles/allresults_G1.pickle'</span>
+    <span class="n">fullpathsaving</span> <span class="o">=</span><span class="s1">'/data/projects/&lt;project&gt;/&lt;proposal&gt;/bm32/&lt;date&gt;/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;sample&gt;_map2Dexpo0p1sec/scan0001/img_CORfiles/allresults_G1.pickle'</span>
 
     <span class="k">if</span> <span class="nb">input</span><span class="p">(</span><span class="s1">'</span><span class="se">\n\n\n</span><span class="s1">?? ARE YOU SURE TO LOAD a previous file and OVERWRITE your current dictresults ??</span><span class="se">\n\n</span><span class="s1">'</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'y'</span><span class="p">,</span><span class="s1">'yes'</span><span class="p">,</span><span class="s1">'Y'</span><span class="p">,</span><span class="s1">'YES'</span><span class="p">,</span><span class="s1">'o'</span><span class="p">,</span><span class="s1">'O'</span><span class="p">):</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">fullpathsaving</span><span class="p">,</span> <span class="s1">'rb'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -11655,14 +11655,14 @@ nb of max of .cor files in the map 2601
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">DATASET_EXAMPLE</span> <span class="o">=</span> <span class="s1">'MgO'</span>
 
 <span class="k">if</span> <span class="n">DATASET_EXAMPLE</span> <span class="o">==</span> <span class="s1">'MgO'</span><span class="p">:</span>
-    <span class="n">workdir</span><span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001'</span>
+    <span class="n">workdir</span><span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001'</span>
 
 <span class="k">if</span> <span class="n">DATASET_EXAMPLE</span> <span class="o">==</span> <span class="s1">'Al'</span><span class="p">:</span>
-    <span class="n">workdir</span><span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;'</span>
+    <span class="n">workdir</span><span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;'</span>
 <span class="k">if</span> <span class="n">DATASET_EXAMPLE</span> <span class="o">==</span> <span class="s1">'Al/Al2Cu'</span><span class="p">:</span>
     <span class="n">workdir</span> <span class="o">=</span><span class="s1">'&lt;inhouse path&gt;/'</span>
 <span class="k">if</span> <span class="n">DATASET_EXAMPLE</span> <span class="o">==</span> <span class="s1">'Zr'</span><span class="p">:</span>
-    <span class="n">workdir</span> <span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001'</span>
+    <span class="n">workdir</span> <span class="o">=</span><span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001'</span>
     
 <span class="o">!</span>ls<span class="w"> </span>-alptr<span class="w"> </span><span class="o">{</span>workdir<span class="o">}</span>
 </pre></div>
@@ -11742,7 +11742,7 @@ drwxr-x---  2 &lt;user&gt; bm32 262144 Sep 28 16:34 fitfiles_MgO_3grains_magnifi
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>COLLECTING and READING all .fit files in
-/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO_3grains
+/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO_3grains
 (51, 51)
 Using 40 cpus.
 </pre>
@@ -11785,7 +11785,7 @@ Using 40 cpus.
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[11]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO')</pre>
+<pre>PosixPath('/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/fitfiles_MgO')</pre>
 </div>
 </div>
 </div>
@@ -14203,7 +14203,7 @@ cluster   9:  173 pts, envelope area  235, fill  74%, rows 35-50, cols 0-23, ext
 <span class="ansi-green-fg">    321</span>     firstline = f.readline()
 <span class="ansi-green-fg">    322</span>     unindexeddata = <span class="ansi-bold" style="color: rgb(0,135,0)">False</span>
 
-<span class="ansi-red-fg">FileNotFoundError</span>: [Errno 2] No such file or directory: '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/img_0547.cor'</pre>
+<span class="ansi-red-fg">FileNotFoundError</span>: [Errno 2] No such file or directory: '/data/visitor/&lt;proposal&gt;/bm32/&lt;date&gt;/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/corfiles/img_0547.cor'</pre>
 </div>
 </div>
 </div>

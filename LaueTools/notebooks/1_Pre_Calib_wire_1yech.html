@@ -7840,7 +7840,7 @@ a.anchor-link {
 This section can be skipped</p>
 <p><strong>Section 4</strong>: Calibration procedure, which can be started by loading <code>init_calib.scan</code> file.</p>
 <h1 id="-------------------------------------------------------------">-------------------------------------------------------------<a class="anchor-link" href="#-------------------------------------------------------------">¶</a></h1><p>Initial version: Robin Freville based on Loic Renversade Code</p>
-<p>Major Revision by Clement Ribart 2026</p>
+<p>Major Revision by Clement &lt;user&gt; 2026</p>
 <p>Last Revision by J.-S. Micha June 2026</p>
 </div>
 </div>
@@ -7877,7 +7877,7 @@ This section can be skipped</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>/data/bm32/inhouse/SOFT/lauetoolsDEV/bin/python
+<pre>&lt;inhouse path&gt;
 </pre>
 </div>
 </div>
@@ -7940,7 +7940,7 @@ This section can be skipped</p>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>('/data/bm32/inhouse/SOFT/lauetoolsDEV/bin/python',
+<pre>('&lt;inhouse path&gt;',
  '3.12.12 | packaged by conda-forge | (main, Jan 26 2026, 23:51:32) [GCC 14.3.0]')</pre>
 </div>
 </div>
@@ -8001,7 +8001,7 @@ This section can be skipped</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># in jupyter-slurm for venv environment only (not conda !!  for this you need to create a ipykernel and)</span>
-<span class="c1"># LaueToolsCode_Folder = '/data/bm32/inhouse/lauetoolsenv2/lib/python3.12/site-packages'</span>
+<span class="c1"># LaueToolsCode_Folder = '&lt;inhouse path&gt;'</span>
 <span class="c1"># sys.path.insert(0,LaueToolsCode_Folder)</span>
 <span class="c1"># print(sys.path)</span>
 <span class="c1"># import LaueTools as LT</span>
@@ -8059,9 +8059,9 @@ This section can be skipped</p>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>loading lauetools_config.json in  /gpfs/jazzy/data/bm32/inhouse/SOFT/lauetoolsDEV/lauetools/LaueTools
+<pre>loading lauetools_config.json in  &lt;inhouse path&gt;
 No user materials.yaml found. Using default materials.yaml
-loading lauetools_config.json in  /gpfs/jazzy/data/bm32/inhouse/SOFT/lauetoolsDEV/lauetools/LaueTools
+loading lauetools_config.json in  &lt;inhouse path&gt;
 No user materials.yaml found. Using default materials.yaml
 -- WARNING: Missing library libtiff, Please install: pylibtiff if you need open some tiff images. However, Fabio or PIL can do the job!
 Using 'cumulative_trapezoid' as 'cumtrapz' (newer SciPy version)
@@ -8072,7 +8072,7 @@ sys.version in source.py 3.12.12 | packaged by conda-forge | (main, Jan 26 2026,
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[8]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>'/gpfs/jazzy/data/bm32/inhouse/SOFT/lauetoolsDEV/lauetools/LaueTools/generaltools.py'</pre>
+<pre>'&lt;inhouse path&gt;'</pre>
 </div>
 </div>
 </div>
@@ -8131,48 +8131,48 @@ sys.version in source.py 3.12.12 | packaged by conda-forge | (main, Jan 26 2026,
 <span class="c1"># sample='Au15_1'</span>
 <span class="c1"># dataset = '2Dmap_after'</span>
 <span class="c1"># f'{sample}_{dataset}'</span>
-<span class="c1"># f'/data/visitor/ma5820/bm32/20240208/RAW_DATA/{sample}/{sample}_{dataset}'</span>
+<span class="c1"># f'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/{sample}/{sample}_{dataset}'</span>
 
 <span class="n">configurations</span> <span class="o">=</span> <span class="p">{</span>
-<span class="s2">"blc17179"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc17179/bm32/20260617/RAW_DATA/"</span><span class="p">,</span>
-        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA"</span><span class="p">,</span>
+<span class="s2">"&lt;proposal&gt;"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/"</span><span class="p">,</span>
+        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA"</span><span class="p">,</span>
         <span class="s2">"CCDType"</span><span class="p">:</span> <span class="s2">"EIGER_4MCdTe"</span><span class="p">,</span>
-        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"BaTiO3"</span><span class="p">,</span>
+        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"&lt;sample&gt;"</span><span class="p">,</span>
         <span class="s2">"NewDataset_Name"</span><span class="p">:</span> <span class="s2">"daxmfluo"</span><span class="p">,</span>
         <span class="s2">"Scan_repo_Nb"</span><span class="p">:</span> <span class="s2">"0001"</span><span class="p">,</span>
     <span class="p">},</span>
-<span class="s2">"a321216"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/a321216/bm32/20251008/RAW_DATA"</span><span class="p">,</span>
-        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/a321216/bm32/20251008/PROCESSED_DATA"</span><span class="p">,</span>
+<span class="s2">"&lt;proposal&gt;"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA"</span><span class="p">,</span>
+        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA"</span><span class="p">,</span>
         <span class="s2">"CCDType"</span><span class="p">:</span> <span class="s2">"sCMOS_4M"</span><span class="p">,</span>
-        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"ech15_R3"</span><span class="p">,</span>
+        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"&lt;sample&gt;_R3"</span><span class="p">,</span>
         <span class="s2">"Zone"</span><span class="p">:</span> <span class="s2">"Z1"</span><span class="p">,</span>
         <span class="s2">"NewDataset_Name"</span><span class="p">:</span> <span class="s2">"Z1_daxm_dia_combo_Line_1_10umstep"</span><span class="p">,</span>
         <span class="s2">"Scan_repo_Nb"</span><span class="p">:</span> <span class="s2">"0001"</span><span class="p">,</span>
     <span class="p">},</span>
 
-<span class="s2">"blc16918"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc16918/bm32/20260303/RAW_DATA"</span><span class="p">,</span>
-        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc16918/bm32/20260303/PROCESSED_DATA"</span><span class="p">,</span>
+<span class="s2">"&lt;proposal&gt;"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA"</span><span class="p">,</span>
+        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA"</span><span class="p">,</span>
         <span class="s2">"CCDType"</span><span class="p">:</span> <span class="s2">"EIGER_4MCdTe"</span><span class="p">,</span>
-        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"ZrCr_ech15"</span><span class="p">,</span>
+        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"&lt;sample&gt;"</span><span class="p">,</span>
         <span class="s2">"Zone"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"NewDataset_Name"</span><span class="p">:</span> <span class="s2">"aligndaxm"</span><span class="p">,</span>
         <span class="s2">"Scan_repo_Nb"</span><span class="p">:</span> <span class="s2">"0042"</span><span class="p">,</span>
     <span class="p">},</span>
-<span class="s2">"blc16935"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc16935/bm32/20260307/RAW_DATA"</span><span class="p">,</span>
-        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/blc16935/bm32/20260307/PROCESSED_DATA"</span><span class="p">,</span>
+<span class="s2">"&lt;proposal&gt;"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA"</span><span class="p">,</span>
+        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA"</span><span class="p">,</span>
         <span class="s2">"CCDType"</span><span class="p">:</span> <span class="s2">"EIGER_4MCdTe"</span><span class="p">,</span>
-        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"ZrCr"</span><span class="p">,</span>
+        <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="s2">"&lt;sample&gt;"</span><span class="p">,</span>
         <span class="s2">"Zone"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"NewDataset_Name"</span><span class="p">:</span> <span class="s2">"Gedaxm"</span><span class="p">,</span>
         <span class="s2">"Scan_repo_Nb"</span><span class="p">:</span> <span class="s2">"0006"</span><span class="p">,</span>  <span class="c1"># 501 pts</span>
     <span class="p">},</span>
-    <span class="s2">"utr20"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/utr20/bm32/20260310/RAW_DATA/"</span><span class="p">,</span>
-        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/utr20/bm32/20260310/PROCESSED_DATA"</span><span class="p">,</span>
+    <span class="s2">"&lt;proposal&gt;"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"maindatafolder_RAW_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/"</span><span class="p">,</span>
+        <span class="s2">"mainfolder_PROCESSED_DATA"</span><span class="p">:</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA"</span><span class="p">,</span>
         <span class="s2">"CCDType"</span><span class="p">:</span> <span class="s2">"EIGER_4MCdTe"</span><span class="p">,</span>
         <span class="s2">"Newsample_Name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
         <span class="s2">"Zone"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
@@ -8194,7 +8194,7 @@ sys.version in source.py 3.12.12 | packaged by conda-forge | (main, Jan 26 2026,
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Select the configuration</span>
-<span class="n">expId</span> <span class="o">=</span> <span class="s2">"blc17179"</span>
+<span class="n">expId</span> <span class="o">=</span> <span class="s2">"&lt;proposal&gt;"</span>
 
 <span class="c1"># =================================================</span>
 <span class="n">config</span> <span class="o">=</span> <span class="n">configurations</span><span class="p">[</span><span class="n">expId</span><span class="p">]</span>
@@ -8228,12 +8228,12 @@ sys.version in source.py 3.12.12 | packaged by conda-forge | (main, Jan 26 2026,
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre><span class="ansi-green-intense-fg">selected config :
- {'maindatafolder_RAW_DATA': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/', 'mainfolder_PROCESSED_DATA': '/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA', 'CCDType': 'EIGER_4MCdTe', 'Newsample_Name': 'BaTiO3', 'NewDataset_Name': 'daxmfluo', 'Scan_repo_Nb': '0001'}
+ {'maindatafolder_RAW_DATA': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/', 'mainfolder_PROCESSED_DATA': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA', 'CCDType': 'EIGER_4MCdTe', 'Newsample_Name': '&lt;sample&gt;', 'NewDataset_Name': 'daxmfluo', 'Scan_repo_Nb': '0001'}
 </span>
 Variables ----
-maindatafolder_RAW_DATA:  /data/visitor/blc17179/bm32/20260617/RAW_DATA/
+maindatafolder_RAW_DATA:  /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/
 CCDType:  EIGER_4MCdTe
-<span class="ansi-green-intense-fg">Folder /data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001 exists !!</span>
+<span class="ansi-green-intense-fg">Folder /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001 exists !!</span>
 </pre>
 </div>
 </div>
@@ -8282,9 +8282,9 @@ CCDType:  EIGER_4MCdTe
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>mainh5file /data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5
+<pre>mainh5file /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5
 <span class="ansi-green-intense-fg">Found master .h5 file</span>
-<span class="ansi-green-intense-fg">set `h5file` to  : /data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5</span>
+<span class="ansi-green-intense-fg">set `h5file` to  : /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5</span>
 </pre>
 </div>
 </div>
@@ -8314,7 +8314,7 @@ CCDType:  EIGER_4MCdTe
 <pre>├── __icat__
 ├── align
 ├── alignvendredi
-├── BaTiO3
+├── &lt;sample&gt;
 ├── Ge
 ├── heatingmercredi
 ├── jeudi
@@ -8323,7 +8323,7 @@ CCDType:  EIGER_4MCdTe
 ├── vendredi
 ├── vendredi_afternoon
 ├── zirconiapasteandalumina
-└── blc17179_bm32.h5
+└── &lt;proposal&gt;_bm32.h5
 </pre>
 </div>
 </div>
@@ -8350,18 +8350,18 @@ CCDType:  EIGER_4MCdTe
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>├── BaTiO3_0001
-├── BaTiO3_daxmfluo
-├── BaTiO3_daxmgrid_offsetmonitor...
-├── BaTiO3_grid_index_0...
-├── BaTiO3_map2D
-├── BaTiO3_map2D_250nm...
-├── BaTiO3_side_lefttop_grid_index_0...
-├── BaTiO3_side_righttop_grid_index_0...
-├── BaTiO3_side_x_grid_index_0...
-├── BaTiO3_sidex_left_grid_index_0...
-├── BaTiO3_sidey_top_grid_index_0...
-└── blc17179_BaTiO3.h5
+<pre>├── &lt;sample&gt;_0001
+├── &lt;dataset&gt;
+├── &lt;sample&gt;_daxmgrid_offsetmonitor...
+├── &lt;sample&gt;_grid_index_0...
+├── &lt;sample&gt;_map2D
+├── &lt;sample&gt;_map2D_250nm...
+├── &lt;sample&gt;_side_lefttop_grid_index_0...
+├── &lt;sample&gt;_side_righttop_grid_index_0...
+├── &lt;sample&gt;_side_x_grid_index_0...
+├── &lt;sample&gt;_sidex_left_grid_index_0...
+├── &lt;sample&gt;_sidey_top_grid_index_0...
+└── &lt;proposal&gt;_&lt;sample&gt;.h5
 </pre>
 </div>
 </div>
@@ -8393,7 +8393,7 @@ CCDType:  EIGER_4MCdTe
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[16]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>'/data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5'</pre>
+<pre>'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5'</pre>
 </div>
 </div>
 </div>
@@ -8447,7 +8447,7 @@ CCDType:  EIGER_4MCdTe
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>selected logfile .h5 : /data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5
+<pre>selected logfile .h5 : /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5
 number scans found : 470
 number saved count commands found:  58
 number scans found after filtering:  3
@@ -8456,7 +8456,7 @@ number scans found after filtering:  3
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fd7e2b75-ad7b-4030-a983-b3462e9838e7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fd7e2b75-ad7b-4030-&lt;proposal&gt;-b3462e9838e7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8514,50 +8514,50 @@ number scans found after filtering:  3
 <tr>
 <th>463</th>
 <td>463</td>
-<td>2026-06-19 18:24:31</td>
+<td>&lt;date&gt; 18:24:31</td>
 <td>0.10</td>
-<td>2026-06-19 18:30:27</td>
-<td>BaTiO3_daxmfluo_1</td>
+<td>&lt;date&gt; 18:30:27</td>
+<td>&lt;dataset&gt;_1</td>
 <td>fscan zf 3.361 0.001 351 1 1.00004</td>
 <td>1</td>
 <td>fscan</td>
 <td>zf</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
 <td>SUCCESS</td>
-<td>b'BaTiO3'</td>
+<td>b'&lt;sample&gt;'</td>
 </tr>
 <tr>
 <th>466</th>
 <td>466</td>
-<td>2026-06-19 22:51:35</td>
+<td>&lt;date&gt; 22:51:35</td>
 <td>0.02</td>
-<td>2026-06-19 22:52:50</td>
-<td>BaTiO3_map2D_3</td>
+<td>&lt;date&gt; 22:52:50</td>
+<td>&lt;sample&gt;_map2D_3</td>
 <td>fscan zf 3.361 0.001 351 0.2 0.200008</td>
 <td>3</td>
 <td>fscan</td>
 <td>zf</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
 <td>SUCCESS</td>
-<td>b'BaTiO3'</td>
+<td>b'&lt;sample&gt;'</td>
 </tr>
 <tr>
 <th>467</th>
 <td>467</td>
-<td>2026-06-19 22:55:54</td>
+<td>&lt;date&gt; 22:55:54</td>
 <td>0.01</td>
-<td>2026-06-19 22:56:33</td>
-<td>BaTiO3_map2D_4</td>
+<td>&lt;date&gt; 22:56:33</td>
+<td>&lt;sample&gt;_map2D_4</td>
 <td>fscan zf 3.361 0.001 351 0.1 0.100004</td>
 <td>4</td>
 <td>fscan</td>
 <td>zf</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
-<td>/data/visitor/blc17179/bm32/20260617/RAW_DATA/...</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
+<td>/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;</td>
 <td>SUCCESS</td>
-<td>b'BaTiO3'</td>
+<td>b'&lt;sample&gt;'</td>
 </tr>
 </tbody>
 </table>
@@ -8566,7 +8566,7 @@ number scans found after filtering:  3
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=87eaee56-e8cb-466b-a618-50a8a7c47658">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=87eaee56-e8cb-466b-&lt;proposal&gt;-50a8a7c47658">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8627,18 +8627,18 @@ scan 463 built and stored in logfile.selectedscans
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[20]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>{'scantype': 'daxm',
- 'start_time': Timestamp('2026-06-19 18:24:31'),
- 'end_time': Timestamp('2026-06-19 18:30:27'),
- 'sample_dataset_scanindex': 'BaTiO3_daxmfluo_1',
+ 'start_time': Timestamp('&lt;date&gt; 18:24:31'),
+ 'end_time': Timestamp('&lt;date&gt; 18:30:27'),
+ 'sample_dataset_scanindex': '&lt;dataset&gt;_1',
  'fullcommand': 'fscan zf 3.361 0.001 351 1 1.00004',
  'scanindex': '1',
  'motors': 'zf',
- 'localhdf5file': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/BaTiO3_daxmfluo.h5',
- 'imagefolder': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001',
+ 'localhdf5file': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5',
+ 'imagefolder': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001',
  'endreason': 'SUCCESS',
- 'samplename': b'BaTiO3',
- 'folder': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001',
- 'nodeinhdf5file': 'BaTiO3/BaTiO3_daxmfluo/1.1',
+ 'samplename': b'&lt;sample&gt;',
+ 'folder': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001',
+ 'nodeinhdf5file': '&lt;sample&gt;/&lt;dataset&gt;/1.1',
  'prefix': 'eiger4m_',
  'suffix': 'h5',
  'listindices': array([  0,   1,   2,   3,   4,   5,   6,   7,   8,   9,  10,  11,  12,
@@ -8699,7 +8699,7 @@ scan 463 built and stored in logfile.selectedscans
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># uncomment to be helped to browse over the good path</span>
-<span class="c1">#!ls '/data/visitor/utr20/bm32/20260310/RAW_DATA/Al_mardisoir/Al_mardisoir_GeDAXM_heightstudy/scan0001/calibGe001_eiger4m.det'</span>
+<span class="c1">#!ls '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibGe001_eiger4m.det'</span>
 </pre></div>
 </div>
 </div>
@@ -8714,10 +8714,10 @@ scan 463 built and stored in logfile.selectedscans
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># select an index in the previous list (hdf5_item_idx on left column)</span>
-<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'blc17179'</span><span class="p">:</span>
+<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'&lt;proposal&gt;'</span><span class="p">:</span>
     
     <span class="n">number_wire</span> <span class="o">=</span> <span class="mi">3</span>        <span class="c1"># Number of wire used for DAXM</span>
-    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/blc17179/bm32/20260617/RAW_DATA/Ge/Ge_0001/scan0002/calibGe001_Eiger_June2026_dist100mm.det'</span>
+    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0002/calibGe001_Eiger_monthYYYY_dist100mm.det'</span>
     <span class="c1"># calibdet_file = [80, 1079.6100, 983.0300, 0.2030000, 0.3220000, 0.07500000]  fake distance</span>
     <span class="n">sizeofzeropadding</span> <span class="o">=</span> <span class="mi">4</span>
     
@@ -8728,40 +8728,40 @@ scan 463 built and stored in logfile.selectedscans
     <span class="n">localhdf5file</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s1">'localhdf5file'</span><span class="p">]</span>
     
 
-<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'utr20'</span><span class="p">:</span>
+<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'&lt;proposal&gt;'</span><span class="p">:</span>
     <span class="n">prefix</span> <span class="o">=</span> <span class="s2">"eiger4m_"</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="s1">'.h5'</span>
     <span class="n">sizeofzeropadding</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">number_wire</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># Number of wire used for DAXM</span>
     
-    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/utr20/bm32/20260310/RAW_DATA/Al_mardisoir/Al_mardisoir_GeDAXM_heightstudy/scan0001/calibGe001_eiger4m.det'</span>
+    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibGe001_eiger4m.det'</span>
     <span class="c1"># calibdet_file = [80, 1079.6100, 983.0300, 0.2030000, 0.3220000, 0.07500000]  fake distance</span>
     <span class="n">image_folder</span> <span class="o">=</span> <span class="n">dfallscans</span><span class="p">[</span><span class="s1">'imagefolder'</span><span class="p">][</span><span class="n">hdf5_item_idx</span><span class="p">]</span>
 
 
-<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'blc16935'</span><span class="p">:</span>
+<span class="k">if</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'&lt;proposal&gt;'</span><span class="p">:</span>
     <span class="n">prefix</span> <span class="o">=</span> <span class="s2">"eiger4m_"</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="s1">'.h5'</span>
     <span class="n">sizeofzeropadding</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">number_wire</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># Number of wire used for DAXM</span>
     
-    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/blc16935/bm32/20260307/RAW_DATA/ZrCr/ZrCr_Gedaxm/scan0006/calibGe001_eiger4m_zcam100mm.det'</span>
+    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0006/calibGe001_eiger4m_zcam100mm.det'</span>
     <span class="c1"># calibdet_file = [80, 1079.6100, 983.0300, 0.2030000, 0.3220000, 0.07500000]  fake distance</span>
     <span class="n">image_folder</span> <span class="o">=</span> <span class="n">dfallscans</span><span class="p">[</span><span class="s1">'imagefolder'</span><span class="p">][</span><span class="n">hdf5_item_idx</span><span class="p">]</span>
 
-<span class="k">elif</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'blc16918'</span><span class="p">:</span>
+<span class="k">elif</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'&lt;proposal&gt;'</span><span class="p">:</span>
     <span class="n">prefix</span> <span class="o">=</span> <span class="s2">"eiger4m_"</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="s1">'.h5'</span>
     <span class="n">sizeofzeropadding</span> <span class="o">=</span> <span class="mi">4</span>
     <span class="n">number_wire</span> <span class="o">=</span> <span class="mi">4</span>         <span class="c1"># Number of wire used for DAXM</span>
-    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s2">"/data/visitor/blc16918/bm32/20260303/RAW_DATA/ZrCr_ech15/ZrCr_ech15_Ge/scan0004/calibGe001_eiger4m_70mm_Ysmaller1500.det"</span>
+    <span class="n">calibdet_file</span> <span class="o">=</span> <span class="s2">"/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0004/calibGe001_eiger4m_70mm_Ysmaller1500.det"</span>
     <span class="n">image_folder</span> <span class="o">=</span> <span class="n">dfallscans</span><span class="p">[</span><span class="s1">'imagefolder'</span><span class="p">][</span><span class="n">hdf5_item_idx</span><span class="p">]</span>
 
 
 
-<span class="k">elif</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'a321216'</span><span class="p">:</span>
+<span class="k">elif</span> <span class="n">expId</span> <span class="o">==</span> <span class="s1">'&lt;proposal&gt;'</span><span class="p">:</span>
     <span class="n">calibdet_file</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">maindatafolder_RAW_DATA</span><span class="si">}</span><span class="s2">/Ge1/Ge1_calib_std/scan0001/Ge1.det"</span>  <span class="c1"># Calibration of detector geometry (with the Germanium)  .det file</span>
-    <span class="c1">#image_folder = f'{maindatafolder_RAW_DATA}/ZrCr_ech15/ZrCr_ech15_aligndaxm/scan0042'     # Folder with images for the calibration of wire trajectory</span>
+    <span class="c1">#image_folder = f'{maindatafolder_RAW_DATA}/&lt;sample&gt;/&lt;sample&gt;_aligndaxm/scan0042'     # Folder with images for the calibration of wire trajectory</span>
     
     <span class="n">prefix</span> <span class="o">=</span> <span class="s2">"img_"</span> <span class="c1">#prefix of RAW images  SCMOS</span>
     <span class="n">suffix</span> <span class="o">=</span> <span class="s1">'.tif'</span>
@@ -8829,7 +8829,7 @@ scan 463 built and stored in logfile.selectedscans
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre><span class="ansi-green-intense-fg">analysis_dir : /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001</span>
+<pre><span class="ansi-green-intense-fg">analysis_dir : /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001</span>
 </pre>
 </div>
 </div>
@@ -8841,15 +8841,15 @@ scan 463 built and stored in logfile.selectedscans
   'size': 0,
   'skipFrame': 0,
   'lineSubFolder': None,
-  'specFile': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5',
+  'specFile': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5',
   'scanNumber': '1',
-  'hdf5scanId': 'BaTiO3_daxmfluo_1',
+  'hdf5scanId': '&lt;dataset&gt;_1',
   'scanCmd': [],
   'CCDType': 'EIGER_4MCdTe',
-  'detCalib': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/Ge/Ge_0001/scan0002/calibGe001_Eiger_June2026_dist100mm.det',
+  'detCalib': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0002/calibGe001_Eiger_monthYYYY_dist100mm.det',
   'wire': [['W', 0.025, 0.7, 8], ['W', 0.025, 0.7, 8], ['W', 0.025, 0.7, 8]],
   'wireTrajAngle': 0.0,
-  'imageFolder': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001',
+  'imageFolder': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001',
   'imagePrefix': 'eiger4m_',
   'imageFirstIndex': 0,
   'imageDigits': 4,
@@ -8859,7 +8859,7 @@ scan 463 built and stored in logfile.selectedscans
   'monitorOffset': 28.3,
   'scantype': 'fscan',
   'fullcommand': 'fscan zf 3.361 0.001 351 1 1.00004',
-  'localhdf5file': '/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/BaTiO3_daxmfluo.h5'})</pre>
+  'localhdf5file': '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5'})</pre>
 </div>
 </div>
 </div>
@@ -9100,7 +9100,7 @@ Value to put in the next simulator GUI
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b27fd11e-1fc7-4f41-a666-a71223b62fc6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b27fd11e-1fc7-4f41-&lt;proposal&gt;-a71223b62fc6">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9137,7 +9137,7 @@ Value to put in the next simulator GUI
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e0722da4-a097-4176-ab23-802dbcc35158">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e0722da4-&lt;proposal&gt;-4176-ab23-802dbcc35158">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9307,7 +9307,7 @@ Value to put in the next simulator GUI
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=219ffe25-d03a-4309-a047-325f5bebca93">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=219ffe25-d03a-4309-&lt;proposal&gt;-325f5bebca93">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9328,8 +9328,8 @@ Value to put in the next simulator GUI
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[51]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>('BaTiO3_daxmfluo_1',
- '/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001',
+<pre>('&lt;dataset&gt;_1',
+ '/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001',
  'fscan')</pre>
 </div>
 </div>
@@ -9372,7 +9372,7 @@ Value to put in the next simulator GUI
 self.wire_position.shape (351,)
 self.number_images 351
 <span class="ansi-green-intense-fg">
-####_calib.scan file saved in /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/init_calib.scan</span>
+####_calib.scan file saved in /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/init_calib.scan</span>
 </pre>
 </div>
 </div>
@@ -9430,7 +9430,7 @@ self.number_images 351
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5110c243-1c3d-44e8-a803-9fe86d60b673">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5110c243-1c3d-44e8-&lt;proposal&gt;-9fe86d60b673">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9451,7 +9451,7 @@ self.number_images 351
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[54]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>'/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/BaTiO3_daxmfluo.h5'</pre>
+<pre>'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5'</pre>
 </div>
 </div>
 </div>
@@ -9481,7 +9481,7 @@ self.number_images 351
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">analysis_dir</span> <span class="o">=</span> <span class="s1">'/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001'</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">analysis_dir</span> <span class="o">=</span> <span class="s1">'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001'</span>
 <span class="n">analysis_dir</span>
 </pre></div>
 </div>
@@ -9495,7 +9495,7 @@ self.number_images 351
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
-<pre>'/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001'</pre>
+<pre>'/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001'</pre>
 </div>
 </div>
 </div>
@@ -9576,8 +9576,8 @@ self.number_images 351
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> "calib_dir" set to /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/calibration
- "rec_dir" set to /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/reconstruction
+<pre> "calib_dir" set to /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibration
+ "rec_dir" set to /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/reconstruction
 </pre>
 </div>
 </div>
@@ -9594,7 +9594,7 @@ self.number_images 351
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=823e334e-fea0-4aee-a837-e8e32557e5f7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=823e334e-fea0-4aee-&lt;proposal&gt;-e8e32557e5f7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9647,7 +9647,7 @@ self.number_images 351
 <pre>{
  "type": "point",
  "CCDType": "EIGER_4MCdTe",
- "detCalib": "/data/visitor/blc17179/bm32/20260617/RAW_DATA/Ge/Ge_0001/scan0002/calibGe001_Eiger_June2026_dist100mm.det",
+ "detCalib": "/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;/&lt;dataset&gt;/scan0002/calibGe001_Eiger_monthYYYY_dist100mm.det",
  "wire": [
   {
    "material": "W",
@@ -9681,10 +9681,10 @@ self.number_images 351
   }
  ],
  "wireTrajAngle": 0.0,
- "specFile": "/data/visitor/blc17179/bm32/20260617/RAW_DATA/blc17179_bm32.h5",
- "localhdf5file": "/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/BaTiO3_daxmfluo.h5",
+ "specFile": "/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;proposal&gt;_bm32.h5",
+ "localhdf5file": "/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/&lt;dataset&gt;.h5",
  "scanNumber": "1",
- "hdf5scanId": "BaTiO3_daxmfluo_1",
+ "hdf5scanId": "&lt;dataset&gt;_1",
  "scanCmd": [
   3.361,
   3.7110000000000003,
@@ -9694,7 +9694,7 @@ self.number_images 351
  "fullcommand": "fscan zf 3.361 0.001 351 1 1.00004",
  "scantype": "fscan",
  "filetype": "hdf5",
- "imageFolder": "/data/visitor/blc17179/bm32/20260617/RAW_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001",
+ "imageFolder": "/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/RAW_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001",
  "imagePrefix": "eiger4m_",
  "imageFirstIndex": 0,
  "imageDigits": 4,
@@ -9725,12 +9725,12 @@ self.number_images 351
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># TODO !!!!!   read all scans !!</span>
 
-<span class="c1">#SavedName ='ZrCr_ech15_aligndaxm_42_calib.scan'</span>
-<span class="c1">#SavedName ='ZrCr_Gedaxm_6_calib.scan'</span>
-<span class="c1">#SavedName = 'Al_mardisoir_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib.scan'</span>
+<span class="c1">#SavedName ='&lt;sample&gt;_aligndaxm_42_calib.scan'</span>
+<span class="c1">#SavedName ='&lt;dataset&gt;_6_calib.scan'</span>
+<span class="c1">#SavedName = '&lt;sample&gt;_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib.scan'</span>
 <span class="n">SavedName</span> <span class="o">=</span> <span class="s1">'init_calib.scan'</span>
 
-<span class="c1"># previousscanfile_for_calib = 'Al_mardisoir_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib.scan'</span>
+<span class="c1"># previousscanfile_for_calib = '&lt;sample&gt;_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib.scan'</span>
 <span class="c1"># calib_file = os.path.join(analysis_dir, previousscanfile_for_calib)</span>
 
 <span class="n">calib_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">analysis_dir</span><span class="p">,</span> <span class="n">SavedName</span><span class="p">)</span>
@@ -9752,7 +9752,7 @@ self.number_images 351
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>type of scan_inp is &lt;class 'str'&gt;
-/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/init_calib.scan 
+/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/init_calib.scan 
 #######     read .scan file  ############
 type of scan_inp is &lt;class 'dict'&gt;
 Reading hdf5 or spec file in StaticPointScan
@@ -9869,7 +9869,7 @@ wdict: [{'material': 'W', 'R': 0.025, 'h': 0.75, 'p0': 3.42, 'f1': -0.0174532925
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f5b8e0e-a178-4fc6-9efb-0c750b551ef5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f5b8e0e-&lt;proposal&gt;-4fc6-9efb-0c750b551ef5">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9968,7 +9968,7 @@ wdict: [{'material': 'W', 'R': 0.025, 'h': 0.75, 'p0': 3.42, 'f1': -0.0174532925
 <span class="c1"># mplp.show()</span>
 
 <span class="c1"># ###---------------------------------------------------------</span>
-<span class="c1"># #intermediatecalibfile_1 = 'Al_mardisoir_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_notebook_coarse_radii'</span>
+<span class="c1"># #intermediatecalibfile_1 = '&lt;sample&gt;_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_notebook_coarse_radii'</span>
 
 <span class="c1"># #----------- coarse calibration-----------</span>
 <span class="c1"># calib.load_wires(intermediatecalibfile_1,directory=calib_dir, verbose=3)</span>
@@ -10013,7 +10013,7 @@ wdict: [{'material': 'W', 'R': 0.025, 'h': 0.75, 'p0': 3.42, 'f1': -0.0174532925
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[calib]  file does not exit! (/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/calibration/BaTiO3_daxmfluo_1_notebook_lesscoarse)
+<pre>[calib]  file does not exit! (/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibration/&lt;dataset&gt;_1_notebook_lesscoarse)
 [calib] - Clearing calibration log...
 In log_append() of generic.py
 wdict: [{'material': 'W', 'R': 0.02852506135706538, 'h': 0.7987401572394462, 'p0': 3.418664355571944, 'f1': -0.027131378200820226, 'f2': -0.04185164585032689, 'u1': 1.3067791888094896e-10, 'u2': 9.5460530655801e-08}, {'material': 'W', 'R': 0.029325014797503407, 'h': 0.7028964093152372, 'p0': 3.6703002571964953, 'f1': -0.0036161042023234793, 'f2': 0.0693667311427994, 'u1': 1.3067791888094896e-10, 'u2': 9.5460530655801e-08}, {'material': 'W', 'R': 0.02744982692851472, 'h': 0.6942780765063865, 'p0': 4.001081617918692, 'f1': -0.019454932880557076, 'f2': -0.010800370067201701, 'u1': 1.3067791888094896e-10, 'u2': 9.5460530655801e-08}]
@@ -10082,7 +10082,7 @@ wdict: [{'R': 0.02825594416067127, 'p0': 3.4196871919729293, 'h': 0.795934817009
 [calib]  #3 | 0.027637  0.692245  4.000085  -1.114686  -0.618816  0.000000  0.000005 
 [calib]     | 0.000294  0.014057  0.004462  0.008303  0.011576  0.216483  0.014457 
 [calib] and fitted depth = 0.772988 +- 13432036.566320
-[calib] Saving wire parameters to: /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/calibration/BaTiO3_daxmfluo_1_notebook_lesscoarse.calib
+[calib] Saving wire parameters to: /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibration/&lt;dataset&gt;_1_notebook_lesscoarse.calib
 </pre>
 </div>
 </div>
@@ -10107,7 +10107,7 @@ wdict: [{'R': 0.02825594416067127, 'p0': 3.4196871919729293, 'h': 0.795934817009
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>[calib]  file does not exit! (/data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/calibration/BaTiO3_daxmfluo_1_notebook_lesscoarse)
+<pre>[calib]  file does not exit! (/data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibration/&lt;dataset&gt;_1_notebook_lesscoarse)
 [calib] - Clearing calibration log...
 In log_append() of generic.py
 wdict: [{'material': 'W', 'R': 0.02825594416067127, 'h': 0.7959348170093142, 'p0': 3.4196871919729293, 'f1': -0.027131378111530158, 'f2': -0.04185164575826665, 'u1': 1.3305735580934911e-10, 'u2': 9.545748089409382e-08}, {'material': 'W', 'R': 0.029220558517323632, 'h': 0.7026458280437907, 'p0': 3.670184246956136, 'f1': -0.0036161041067317816, 'f2': 0.06936673104208649, 'u1': 1.3305735580934911e-10, 'u2': 9.545748089409382e-08}, {'material': 'W', 'R': 0.027637407881773924, 'h': 0.6922446405357371, 'p0': 4.000085154194542, 'f1': -0.01945493301940166, 'f2': -0.01080036992630136, 'u1': 1.3305735580934911e-10, 'u2': 9.545748089409382e-08}]
@@ -10168,7 +10168,7 @@ wdict: [{'R': 0.028143204677073312, 'p0': 3.419773806759772, 'h': 0.796328465569
 [calib]  #3 | 0.027690  0.691787  3.999704  -1.114686  -0.618816  0.000000  0.000005 
 [calib]     | 0.000156  0.001033  0.000045  0.003831  0.006399  0.012275  0.002468 
 [calib] and fitted depth = 0.116442 +- 0.127503
-[calib] Saving wire parameters to: /data/visitor/blc17179/bm32/20260617/PROCESSED_DATA/BaTiO3/BaTiO3_daxmfluo/scan0001/calibration/BaTiO3_daxmfluo_1_notebook.calib
+[calib] Saving wire parameters to: /data/visitor/&lt;proposal&gt;/bm32/YYYYMMDD/PROCESSED_DATA/&lt;sample&gt;;sample&gt;/&lt;dataset&gt;/scan0001/calibration/&lt;dataset&gt;_1_notebook.calib
 </pre>
 </div>
 </div>
@@ -10215,7 +10215,7 @@ wdict: [{'R': 0.028143204677073312, 'p0': 3.419773806759772, 'h': 0.796328465569
 <div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1">#Al_mardisoir_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1">#&lt;sample&gt;_Gedaxm_expo_0.2_nbsteps_400_hmicro1mm_1_calib</span>
 </pre></div>
 </div>
 </div>
@@ -10243,7 +10243,7 @@ wdict: [{'R': 0.028143204677073312, 'p0': 3.419773806759772, 'h': 0.796328465569
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c5c80d4b-7d31-495f-a238-fc07a9449c8f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c5c80d4b-7d31-495f-&lt;proposal&gt;-fc07a9449c8f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
