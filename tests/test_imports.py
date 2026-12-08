@@ -23,7 +23,7 @@ MODULES = ["CrystalParameters", "LaueGeometry", "IOLaueTools", "IOimagefile", "g
            "orientationclustering", "fitfile_strainfix", "map_workflow", "ipfmap", "LaueDataResultsPlots",
            "grainimaging", "detectorbands", "dict_LaueTools", "logfile_reader", "daxm_workflow", "notebook_export",
            "scripts.workflows", "scripts.workflowlauncher", "scripts.roicountersplot", "FileSeries.multigrainFS",
-           "FileSeries.Build_Summary", "Daxm.quickdaxm"]
+           "FileSeries.Build_Summary", "Daxm.quickdaxm", "indexing_advisor"]
 
 
 def pyproject_commands():

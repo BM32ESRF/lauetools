@@ -1,0 +1,154 @@
+# Records of previous indexing runs used by LaueTools/indexing_advisor.py (reference records, anonymized).
+# Your own records go to ~/.lauetools/advisor_records.yaml (ADV.add_record, ADV.record_from_map); a file shared by a
+# team can be given by the environment variable LAUETOOLS_ADVISOR_DB (several files separated by ':').
+# No proposal ids, sample names, dates or paths here: describe the data ("Zr alloy with Cr coating").
+version: 1
+
+# measured properties of materials (indexing_advisor.measure_material): candidates per pair of spots of the angular LUT
+# (L3, L4: nlutmax 3 and 4, at 0.5 deg) and spots of one grain on the detector (N_th) up to e_max (keV)
+materials:
+  Cu: {L3: 5, L4: 12, N_th: 70, e_max: 22, source: reference manual (chapter 38)}
+  Al2O3: {L3: 10, L4: 60, N_th: 260, e_max: 22, source: reference manual (chapter 38)}
+  Zr: {L3: 430, L4: 1600, N_th: 280, e_max: 22, source: reference manual (chapter 38)}
+  NiMnGa_5M_exp: {N_th: 3200, e_max: 22, source: reference manual (chapter 38)}
+
+# one record = one way of indexing one kind of data. Fields: see indexing_advisor.RECORD_FIELDS
+analyses:
+- id: crzr-lut-intense-n3
+  source: benchmark
+  description: Zr alloy with Cr coating, crowded patterns (12 patterns)
+  materials: [Zr, Cr]
+  detector: sCMOS
+  grains_per_image: 9.8
+  spots_per_image: 650
+  exposure: normal
+  method: lut_intense
+  parameters: {central spots indices: 10, nlutmax: 3, MAXNBSPOTS: 300}
+  time_per_image_cpu_s: 135
+  recall: 0.50
+  outcome: partial
+  comment: Zr grains only; slow, most intense spots poor beyond 2-3 grains per image
+- id: crzr-zones
+  source: benchmark
+  description: Zr alloy with Cr coating, crowded patterns
+  materials: [Zr, Cr]
+  detector: sCMOS
+  grains_per_image: 9.8
+  spots_per_image: 650
+  method: zones+triplets
+  parameters: {central spots indices: zones, nlutmax: 3}
+  time_per_image_cpu_s: 16
+  recall: 0.24
+  outcome: failed
+  comment: zones alone miss most Zr grains on these patterns
+- id: crzr-hklclassifier-setB30
+  source: benchmark
+  description: Zr alloy with Cr coating, crowded patterns
+  materials: [Zr, Cr]
+  detector: sCMOS
+  grains_per_image: 9.8
+  spots_per_image: 650
+  method: hklclassifier
+  parameters: {central spots indices: hklclassifier, spots set B: to30, nlutmax: 3}
+  time_per_image_cpu_s: 99
+  recall: 0.59
+  outcome: good
+  comment: best recall, slow; set B = set A is 3 times faster (31 s) with recall 0.56
+- id: crzr-pairs-refine
+  source: benchmark
+  description: Zr alloy with Cr coating, crowded patterns
+  materials: [Zr, Cr]
+  detector: sCMOS
+  grains_per_image: 9.8
+  spots_per_image: 650
+  method: pairs_refine
+  parameters: {sequence: [[Cr, 3], [Zr, 5]], pairs: {min_score: 0.1}}
+  time_per_image_cpu_s: 5.1
+  recall: 0.52
+  outcome: good
+  comment: one pass, classifier + predicted hkl; then grain-cluster refinement recovers missed grains
+- id: crzr-map-pairs-refine-gpu
+  source: production
+  description: Zr alloy with Cr coating, 2D map
+  materials: [Zr, Cr]
+  detector: sCMOS
+  nb_points: 10201
+  grains_per_image: 8
+  method: pairs_refine
+  parameters: {sequence: [[Cr, 3], [Zr, 5]], fallback: true}
+  resource: magnifix-h200
+  nb_cpus: 32
+  wall_time_s: 1800
+  time_per_image_cpu_s: 5.1
+  outcome: good
+  comment: 11-12 min of indexing, 30 min in total on one GPU node; classical sequence 70 min on 3 cpu nodes (17.7 s per image)
+- id: crzr-lauenngpu
+  source: benchmark
+  description: Zr alloy with Cr coating, crowded patterns
+  materials: [Zr, Cr]
+  detector: sCMOS
+  grains_per_image: 9.8
+  method: lauenngpu
+  outcome: failed
+  comment: hkl accuracy 23-28 % (Zr), 1 % (Cr) on crowded patterns; use the 2D CNN hklclassifier
+- id: mgo-lut-intense-n3
+  source: benchmark
+  description: MgO polycrystal at high temperature (24 patterns)
+  materials: [MgO]
+  detector: EIGER_4M
+  grains_per_image: 5.2
+  method: lut_intense
+  parameters: {central spots indices: 10, nlutmax: 3, MAXNBSPOTS: 500}
+  time_per_image_cpu_s: 4.6
+  recall: 0.71
+  outcome: good
+  comment: cubic material, intensity rank stays competitive with 5 grains per image
+- id: mgo-hklclassifier-setB-eq-A
+  source: benchmark
+  description: MgO polycrystal at high temperature
+  materials: [MgO]
+  detector: EIGER_4M
+  grains_per_image: 5.2
+  method: hklclassifier
+  parameters: {central spots indices: hklclassifier, spots set B: null}
+  time_per_image_cpu_s: 2.0
+  recall: 0.36
+  outcome: failed
+  comment: set B = set A fails on crowded cubic patterns; use spots set B to30 (recall 0.71, 5.9 s)
+- id: zr-sim-pairs
+  source: simulation
+  description: simulated Zr patterns, 1 to 8 grains
+  materials: [Zr]
+  grains_per_image: 4
+  spots_per_image: 358
+  method: pairs_refine
+  time_per_image_cpu_s: 2.2
+  outcome: good
+  comment: 2.4 s (1 grain) to 3.8 s (8 grains) per pattern
+- id: zr-sim-lut-intense
+  source: simulation
+  description: simulated Zr patterns, 1 to 8 grains
+  materials: [Zr]
+  grains_per_image: 4
+  spots_per_image: 358
+  method: lut_intense
+  parameters: {central spots indices: 10, nlutmax: 3}
+  time_per_image_cpu_s: 10.4
+  outcome: partial
+  comment: 6 s (1 grain) to 19 s (8 grains), fewer grains found beyond 3 grains per image
+- id: cu-bicrystal-lut-intense
+  source: production
+  description: Cu bicrystal map, 1-2 grains per image
+  materials: [Cu]
+  detector: EIGER_4MCdTe
+  e_max: 27
+  nb_points: 1497
+  grains_per_image: 1.1
+  spots_per_image: 38
+  method: lut_intense
+  parameters: {central spots indices: 10, nlutmax: 4, MAXINDEXPROBED: 25}
+  indexed_fraction: 0.83
+  median_indexed_spots: 37
+  median_pixdev: 0.41
+  outcome: good
+  comment: unindexed points are outside the grains or at the edge of the wire
