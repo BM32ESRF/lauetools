@@ -347,9 +347,36 @@ def reference_lattice(material: str, values=None) -> np.ndarray:
     return np.nanmedian(np.asarray(values, float), axis=0)
 
 
+# error bars (1 sigma, random part: noise of the spot positions) of the grain tables, from the jacobian of the strain
+# refinement (strain_uncertainty.py): columns <key>_err; LAUETOOLS_GRAIN_ERROR_BARS=0 to skip them (~20 ms per .fit file)
+GRAIN_ERROR_BARS = os.environ.get('LAUETOOLS_GRAIN_ERROR_BARS', '1') == '1'
+_ERR_VOIGT = {'exx': 0, 'eyy': 1, 'ezz': 2, 'eyz': 3, 'exz': 4, 'exy': 5}
+
+
+def grain_error_bars(fitfile: Union[str, Path], key_material: Optional[str] = None) -> dict:
+    """error bars of the columns of a grain table for one .fit file: exx_err ... eyz_err, eq_vm_err (deviatoric strain
+    in the sample frame, absolute unit as the columns exx ...), b_err, c_err (Angstrom, a fixed), alpha_err, beta_err,
+    gamma_err (deg), rot_err (deg, rms of the 3 rotation components), s_px (rms of the residues). {} if it fails"""
+    from LaueTools import strain_uncertainty as SU
+    try:
+        r = SU.fitfile_uncertainty(fitfile, key_material=key_material)
+    except Exception:
+        return {}
+    e = r['random']
+    out = {f'{k}_err': 1e-3 * float(e['devstrain_sample'][i]) for k, i in _ERR_VOIGT.items()}
+    out['eq_vm_err'] = 1e-3 * float(e['equivalent'][0])
+    a = float(r['latticeparams'][0])   # reference length a (Angstrom), fixed in the deviatoric fit
+    out.update({'b_err': a * float(e['lattice'][0]), 'c_err': a * float(e['lattice'][1]),
+                'alpha_err': float(e['lattice'][2]), 'beta_err': float(e['lattice'][3]),
+                'gamma_err': float(e['lattice'][4]), 'rot_err': float(np.sqrt(np.sum(e['rotation'] ** 2))),
+                's_px': float(r['s_px'])})
+    return out
+
+
 def _read_grain_fits(task):
     from LaueTools import orientationclustering as OC
-    cid, folder, prefix = task
+    cid, folder, prefix = task[:3]
+    error_bars = task[3] if len(task) > 3 else GRAIN_ERROR_BARS
     rows = []
     for fp in sorted(Path(folder).glob('*_g0.fit')):
         m = re.search(rf'{re.escape(prefix)}(\d+)_g0\.fit$', fp.name)
@@ -371,6 +398,8 @@ def _read_grain_fits(task):
             row.update({'exx': e[0, 0], 'eyy': e[1, 1], 'ezz': e[2, 2], 'exy': e[0, 1], 'exz': e[0, 2],
                         'eyz': e[1, 2], 'eq_vm': float(np.sqrt(2. / 3. * np.sum(dev * dev)))})
         row.update(_lattice_row(g))
+        if error_bars:
+            row.update(grain_error_bars(fp))
         row['UB'] = json.dumps(np.round(np.asarray(g['UB'], float), 7).tolist())
         rows.append(row)
     return rows
