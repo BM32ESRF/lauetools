@@ -13,7 +13,7 @@ The background of the image is estimated and subtracted (`background: auto`: min
 | Input | images; `CCDLabel`; `.det` file for angles; optional `.psp`; optional blacklist |
 | Output | `.cor` files (and `.dat` if `write_dat` or without calibration); `peaksearch_{stamp}.pickle` |
 | Code | `peaksearch_batch` (`PB`), `readmccd.PeakSearch()`, `imageprocessing` |
-| Notebook | `peaksearch/peaksearch_map`; step 3 of the quickstart |
+| Notebook | `2_peaksearch/peaksearch_map`; step 3 of the quickstart |
 
 ## Choosing the decision parameters
 

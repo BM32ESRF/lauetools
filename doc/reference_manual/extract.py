@@ -206,7 +206,8 @@ def provenance(rel):
 def notebooks():
     import nbformat
     out = []
-    for d in 'quickstart peaksearch indexation mosaicgrainimaging daxm simulation spotshape'.split():
+    for d in ('0_quickstart 1_optional_mosaicgrainimaging 2_peaksearch 3_indexing x_daxm x_simulation '
+              'x_spotshape').split():
         for f in sorted((PKG / 'notebooks' / d).glob('*.ipynb')):
             if any(k in f.name for k in ('local', 'before_', '_jsm', 'dev_')):
                 continue

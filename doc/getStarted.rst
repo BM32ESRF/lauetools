@@ -34,7 +34,7 @@ First analysis of a map
 =======================
 
 1. Copy the notebooks: ``lauetools-copy -d my_folder``.
-2. Open ``notebooks/quickstart/laue_maps_quickstart.ipynb`` in Jupyter and fill in the settings cell
+2. Open ``notebooks/0_quickstart/laue_maps_quickstart.ipynb`` in Jupyter and fill in the settings cell
    (experiment folder, material, calibration file).
 3. Run the cells: choice of the map, peak search, indexing, maps of quality and orientation, grains.
 

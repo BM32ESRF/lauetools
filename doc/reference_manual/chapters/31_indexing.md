@@ -65,5 +65,5 @@ IB.refinement_ramp(19, 27, 3, (0.3, 0.1), (10, 15))   # [[19, 0.3, 10], [23, 0.2
 | Input | `.cor` file, material, parameters |
 | Output | `{prefix}####_g{k}.fit`; result `[image, [(grain, UB)], [(grain, [nb, rate])], info]`; `allresults_{stamp}.pickle` |
 | Code | `IB.index_refine()`, `ISS.spotsset.IndexSpotsSet()`, `indexingAnglesLUT`, `FitOrient` |
-| Notebooks | `indexation/1_index_refine`, quickstart step 4 |
+| Notebooks | `3_indexing/01_index_refine`, quickstart step 4 |
 | GUI | Autoindexation board |

@@ -132,12 +132,12 @@ Conventions to remember:
 - **`kf_direction`** (mean direction of the scattered beams): `'Z>0'` top reflection (BM32 default),
   `'X>0'` transmission, `'X<0'` back reflection, `'Y>0'`/`'Y<0'` side detectors.
 - The calibration is valid **for one detector position and one source position**: a spot coming from a point
-  shifted along the beam (depth in the sample, sample height, different sample) moves on the detector (§12.3).
+  shifted along the beam (depth in the sample, sample height, different sample) moves on the detector (§12.3, recipe 7).
 
 ### 2.4 Gnomonic projection
 Each spot can be projected on the plane tangent to the unit sphere at 2θ = 90°, χ = 0. In this projection,
 **spots of a same zone axis lie on straight lines**, which makes low-index spots (at intersections of many lines) easy
-to recognise. Used by the manual indexation, the Autoindexation spot proposal (`zones`) and the browsers.
+to recognise. Used by the manual indexing, the Autoindexation spot proposal (`zones`) and the browsers.
 
 ![Laue pattern in three coordinate systems](figures/pattern_coordinates.png)
 
@@ -151,7 +151,7 @@ gnomonic plane the zone of spots with gY ≈ −0.05 is a straight line.*
   `lauetools-add-material` (command line) or `mymaterials:` in an indexing YAML file.
 - **Extinction rules** (systematic absences), e.g. `'no'`, `'fcc'`, `'bcc'`, `'dia'` (diamond), `'wurtzite'`,
   `'Al2O3'`, `'h+k+l=2n'`, `'SG166'`, … (`dict_LaueTools.dict_Extinc`). Wrong rules → missing or extra simulated
-  spots → lower matching rate, wrong indexation of pseudo-symmetric patterns.
+  spots → lower matching rate, wrong indexing of pseudo-symmetric patterns.
 - **B0**: upper triangular matrix whose columns are **a**\*, **b**\*, **c**\* of the *reference* (unstrained) cell
   (`CrystalParameters.calc_B_RR`).
 - **UB**: orientation (and distortion) matrix, LaueTools convention:
@@ -218,7 +218,7 @@ validity of σ<sub>zz</sub> = 0 (not valid deep in bulk, under a coating, near c
 | `.cor` | peak list + `2theta chi` (+ calibration in the header) | `LaueGeometry.convert2corfile`, peaksearch batch | indexing |
 | `.irp` | index & refine parameters (GUI, legacy FileSeries) | Autoindexation GUI, `indexrefine` | `IB.config_from_irp()` |
 | `.fit` | refined grain: indexed spots (hkl, 2θ, χ, X, Y, energy, pixdev), UB, B0, UBB0, Euler, strains, lattice parameters, stress, calibration; one file per grain `_g0`, `_g1`… or merged | refinement (GUIs, batch) | post-processing, Build_Summary |
-| `.idx` | indexation results of the main GUI | main GUI | — |
+| `.idx` | indexing results of the main GUI | main GUI | — |
 | `.mat`, `.mats`, `.ubs` | (lists of) orientation matrices | GUIs | guessed matrices (`usepreviousUB`) |
 | `.yaml` | configuration of a workflow (peak search, indexing, DAXM) | you, notebooks, `new_config()` | `PB/IB/DW.load_config()` |
 | `allresults_<stamp>.pickle` | batch indexing results of a map | `indexing_batch` | notebooks 2, 3 |
@@ -265,7 +265,7 @@ then `pythonw -m LaueTools.LaueToolsGUI`). See [README.md](../../README.md).
 
 | Command | What it opens / does |
 |---|---|
-| `lauetools` | **main GUI**: image & peak search, calibration, indexation, simulation (§7.1) |
+| `lauetools` | **main GUI**: image & peak search, calibration, indexing, simulation (§7.1) |
 | `peaksearch` | GUI: peak search of a series of images (legacy FileSeries, §7.9) |
 | `indexrefine` | GUI: indexing & refinement of a series of peak lists (§7.9) |
 | `buildsummary` | GUI: one summary file from all `.fit` files of a map |
@@ -310,7 +310,7 @@ toolbar (zoom rectangle, pan, home/back/forward, save) and show the pixel/angle 
 | Simulation → Edit Matrix / Edit UB, B, Crystal | define orientation matrices; B0/UB, unit cell and extinctions (B0 matrix lattice editor) |
 | Help → HTML / PDF Documentation, About | |
 
-The central panel lists the spots of the current file (index, 2θ, χ, X, Y, intensity) with their indexation status.
+The central panel lists the spots of the current file (index, 2θ, χ, X, Y, intensity) with their indexing status.
 
 ### 7.2 PeakSearch board (image viewer and peak search)
 
@@ -382,7 +382,7 @@ reference crystal).
 | `Assess Resid. Strain`, `Resid. Strain Statistics` | fit orientation and strain only (detector fixed): residual strain of the reference — should be ≲ 1×10⁻⁴ |
 | **`Save calibration.det file`** | writes `.det` (calibration + orientation of the reference); `increment saved filenameindex` avoids overwriting |
 | `Save .fit file` | spots used for the calibration |
-| `Store U`, `Store UB`, `set UB with B`, `sort UBs name` | keep matrices in the session (reuse in indexation) |
+| `Store U`, `Store UB`, `set UB with B`, `sort UBs name` | keep matrices in the session (reuse in indexing) |
 | `show detector bands` | gaps between detector modules |
 | `Save created materials in materials.yaml` | keep `strained_<material>` created during lattice refinement |
 
@@ -437,7 +437,7 @@ Overlay of experimental spots and simulated spots (red hollow circles) of one so
 | `Add Noise` | add noise to simulated data (tests) |
 | `show detector bands` | detector gaps |
 
-### 7.6 Manual indexation (`ManualIndexFrame`)
+### 7.6 Manual indexing (`ManualIndexFrame`)
 Plot in 2θχ, gnomonic or pixel coordinates. Click two spots: their angular distance is compared with the LUT
 (`Pick distance`, `Spot Size LUT`, `Consider only closest distance`); possible hkl pairs are listed; `set spot1 hkl`,
 then candidate orientations are tested (`Matching Rate computed with filtered Data`). Tools: `Draw line` (zone lines),
@@ -496,43 +496,43 @@ to all workflows:
 
 ```mermaid
 flowchart TD
-    Q[quickstart/laue_maps_quickstart] --> P[peaksearch/peaksearch_map]
-    Q --> M[mosaicgrainimaging/mosaic_grainimaging]
-    P -->|PB.indexing_config| I1[indexation/1_index_refine]
-    P --> I1b[1b_index_refine_substrate]
-    P --> I1c[1c_index_refine_multimaterials]
-    P --> I1d[1d_index_refine_neighbours]
-    I1 & I1b & I1c & I1d --> I2[2_postprocess_maps]
-    I2 --> I3[3_segmentation_grains]
-    D1[daxm/1_wires_calibration] --> D2[2_quick_daxm] --> D3[3_quick_daxm_grid] --> D4[4_daxm_reconstruction]
+    Q[0_quickstart/laue_maps_quickstart] --> P[2_peaksearch/peaksearch_map]
+    Q --> M[1_optional_mosaicgrainimaging/mosaic_grainimaging]
+    P -->|PB.indexing_config| I1[3_indexing/01_index_refine]
+    P --> I1b[01b_index_refine_substrate]
+    P --> I1c[01c_index_refine_multimaterials]
+    P --> I1d[01d_index_refine_neighbours]
+    I1 & I1b & I1c & I1d --> I2[02_postprocess_maps]
+    I2 --> I3[03_segmentation_grains]
+    D1[x_daxm/1_wires_calibration] --> D2[2_quick_daxm] --> D3[3_quick_daxm_grid] --> D4[4_daxm_reconstruction]
 ```
 
-### 8.1 Quickstart (`notebooks/quickstart/laue_maps_quickstart.ipynb`)
+### 8.1 Quickstart (`notebooks/0_quickstart/laue_maps_quickstart.ipynb`)
 For new users, one settings cell: `EXP_ID` (proposal), `PARENT_PATH` (`/data/visitor` or `/data/bm32/inhouse`),
 `KEY_MATERIAL`, optionally `SCAN_FILTER` (text `'ZONE3 -align'` or dict `include/exclude/logic/only_success`),
 `NB_GRAINS`, `BLACKLIST`, `REFINEMENT_STEPS`, `PSPFILE`, `DETFILE` (`'auto'`: last `.det` acquired before the map —
 **check the printed file**), `MODE = 'show'` (only read results).
 
 Steps: (1) table of the maps of the experiment (from the BLISS `.h5`), choose one; (1b, option) browser of the patterns,
-mosaic and grain imaging, grains without indexation; (2) `configs/peaksearch.yaml` and `configs/indexing.yaml`
+mosaic and grain imaging, grains without indexing; (2) `configs/peaksearch.yaml` and `configs/indexing.yaml`
 written; (3) peak search test then all images; (4) indexing test then all images; (5) maps: quality, orientation (IPF),
 grains, KAM, GROD; (6) the same for a series of maps (e.g. temperatures) with `MW.process_maps`.
 Code: `LaueTools/map_workflow.py`.
 
-### 8.2 Peak search of a map (`notebooks/peaksearch/peaksearch_map.ipynb`)
+### 8.2 Peak search of a map (`notebooks/2_peaksearch/peaksearch_map.ipynb`)
 Input: images. Output: `.dat` and `.cor` files (`dat_folder`). Code: `peaksearch_batch.py` (`PB`).
 `PB.new_config(...)` or copy `config_template.yaml`; `PB.import_pspfile(cfg, 'my.psp')` copies GUI parameters.
 Large maps: `output: nbfiles_per_folder: 10000` → subfolders `images_0_9999/…`.
 The last cell writes the indexing configuration (`PB.indexing_config`).
 
-### 8.3 Indexing & refinement (`notebooks/indexation/`)
+### 8.3 Indexing & refinement (`notebooks/3_indexing/`)
 
 | Notebook | Use it when | Output |
 |---|---|---|
-| `1_index_refine` | one material, 1–n grains per image | `.fit` files, `allresults_<stamp>.pickle` |
-| `1b_index_refine_substrate` | a substrate (single crystal) + a film/deposit | `fitfiles_substrate/`, `fitfiles_<material>/` |
-| `1c_index_refine_multimaterials` | several phases | one folder per material, phase map |
-| `1d_index_refine_neighbours` | large maps of large grains: guided by the UB of indexed neighbours (much faster, more robust) | `.fit` files |
+| `01_index_refine` | one material, 1–n grains per image | `.fit` files, `allresults_<stamp>.pickle` |
+| `01b_index_refine_substrate` | a substrate (single crystal) + a film/deposit | `fitfiles_substrate/`, `fitfiles_<material>/` |
+| `01c_index_refine_multimaterials` | several phases | one folder per material, phase map |
+| `01d_index_refine_neighbours` | large maps of large grains: guided by the UB of indexed neighbours (much faster, more robust) | `.fit` files |
 
 Code: `indexing_batch.py` (`IB`), `indexing_sequence.py` (substrate/multi-material sequences),
 `indexing_neighbours.py`. A configuration can be created without editing YAML:
@@ -545,7 +545,132 @@ cfg = IB.load_config('configs/my_experiment.yaml')
 IB.check_config(cfg)                      # misspelled keys raise an error
 ```
 
-### 8.4 Post-processing (`2_postprocess_maps`) and segmentation (`3_segmentation_grains`)
+#### 8.3.1 Indexing advisor and its records of previous analyses (`indexing_advisor.py`)
+
+**Goal**: a new user launches a *pertinent* analysis (not an optimised one) in a reasonable time. Notebook
+`notebooks/0_quickstart/indexing_advisor.ipynb`, or in a terminal `lauetools-advisor` (questions) /
+`lauetools-advisor --materials Zr,Cr --nb-points 14641 --grains-per-image 8 --resources local,jupyter-slurm,magnifix-h200 --classifier-models Zr,Cr`.
+Everything runs without any external service: rules, cost model and records are in the package and in YAML files.
+
+**Questions**: materials, substrate, images of the map, grain size in map steps (or `single_crystal`), grains per image
+and in the map, exposure (`normal`, `low`, `very_low`) and exposure time, spots per image, detector, profile (A, B, C or
+`auto`), resources (`auto` or among `local`,
+`local_gpu`, `workstation`, `jupyter-slurm`, `magnifix`, `magnifix2`, `magnifix3`, `magnifix-h200`, `magnifix-l40s`,
+`hpc6/7/8`, `nice`; the SLURM ones need `jupyter-slurm`), materials with a trained classifier model, twins, time
+budget (`max_wall_hours`, default 12 h).
+
+**Who runs the analysis, and on which computer** (`profile`, `detect`; `lauetools-advisor resources` tests this
+computer, also the first cells of the notebook):
+
+| profile | user | resources the advice may choose |
+|---|---|---|
+| A | external user in a home laboratory | this computer: its cpus, its GPU if torch can use it |
+| B | external user on ESRF resources | `local` (jupyter-slurm session, 64 cpus on hpc6...; VISA / docker instance, 32 cores, GPU or not), SLURM `nice`, `hpc6/7/8` |
+| C | BM32 staff | B + `workstation` (shared GPU workstation of the beamline), `magnifix` cpu nodes (1 to 3), `magnifix-h200`, `magnifix-l40s` |
+
+The host name of the shared workstation is written neither in the code nor in the documentation: the staff give it
+at start, with the setting `WORKSTATION` of the notebook, `ADV.set_workstation('name')`, `lauetools-advisor
+--workstation name` or the environment variable `LAUETOOLS_WORKSTATION`. Without it the resource `workstation` can
+still be chosen by its generic name, but this computer is never recognised as the workstation.
+
+`detect_resources()` measures, in a few seconds: cpus available (affinity, quota of a container or of a SLURM job,
+at most one worker per GB of memory), the GPU (torch CUDA, checked by a small computation; a GPU seen by
+`nvidia-smi` only is reported), SLURM (`sbatch` here, or through ssh to `LAUETOOLS_SLURM_SUBMIT_HOST`) with the
+partitions and the GPUs open to the groups of the user, and the speed of one core (one matching rate timed; ×1 =
+the shared workstation, where the cost model was calibrated). It guesses the profile (staff groups `bm32` /
+`all-bl-staff`, or this computer is the workstation → C,
+ESRF machine or jupyter-slurm session → B, else A). With `detect=True` (default answer `auto` of the questions)
+the resources are those of the profile reachable from here, `NB_CPUS` is the number of cpus usable and the local
+wall times are scaled by the speed of the core. A resource not open to the profile is dropped with a warning. A
+B or C user on a computer without SLURM gets, for a long map, the time it would take from a jupyter-slurm session.
+The advice file keeps the profile and the computer (without its name); with the hklclassifier,
+`proposal device` is `cuda` or `cpu` according to the resource. Profile A: copy the images (or the `.cor` files)
+to your computer and set `RAW_DATA_FOLDER` and `OUTPUT_ROOT` in the notebook.
+
+**Decision, in this order**
+
+1. *Workflow of the map* (rules of chapter 38 of the reference manual): single crystal → known UB; grains larger than
+   `big_grain_steps` map steps (or distinct orientations / images < 0.1), one phase → seeds + neighbours (notebook 1d);
+   large cell, or several phases with large grains → a subset of the images, then grain-cluster refinement; otherwise
+   every image is indexed.
+2. *Method of indexing an image*: few grains and a cheap material → most intense spots; crowded (more than 3 grains or
+   500 spots) or costly cell (candidates per pair L(3) > 50) → hklclassifier if a model exists, pairs then refine if a
+   model exists and the map is large, else zones + triplets. **Records** of previous analyses of the same materials
+   (grains per image within a factor 2) come before these rules: a method that worked (`good`) is proposed again with
+   its parameters, a failed one is replaced (by a `partial` one if any), their spots and times per image replace
+   the estimates. Records never change the workflow of step 1.
+3. *Resource*: the time per image (cost model or records) gives the cpu time of the map; each resource gives a wall
+   time (cpus × 0.8, ×3 for CNN methods on a GPU). This computer if < 30 min, else the smallest SLURM resource that
+   is fast enough; GPU nodes for the CNN methods.
+4. *Time budget*: if the best resource needs more than the budget, cheaper workflows are tried (pairs then refine on
+   cpu or GPU nodes, seeds + neighbours, subset then grain-cluster refinement) and the first one within the budget is
+   proposed, with the reason. If none fits, the advice says what to add (SLURM, GPU, a classifier model, a part of
+   the map).
+
+**Files written for the notebooks** (no manual editing of YAML): `write_advice(adv, 'configs/indexing.yaml')`
+(notebook option `WRITE = True`, or `lauetools-advisor ... --config configs/indexing.yaml --write`) writes, without
+overwriting anything,
+
+- `indexing_advised.yaml`: the configuration of the map with the changes of the advice (sets A and B, `nlutmax`,
+  acceptance above the chance level, `solution_criteria`, neighbours settings, images of a subset ...);
+- `advice_<notebook>.yaml`: the settings of the first cell of the recommended notebook (`CONFIG` = the new file,
+  `EXECUTION`, `NB_CPUS`, SLURM machine, time and chunks; 1b: substrate and sample settings; 1c: `STEPS` and limits
+  of grains; 1d: `SEEDS`, `NEIGHBOURS`, machines). In notebooks 1, 1b, 1c and 1d set only `ADVICE = '<that file>'`:
+  its values replace the settings of the first cell (and of the SLURM cell). For pairs then refine the file gives the
+  arguments of `indexing_pairs_refine.index_map()` / `submit_map()`. Values only the user knows (UB matrix of a test
+  image, path of a classifier model) are listed in `to_fill`.
+
+**Records (the knowledge of the advisor)**: YAML files read in this order, a later one overriding the materials, rules
+and records of the same `id` of an earlier one:
+
+| file | content | who updates it |
+|---|---|---|
+| `LaueTools/advisor_records.yaml` (package) | reference records (benchmarks, anonymized), measured materials | maintainer, by hand, at a release |
+| files of `LAUETOOLS_ADVISOR_DB` (`:`-separated) | records of a team (e.g. a file on the beamline disk) | `lauetools-advisor records merge` |
+| `~/.lauetools/advisor_records.yaml` | personal records | indexing notebooks, `records harvest --add` |
+
+A record (fields: `indexing_advisor.RECORD_FIELDS`) describes one way of indexing one kind of data: materials,
+substrate, detector, exposure time, images, grains per image, spots per image, method and main parameters, resource,
+cpus, cpu time per image, wall time, indexed fraction, recall, median indexed spots and pixel deviation, **outcome**
+(`good`: would use it again, `partial`: slow or incomplete, `failed`) and a comment. The most useful pieces of
+information, in this order: the outcome and its reason, the true grains per image, the measured times, the spots per
+image for an exposure time and detector, the recall, the constants of new materials, the causes of failures.
+
+Records contain numbers only: **no proposal id, sample name, date or path**. `check_record()` refuses texts that look
+like them (same pattern as the commit check of the repository); the description is the kind of data ("Zr alloy with
+Cr coating, crowded patterns").
+
+**Maintenance without any assistant** (`lauetools-advisor records ...`, functions of the same names in python):
+
+```bash
+lauetools-advisor records files                       # files read, in order
+lauetools-advisor records list --materials Zr         # records as a table
+lauetools-advisor records summary                     # per materials and method: outcomes, grains, time, recall
+lauetools-advisor records harvest configs/indexing.yaml --outcome good --description "Cu polycrystal" \
+        --nb-cpus 64 --wall-time 1800 --add            # record of an indexed map (no path kept)
+lauetools-advisor records set cu-lut_intense-1497 outcome=partial comment="slow beyond 3 grains"
+lauetools-advisor records remove cu-lut_intense-1497
+lauetools-advisor records check                       # all the files: YAML, ids, fields, privacy, rules
+lauetools-advisor records merge ~/.lauetools/advisor_records.yaml /path/of/team_records.yaml
+lauetools-advisor material Ti --add                   # candidates per pair L3, L4 and spots of a new material
+```
+
+At the end of notebooks 1, 1b, 1c and 1d the section *Record this analysis* does the harvest (`RECORD_OUTCOME`,
+`RECORD_DESCRIPTION`, `RECORD_ADD`). Curation at a release: `records summary` on the team file, copy the
+representative and anonymized records into `LaueTools/advisor_records.yaml` by hand, `records check` on it (the CI
+test `tests/test_advisor_records.py` checks it too).
+
+**Tuning the rules without changing the code**: a section `rules:` in a team or personal file changes the thresholds
+of `indexing_advisor.RULES`, e.g.
+
+```yaml
+rules: {crowded_grains_per_image: 4, local_max_wall_s: 3600, max_wall_s: 28800}
+```
+
+(`crowded_grains_per_image`, `crowded_spots_per_image`, `large_L3`, `big_grain_steps`, `distinct_orientations_ratio`,
+`record_max_score`, `fit_time_s`, `local_max_wall_s`, `slurm_chunk_s`, `max_wall_s`).
+
+### 8.4 Post-processing (`02_postprocess_maps`) and segmentation (`03_segmentation_grains`)
 - **Quality maps** (`MW.quality_maps`): nb of indexed spots, mean pixel deviation, matching rate; points with fewer
   than `MinimumNbIndexedSpots` spots or `pixdev > LargestMeanPixelResidue` are masked (map *why masked*).
 - **Strain** maps (crystal and sample frames, equivalent strain), **lattice parameters**, **stress** (σ<sub>zz</sub> = 0),
@@ -557,21 +682,21 @@ IB.check_config(cfg)                      # misspelled keys raise an error
   **GROD** (deviation from the grain reference orientation), boundary maps with misorientation (Σ3 twins detected),
   grain statistics, interactive grain browser.
 
-### 8.5 Mosaic and grain imaging without indexation (`notebooks/mosaicgrainimaging/`)
+### 8.5 Mosaic and grain imaging without indexing (`notebooks/1_optional_mosaicgrainimaging/`)
 ROIs on chosen Laue spots (picked, most intense peaks, or a regular grid): **mosaic** = the pixels of each ROI in every
 image arranged as the map (shows spot shape changes, rotations, streaks); **grain imaging** = map of the max/mean
 intensity of each ROI → grains appear as regions where a spot is lit; ROIs lit at the same map points are grouped into
 grains (`QL_GRAINS_*` parameters: `NSIGMA`, `MIN_JACCARD`, `MIN_ROIS`…). Fast first look before (or instead of) indexing,
 e.g. for phases with unknown structure. Code: `grainimaging.py`, `scripts/roicountersplot.py`.
 
-### 8.6 Depth-resolved Laue (DAXM) (`notebooks/daxm/`)
+### 8.6 Depth-resolved Laue (DAXM) (`notebooks/x_daxm/`)
 A wire (or several) scanned above the sample shadows the scattered rays; the image at which a spot disappears gives
 the depth of its source along the beam. Notebooks: `1_wires_calibration` (Ge or sample wire scan; fluorescence
 refinement), `2_quick_daxm` (dips → depth of each spot, `.cor` per depth slice), `3_quick_daxm_grid` (all scans of a
 grid, depth layers, indexing, 3D grains, voxels), `4_daxm_reconstruction` (pixel intensity vs depth). Key parameters
 (`config_template.yaml`): `boxsize`, `boxsize_probe`, `low_fraction`, `min_edge_fraction`, `min_snr`, `ybeam_range`,
 `max_mismatch`, `slice_step`, `sample: tilt`, `detector_offset`. Units: `ybeam` in µm along the beam,
-depth = ybeam · sin(tilt). See `notebooks/daxm/README.md`.
+depth = ybeam · sin(tilt). See `notebooks/x_daxm/README.md`.
 
 ## 9. Decision parameters: reference, effects and examples
 
@@ -711,12 +836,12 @@ accepted with `min_nb_matches` (30) indexed spots (and `min_matching_rate`), els
 1. **Calibrate** the detector with a Ge (or Si) single crystal at the sample position, and **again each time the
    detector, the beam or the sample height reference changes**. Record a calibration pattern at the start and at the
    end of the beamtime (drift check). Several calibration images at slightly different positions give an estimate of
-   the calibration uncertainty (§12.4).
+   the calibration uncertainty (§12.2, §12.3 recipe 4).
 2. Record a **reference** where possible: unstrained region, powder or annealed piece of the same material, substrate
-   far from the film — it gives the "zero" of strain under your exact conditions (§12.5).
+   far from the film — it gives the "zero" of strain under your exact conditions (§12.3, recipe 3).
 3. Note the sample tilt (40° on BM32), motor conventions, temperature (lattice parameters), composition.
 4. During a map: browse images live (`Auto index+1` in the PeakSearch board, or the quickstart browser), check one
-   indexation per map.
+   indexing per map.
 
 ### 10.2 Data organisation (ESRF)
 `/data/visitor/<proposal>/bm32/<date>/RAW_DATA/<sample>/<dataset>/scan0001/img_####.tif` + BLISS `.h5` per dataset.
@@ -742,7 +867,7 @@ Results: `PROCESSED_DATA/<sample>/<dataset>/scan0001/` with `configs/`, `corfile
    to refine all points of a grain with the same parameters.
 5. For strain: optionally refine again each grain with a fixed set of reliable reflections
    (`IB.grain_spots_selection`, `reference_reflections`, `spot_quality`) — removes artefacts due to spots appearing
-   and disappearing from one point to the next (§12.6).
+   and disappearing from one point to the next (§12.7).
 
 ### 10.5 Visualisation
 | What | Tool |
@@ -864,7 +989,73 @@ equivalent strain, linear in the error and nearly independent of the orientation
 7×10⁻⁴ per pixel on xcen or ycen, 0.8×10⁻⁴ per 0.01° on xbet or xgam (sCMOS, dd = 77 mm). An error on ycen is
 equivalent to the source moving along the beam (depth, sample height).*
 
-### 12.2 Practical recipes for error bars
+### 12.2 Error bars from the covariance of the refinement (`strain_uncertainty`)
+
+The strain refinement does not fit strain components: it fits 8 parameters (5 terms of an upper triangular distortion
+V and 3 small rotations, UB = R(θ₃)R(θ₂)R(θ₁)·UB_start·V). Their covariance comes from the jacobian J of the residues
+(dx, dy) of the N spots, Cov_p = s²(JᵀJ)⁻¹ with s² = Σr²/(2N − 8), and is propagated to every result by the jacobian
+G of the LaueTools functions that write the `.fit` file (Cov_f = G·Cov_p·Gᵀ): deviatoric strain in the crystal frame
+(x ∥ a, z ∥ c*) and in the sample frame, equivalent strain, b/a, c/a, α, β, γ, orientation, and, with σ_zz = 0, full
+strain, hydrostatic strain and stress.
+
+Sample frame (`sample2` of the `.fit` files), written in the LaueTools frame (x_LT ∥ incoming beam, z_LT up):
+X_s = (cos 40°, 0, sin 40°) lies in the sample surface and projects on the incoming beam (y_beam of the BM32 frame);
+Y_s = y_LT, horizontal and perpendicular to the beam; Z_s = (−sin 40°, 0, cos 40°) is the outward surface normal.
+Motors: yech = X_s, xech = −Y_s, zech = Z_s.
+
+```python
+from LaueTools import strain_uncertainty as SU
+res = SU.fitfile_uncertainty('fitfiles_Cu/img_0468_g0.fit')        # random part, ~20 ms
+SU.print_uncertainty(res)
+cal = SU.calibration_covariance('calib_Ge.fit', key_material='Ge')  # 5x5 covariance of dd, xcen, ycen, xbet, xgam
+res = SU.fitfile_uncertainty('fitfiles_Cu/img_0468_g0.fit', calib_cov=cal['cov'], depth_sigma=10.)  # + systematic
+table = SU.fitfolder_uncertainty('fitfiles_Cu', nb_cpus=8)          # one row per .fit file, <quantity>_err columns
+SU.misorientation_noise(res['random']['rotation'])                  # noise floor of KAM / misorientations (deg)
+```
+
+The **calibration part** is a systematic error, common to all the points refined with the same calibration: its
+covariance (from the calibration spots, `calibration_covariance()`) is propagated through the sensitivity
+S = −(JᵀJ)⁻¹JᵀJ_c of the refined parameters to the calibration; `depth_sigma` (µm) adds the uncertainty of the source
+depth. Report it apart from the random part: it shifts a whole map, it does not blur it.
+
+Checks (Cu grain, EIGER at 100 mm, 38 spots): the error bars agree within 5 % with 300 Monte Carlo refinements with
+gaussian noise on the positions, for every component in both frames and for the stress; the linear calibration
+sensitivities agree with refinements made with a shifted calibration to 10⁻⁷. With 38 spots and 0.36 px residues: in-plane
+components (11, 22, 33, 12 in the sample frame) ±0.08–0.09×10⁻³; out-of-plane shears 13 and 23 ±0.18–0.19×10⁻³
+(two times worse: the spots constrain poorly the shears with the normal Z_s in reflection geometry); orientation
+±0.006–0.010°; calibration from a Ge pattern of 94 spots (dd ±8 µm, xcen, ycen ±0.2 px, xbet, xgam ±0.008°): ±0.04–0.12×10⁻³.
+An error on xcen goes mainly to ε₂₃ (sample frame), an error on ycen or on the depth (both along the beam) mainly to ε₁₃.
+
+**Dependence on the orientation and on the strain.** Random error bars (1σ, 10⁻³, deviatoric tensor components, not
+engineering shears) of 60 simulated Cu grains of random orientations, same detector geometry (EIGER at 100 mm),
+gaussian noise 0.4 px on the positions, all the spots between 5 keV and e_max (median, [10 %–90 %] over the
+orientations):
+
+| component | sample frame, 22 keV (~28 spots) | crystal frame, 22 keV | sample frame, 27 keV (~54 spots) | crystal frame, 27 keV | measured Cu grain (38 spots, 0.36 px) |
+|---|---|---|---|---|---|
+| ε₁₁ | 0.13 [0.11–0.16] | 0.18 [0.11–0.25] | 0.09 | 0.12 | 0.09 |
+| ε₂₂ | 0.10 [0.09–0.12] | 0.18 [0.12–0.25] | 0.07 | 0.13 | 0.09 |
+| ε₃₃ | 0.11 [0.10–0.13] | 0.21 [0.11–0.28] | 0.08 | 0.14 | 0.08 |
+| ε₂₃ | 0.20 [0.18–0.24] | 0.15 [0.11–0.22] | 0.15 | 0.11 | 0.18 |
+| ε₁₃ | 0.27 [0.24–0.31] | 0.16 [0.11–0.23] | 0.19 | 0.11 | 0.19 |
+| ε₁₂ | 0.11 [0.10–0.12] | 0.16 [0.12–0.24] | 0.075 | 0.12 | 0.08 |
+| rotation about X_s / Y_s / Z_s (°) | 0.009 / 0.015 / 0.007 | | 0.007 / 0.010 / 0.005 | | 0.006–0.010 |
+
+- **Sample frame: almost independent of the orientation** (±15 %, mostly through the number of spots on the
+  detector). The ranking is set by the geometry: ε₁₃ worst, then ε₂₃, the 4 others equal. ε₁₃ is nearly
+  indistinguishable from a rotation about Y_s (correlation 0.99) and ε₂₃ from a rotation about X_s (−0.94).
+- **Crystal frame: depends on the orientation** (factor 2–2.5 between orientations): it is the same covariance
+  rotated into the crystal axes; the worst crystal component is the one closest to the X_s–Z_s shear.
+- **Independent of the strain value**: < 3 % change from 0 to 5×10⁻³, 10–20 % at 2×10⁻² (only because the spots
+  move). The error bars scale as σ_px/√N: more spots (higher e_max) and smaller residues are what reduce them.
+
+The grain tables of the grain-cluster refinement (`grains_<material>.csv`) carry these random error bars as columns
+`exx_err` ... `eyz_err`, `eq_vm_err`, `b_err`, `c_err`, `alpha_err`, `beta_err`, `gamma_err`, `rot_err`
+(`LAUETOOLS_GRAIN_ERROR_BARS=0` skips them). Limits: linear propagation (the error bar of the equivalent strain near
+0 is only indicative), gaussian independent position errors of equal variance (outliers: remove them first, e.g.
+spot rejection `lmeds+rls`; correlated errors such as a wrong reference lattice are not included).
+
+### 12.3 Practical recipes for error bars
 
 **(1) Monte Carlo / bootstrap on one pattern (random error).** Resample the indexed spots (bootstrap) or add noise of
 the size of the residuals, refine again, take the standard deviation of each component:
@@ -908,7 +1099,7 @@ depth, ±20 µm sample height); the change is the corresponding systematic error
 `notebooks/calibration_ycen_covera.ipynb` (alumina): an uncertainty of ±150 µm on the mean source position along the
 beam gives ±1×10⁻³ on c (0.1 %).
 
-### 12.3 Lattice parameters
+### 12.4 Lattice parameters
 - Measured: ratios b/a, c/a and angles α, β, γ (deviatoric). Their relative error equals the strain error:
   δ(c/a)/(c/a) ≈ δ(ε<sub>zz</sub> − ε<sub>xx</sub>) in the crystal frame; δα (rad) ≈ 2 δε<sub>yz</sub>.
 - Absolute a, b, c need the volume: from an energy measurement (monochromatic scan of one spot; δE/E ≈ 10⁻⁴ gives
@@ -916,19 +1107,19 @@ beam gives ±1×10⁻³ on c (0.1 %).
   elastic constants).
 - When following lattice parameters vs temperature or composition, use ratios relative to a reference state recorded
   with the same calibration and the same source position: compare the expected change of c/a (from thermal expansion
-  coefficients or Vegard's law) with the error bar of §12.2 *before* the experiment, and keep the source position
+  coefficients or Vegard's law) with the error bar of §12.3 *before* the experiment, and keep the source position
   constant (a source moving with temperature, e.g. by thermal expansion of the holder, looks like a c/a change).
 
-### 12.4 Stress
+### 12.5 Stress
 Stress = C : ε, with C from `dict_Stiffness` (or `.stf`). Error: ‖C‖ × δε (≈ 100–200 GPa × 10⁻⁴ ≈ 10–20 MPa per
 10⁻⁴ of strain) **plus** the error of the σ<sub>zz</sub> = 0 hypothesis and of the elastic constants (a few %).
 
-### 12.5 How to report
+### 12.6 How to report
 "Deviatoric strain in the sample frame (x ∥ …), unit 10⁻³; random error ±0.1 (bootstrap, 40 spots, pixdev 0.2 px);
 systematic offset ±0.5 (calibration on Ge, ±0.5 px on xcen/ycen); reference: unstrained Al2O3 lattice parameters at
 300 K (a = …, c = …); points with < 20 indexed spots or pixdev > 0.6 px masked."
 
-### 12.6 Rules of thumb
+### 12.7 Rules of thumb
 - Relative strain within a map: 1–2×10⁻⁴ is routinely achieved; absolute strain: 5–10×10⁻⁴ unless the calibration and
   source position are controlled as carefully as for a reference.
 - 0.1 px of position error ≈ 0.7×10⁻⁴ strain (sCMOS at 77 mm): scale with pixelsize/dd for other detectors.
@@ -1054,7 +1245,7 @@ result = IB.index_refine(IB.corfile_path(cfg, 0), params)      # one image (see 
 | **Full strain** | deviatoric + hydrostatic; needs energy or the σ<sub>zz</sub> = 0 assumption |
 | **G\*** | reciprocal lattice vector (h, k, l) |
 | **Gnomonic projection** | central projection on a plane tangent to the sphere; zones become lines |
-| **Grain imaging** | maps of the intensity of each Laue spot (ROI) over a scan, without indexation |
+| **Grain imaging** | maps of the intensity of each Laue spot (ROI) over a scan, without indexing |
 | **GROD** | Grain Reference Orientation Deviation: misorientation of a point to its grain reference |
 | **Harmonics** | reflections n·(hkl) at n× the energy, superimposed on the same spot |
 | **hklclassifier** | neural network proposing spots of low hkl class for set A |
@@ -1094,7 +1285,8 @@ result = IB.index_refine(IB.corfile_path(cfg, 0), params)      # one image (see 
 | AngleTolLUT | [§9.2](#92-indexing-and-refinement) |
 | Autoindexation GUI | [§7.4](#74-autoindexation-board-indexation--automatic-indexation) |
 | Background removal | [§7.2](#72-peaksearch-board-image-viewer-and-peak-search), [§9.1](#91-peak-search) |
-| Bootstrap, Monte Carlo | [§12.2](#122-practical-recipes-for-error-bars) |
+| Bootstrap, Monte Carlo | [§12.3](#123-practical-recipes-for-error-bars) |
+| Error bars, covariance, jacobian | [§12.2](#122-error-bars-from-the-covariance-of-the-refinement-strain_uncertainty) |
 | Calibration (detector) | [§2.3](#23-detector-geometry-the-5-calibration-parameters), [§7.3](#73-detector-calibration-board) |
 | Calibration errors → strain | [§12.1](#121-sources-of-uncertainty) |
 | CCDLabel | [§2.3](#23-detector-geometry-the-5-calibration-parameters) |
@@ -1109,10 +1301,11 @@ result = IB.index_refine(IB.corfile_path(cfg, 0), params)      # one image (see 
 | Frames (lab, sample) | [§2.1](#21-laboratory-frame-lauetools-frame-lt), [§2.2](#22-sample-frame-sample2-in-fit-files) |
 | Gnomonic projection | [§2.4](#24-gnomonic-projection) |
 | Grain imaging, mosaic | [§8.5](#85-mosaic-and-grain-imaging-without-indexation-notebooksmosaicgrainimaging) |
+| Indexing advisor, records | [§8.3.1](#831-indexing-advisor-and-its-records-of-previous-analyses-indexing_advisorpy) |
 | Indexing algorithm | [§9.2](#92-indexing-and-refinement) |
 | IntensityThreshold | [§9.1](#91-peak-search) |
-| KAM, GROD, segmentation | [§8.4](#84-post-processing-2_postprocess_maps-and-segmentation-3_segmentation_grains), [§9.5](#95-post-processing-and-segmentation) |
-| Lattice parameters | [§4.2](#42-lattice-parameters), [§12.3](#123-lattice-parameters) |
+| KAM, GROD, segmentation | [§8.4](#84-post-processing-02_postprocess_maps-and-segmentation-03_segmentation_grains), [§9.5](#95-post-processing-and-segmentation) |
+| Lattice parameters | [§4.2](#42-lattice-parameters), [§12.4](#124-lattice-parameters) |
 | Main GUI menus | [§7.1](#71-main-window-lauetools--menus) |
 | Matching rate | [§9.2](#92-indexing-and-refinement), [§11.1](#111-indicators) |
 | Materials | [§3](#3-crystal-description-materials-b0-ub-extinctions), [§7.8](#78-editors) |
@@ -1129,7 +1322,7 @@ result = IB.index_refine(IB.corfile_path(cfg, 0), params)      # one image (see 
 | SLURM, papermill | [§8](#8-notebook-and-batch-workflows) |
 | solution_criteria | [§9.2](#92-indexing-and-refinement), [§11.1](#111-indicators) |
 | Source position, depth | [§12.1](#121-sources-of-uncertainty) |
-| Stress, σzz = 0 | [§4](#4-strain-and-stress-in-lauetools), [§12.4](#124-stress) |
+| Stress, σzz = 0 | [§4](#4-strain-and-stress-in-lauetools), [§12.5](#125-stress) |
 | Troubleshooting | [§13](#13-tips-troubleshooting-and-faq) |
 | UB matrix | [§3](#3-crystal-description-materials-b0-ub-extinctions) |
 | Visualisation | [§10.5](#105-visualisation) |

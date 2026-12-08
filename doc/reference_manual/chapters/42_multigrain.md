@@ -25,7 +25,7 @@ CSR.refine_clusters_map('configs/indexing.yaml', fit_folders={material: previous
                         root=new_folder, multigrain={'min_new': 15})
 ```
 
-`refine_grains_multigrain()` applies steps 2 to 5 at each image among the screened clusters. The results have the usual layout: `grain_###` folders, grain table `grains_{material}.csv`, `fitfiles_{material}_refined`, and a summary `multigrain_refinement.json`. `references_from_clusters()` gives the references of a previous indexation, `cluster_maps()` the maps from the grain table, `nb_grains_table()` the number of grains per image, and `compare_previous_fits()` the comparison with the previous indexation. A first indexation with one grain per image is enough. Notebook: `indexation/14_multigrain_map`.
+`refine_grains_multigrain()` applies steps 2 to 5 at each image among the screened clusters. The results have the usual layout: `grain_###` folders, grain table `grains_{material}.csv`, `fitfiles_{material}_refined`, and a summary `multigrain_refinement.json`. `references_from_clusters()` gives the references of a previous indexing, `cluster_maps()` the maps from the grain table, `nb_grains_table()` the number of grains per image, and `compare_previous_fits()` the comparison with the previous indexing. A first indexing with one grain per image is enough. Notebook: `3_indexing/x14_multigrain_map`.
 
 On a pseudo-symmetric lattice the screening of the grain-clusters may not tell the clusters apart: their matching rates are then nearly equal. Lower the screening threshold (`min_rate`) so that all the candidates reach the detection, which decides.
 
@@ -49,7 +49,7 @@ If `min_new` is too low, false grains appear on pseudo-equivalent orientations; 
 
 ## Test on simulated patterns
 
-`multigrain_sim.py` (GUI `multigrain_gui.py`, notebook `indexation/15_multigrain_indexing_test`) simulates patterns of 1 to 4 grains of one material: twins (rotation about a direct or reciprocal axis), variants of a cubic parent (`parent_variants()`), pseudo-symmetric settings, or random grains, with the BM32 intensity model, a detection limit, unresolved close spots, noise, missing and false spots. It compares the usual indexing (spots removed, `index_lauetools()`) with the detection without removal (`index_without_removal()`). `compare()` reports for each simulated grain whether it was found, false grains, wrong settings, the pixel deviation and the strain error (no strain is simulated, so the von Mises strain of a refined grain is its error). According to the release notes, refining variants on their own spots lowers the 90th percentile of this error by a factor of 2 to 10.
+`multigrain_sim.py` (GUI `multigrain_gui.py`, notebook `3_indexing/x15_multigrain_indexing_test`) simulates patterns of 1 to 4 grains of one material: twins (rotation about a direct or reciprocal axis), variants of a cubic parent (`parent_variants()`), pseudo-symmetric settings, or random grains, with the BM32 intensity model, a detection limit, unresolved close spots, noise, missing and false spots. It compares the usual indexing (spots removed, `index_lauetools()`) with the detection without removal (`index_without_removal()`). `compare()` reports for each simulated grain whether it was found, false grains, wrong settings, the pixel deviation and the strain error (no strain is simulated, so the von Mises strain of a refined grain is its error). According to the release notes, refining variants on their own spots lowers the 90th percentile of this error by a factor of 2 to 10.
 
 ## Limits
 

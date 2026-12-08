@@ -100,24 +100,24 @@ p_ml > p_co
 p_co > p_io
 ''')
 F('f_notebooks', 'Map of the notebooks: order of use and files exchanged', '''
-p_q: quickstart/laue_maps_quickstart|(everything in one notebook)
-p_p: peaksearch/peaksearch_map
-p_m: mosaicgrainimaging/mosaic_grainimaging
-p_1: 1_index_refine
-p_1b: 1b_index_refine_substrate
-p_1c: 1c_index_refine_multimaterials
-p_1d: 1d_index_refine_neighbours
-p_12: 12_unknown_cell_four_spots
-p_11: 11_rerun_stage2_maps|10, 10b hardware benchmarks
-p_2: 2_postprocess_maps
-p_3: 3_segmentation_grains
-p_4: 4_grains_depth_stacking
-p_s: spotshape/rotation_axes_from_spot_shapes
-p_si: simulation/laue_from_hkl_intensity|simulation/slip_system_nn
-p_d1: daxm/1_wires_calibration
-p_d2: daxm/2_quick_daxm
-p_d3: daxm/3_quick_daxm_grid
-p_d4: daxm/4_daxm_reconstruction
+p_q: 0_quickstart/laue_maps_quickstart|(everything in one notebook)
+p_p: 2_peaksearch/peaksearch_map
+p_m: 1_optional_mosaicgrainimaging/mosaic_grainimaging
+p_1: 01_index_refine
+p_1b: 01b_index_refine_substrate
+p_1c: 01c_index_refine_multimaterials
+p_1d: 01d_index_refine_neighbours
+p_12: x12_unknown_cell_four_spots
+p_11: x11_rerun_stage2_maps|x10, x10b hardware benchmarks
+p_2: 02_postprocess_maps
+p_3: 03_segmentation_grains
+p_4: 04_grains_depth_stacking
+p_s: x_spotshape/rotation_axes_from_spot_shapes
+p_si: x_simulation/laue_from_hkl_intensity|x_simulation/slip_system_nn
+p_d1: x_daxm/1_wires_calibration
+p_d2: x_daxm/2_quick_daxm
+p_d3: x_daxm/3_quick_daxm_grid
+p_d4: x_daxm/4_daxm_reconstruction
 ''', '''
 p_q > p_p
 p_q > p_m

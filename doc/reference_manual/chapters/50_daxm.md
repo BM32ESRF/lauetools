@@ -55,7 +55,7 @@ For a set of points (a map of wire scans) `map_rois()` segments the superimposed
 | Input | images of one wire scan, `.calib`, `.det`, BLISS `.h5` for wire positions |
 | Output | `quickdaxm.h5`; `quickdaxm_spots.cor` with the depth; `depthslices/*.cor` |
 | Code | `quickdaxm.run()`, `analyse()`, `write_depth_slices()`, `daxm_workflow.run_quickdaxm()` |
-| Notebook | `daxm/2_quick_daxm` |
+| Notebook | `x_daxm/2_quick_daxm` |
 
 # Grids of wire scans and 3D grains
 

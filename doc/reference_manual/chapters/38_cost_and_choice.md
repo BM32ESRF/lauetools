@@ -35,7 +35,7 @@ t_MR ≈ 0.7 ms + b · N_th · N, with b ≈ 12 to 25 ns on one core.
 
 N_th grows as the volume of the cell times (e_max³ − e_min³): for Cu, 9 spots at 15 keV, 23 at 20 keV, 57 at 27 keV; for the 5M cell, 1000 at 20 keV, 2500 at 27 keV. Lowering `e_max_MR` (e.g. 18–20 keV) is the cheapest way to make the matching rate faster and more selective for large cells. On a GPU (`matchingrate_gpu`, automatic above `LAUETOOLS_MR_GPU_MIN` = 50 matrices) all the candidates of a central spot are evaluated in one call: the cost per matrix drops by one to two orders of magnitude and stops depending on the Python loop.
 
-**Refinement.** t_fit ≈ (number of steps) × (linking: N_th · N) + (least squares: iterations × matched spots × ~11 parameters). From 0.1 s (cubic, one grain) to a few seconds (large cell, crowded pattern). Since the matching rates went to the GPU, refinement is the main cost of the indexation of crowded maps.
+**Refinement.** t_fit ≈ (number of steps) × (linking: N_th · N) + (least squares: iterations × matched spots × ~11 parameters). From 0.1 s (cubic, one grain) to a few seconds (large cell, crowded pattern). Since the matching rates went to the GPU, refinement is the main cost of the indexing of crowded maps.
 
 ## Indexing from scratch with the angular LUT
 
@@ -110,7 +110,7 @@ Recorded: a two-phase map of 10 201 images with up to 8 grains per image (Cr 3 +
 
 A grain seen on many images should be found from scratch once and then only checked:
 
-- **Grain-cluster refinement** (`cluster_strain_refinement`, after any indexation): orientation segmentation (reading the .fit files: ∝ N_img · G), then screening of the K representative matrices on all the N_img images at once on the GPU (K · N_img matching rates, one batched call per material), then refinement of the kept (grain, image) pairs only (Σ footprints · t_fit). `min_rate` sets how many pairs are kept: it controls the second term. Always report the two times: segmentation and refinement of all the images.
+- **Grain-cluster refinement** (`cluster_strain_refinement`, after any indexing): orientation segmentation (reading the .fit files: ∝ N_img · G), then screening of the K representative matrices on all the N_img images at once on the GPU (K · N_img matching rates, one batched call per material), then refinement of the kept (grain, image) pairs only (Σ footprints · t_fit). `min_rate` sets how many pairs are kept: it controls the second term. Always report the two times: segmentation and refinement of all the images.
 - **Multigrain** (`refine_clusters_map(..., multigrain=...)`): per image, C screened candidates evaluated on all the spots in a greedy loop (≤ C × G_kept matching rates), then one exclusive refinement per grain kept. For twins, variants and grains sharing spots, which spot removal misses. If the screening does not discriminate (pseudo-symmetric large cells), C grows (~20 candidates per image with `min_rate` 0.1) and so does the cost.
 
 ## Other methods
@@ -119,7 +119,7 @@ A grain seen on many images should be found from scratch once and then only chec
 |---|---|---|
 | Unknown cell, four spots (`unknowncell`) | quadruplets of the best-ranked spots × index choices × sublattices; ~28 s on one thread, 7.5 s on 4, against 0.5 s for a known cell | one grain of unknown cell, ≥ 30 spots, accurate calibration |
 | Image matching / Hough (`indexingImageMatching`) | correlation with a database of orientations: ∝ size of the orientation grid, independent of N | legacy, feasibility only |
-| Grain imaging without indexation (`grainimaging`) | R ROIs × N_img images (pixel reads, no orientation) | count the grains and their footprints before choosing G and the method |
+| Grain imaging without indexing (`grainimaging`) | R ROIs × N_img images (pixel reads, no orientation) | count the grains and their footprints before choosing G and the method |
 
 ## Summary of the scaling
 
@@ -154,7 +154,7 @@ A grain seen on many images should be found from scratch once and then only chec
 | large grains (several map points per grain), any cell | seeds + neighbours (notebook `1d`); validate the seeds first |
 | fine polycrystal, small L, g ≤ 3 per image | LUT from scratch on every image (notebook `1`), CPU nodes |
 | fine polycrystal, large L or g > 3, or two phases | pairs, then refine on a GPU node (`indexing_pairs_refine.index_map()`, `submit_map()`), sequence of materials |
-| large or pseudo-symmetric cell | never from scratch on every image: seeds + neighbours, or a first indexation of few images then grain-cluster refinement |
+| large or pseudo-symmetric cell | never from scratch on every image: seeds + neighbours, or a first indexing of few images then grain-cluster refinement |
 | after any of these | grain-cluster refinement (notebook `11`) to complete the grains on all the images; multigrain (notebook `14`) for twins and variants |
 
 **3. Thresholds in numbers.**

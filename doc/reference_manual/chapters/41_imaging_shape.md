@@ -36,4 +36,4 @@ $$\mathbf{S} \simeq \sum_k w_k \, \mathbf{r}_k \mathbf{r}_k^T + w_0 \, \mathbf{I
 
 Parameters that decide: `n_sigma` (pixels of a spot), `psf_px` or `instrument_deg` (instrument contribution subtracted). An isotropic term cannot be fitted with **S**: measure the instrument on a perfect spot.
 
-GUI: menu *PeakShape*, and button *Peak Shapes* of the refinement board. Notebook `spotshape/rotation_axes_from_spot_shapes`; `simulation/slip_system_nn` trains a network on simulated streaks.
+GUI: menu *PeakShape*, and button *Peak Shapes* of the refinement board. Notebook `x_spotshape/rotation_axes_from_spot_shapes`; `x_simulation/slip_system_nn` trains a network on simulated streaks.
