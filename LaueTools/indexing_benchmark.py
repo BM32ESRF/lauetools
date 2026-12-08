@@ -119,11 +119,18 @@ def default_strategies(model: Optional[str] = None, model_cr: Optional[str] = No
 def strategy_config(icfg: dict, steps: Dict[str, dict], sequence: Sequence = SEQUENCE, max_grains: Optional[int] = None,
                     min_gain: int = 8) -> dict:
     """copy of an indexation configuration (in memory) with the sequence of the steps of a strategy"""
+    from LaueTools import indexing_batch as IB
     cfg = copy.deepcopy(icfg)
     cfg['sequence'] = {'strategy': 'ordered', 'max_grains': max_grains or sum(n for _, n in sequence),
                        'min_gain_indexed_spots': min_gain,
                        'steps': [{'name': m, 'key_material': m, 'folder': m, 'nbGrainstoFind': n,
                                   'dict_indexrefine': dict(steps.get(m, {})), 'next': 'always'} for m, n in sequence]}
+    # spots sets of the steps with the convention of the YAML files (as IB.load_config()): int n -> [0, ..., n-1]
+    # (without it, 'central spots indices': 10 of the strategies 'intense10' ... was the single spot [10])
+    for st in cfg['sequence']['steps']:
+        for key in IB._SPOTS_SET_KEYS:
+            if key in st['dict_indexrefine']:
+                st['dict_indexrefine'][key] = IB._parse_indices(st['dict_indexrefine'][key])
     return cfg
 
 
